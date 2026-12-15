@@ -1,0 +1,174 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/permissions.dart';
+import '../../core/providers.dart';
+import '../../core/settings_store.dart';
+import '../../l10n/app_localizations.dart';
+import 'settings_controller.dart';
+
+class SettingsPage extends ConsumerStatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The user may have changed a permission in the system Settings: re-read it on return.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(permissionStateProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
+    final controller = ref.read(settingsProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: ListView(
+        children: [
+          _Section(l10n.settingsSectionRecognition),
+          ListTile(
+            title: Text(l10n.settingsLanguage),
+            subtitle: Text(l10n.settingsLanguageHelp),
+          ),
+          RadioGroup<String>(
+            groupValue: settings.asrLanguage,
+            onChanged: (v) {
+              if (v != null) {
+                controller.change((s) => s.copyWith(asrLanguage: v));
+              }
+            },
+            child: Column(
+              children: [
+                for (final code in asrLanguages)
+                  RadioListTile<String>(
+                    value: code,
+                    title: Text(_languageLabel(l10n, code)),
+                  ),
+              ],
+            ),
+          ),
+          SwitchListTile(
+            title: Text(l10n.settingsAutoStop),
+            subtitle: Text(l10n.settingsAutoStopHelp),
+            value: settings.autoStopOnEndOfTurn,
+            onChanged: (v) =>
+                controller.change((s) => s.copyWith(autoStopOnEndOfTurn: v)),
+          ),
+          _Section(l10n.settingsSectionDisplay),
+          SwitchListTile(
+            title: Text(l10n.settingsDebugInfo),
+            subtitle: Text(l10n.settingsDebugInfoHelp),
+            value: settings.showDebugInfo,
+            onChanged: (v) =>
+                controller.change((s) => s.copyWith(showDebugInfo: v)),
+          ),
+          _Section(l10n.settingsSectionPermissions),
+          _PermissionTile(
+            permission: AppPermission.microphone,
+            label: l10n.permissionMicrophone,
+          ),
+          _PermissionTile(
+            permission: AppPermission.contacts,
+            label: l10n.permissionContacts,
+          ),
+          _Section(l10n.settingsSectionAbout),
+          ListTile(title: Text(l10n.settingsAboutOffline)),
+          ListTile(title: Text(l10n.settingsAboutLicense)),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  static String _languageLabel(AppLocalizations l10n, String code) =>
+      switch (code) {
+        'uz-Cyrl' => l10n.settingsLanguageCyrl,
+        'uz-Latn' => l10n.settingsLanguageLatn,
+        'uz-Latin-Russian' => l10n.settingsLanguageLatinRussian,
+        _ => code,
+      };
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+      child: Text(
+        title,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+class _PermissionTile extends ConsumerWidget {
+  const _PermissionTile({required this.permission, required this.label});
+
+  final AppPermission permission;
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(permissionStateProvider(permission)).value;
+    if (state == null) {
+      return ListTile(title: Text(label));
+    }
+    final granted = state == PermissionState.granted;
+    final forever = state == PermissionState.permanentlyDenied;
+    return ListTile(
+      title: Text(label),
+      subtitle: Text(
+        granted
+            ? l10n.permissionGranted
+            : (forever ? l10n.permissionDeniedForever : l10n.permissionDenied),
+      ),
+      leading: Icon(granted ? Icons.check_circle_outline : Icons.error_outline),
+      trailing: granted
+          ? null
+          : FilledButton(
+              onPressed: () async {
+                final gateway = ref.read(permissionsProvider);
+                if (forever) {
+                  await gateway.openSettings();
+                } else {
+                  await gateway.request(permission);
+                  ref.invalidate(permissionStateProvider(permission));
+                }
+              },
+              child: Text(
+                forever ? l10n.openSettings : l10n.micPermissionGrant,
+              ),
+            ),
+    );
+  }
+}

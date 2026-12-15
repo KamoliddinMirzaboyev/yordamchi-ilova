@@ -7,6 +7,7 @@ import 'package:yordamchi/core/alias_store.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/audio_source.dart';
 import 'package:yordamchi/core/permissions.dart';
+import 'package:yordamchi/core/settings_store.dart';
 
 class FakeRecognizer implements SpeechRecognizer {
   FakeRecognizer({this.initError});
@@ -14,6 +15,7 @@ class FakeRecognizer implements SpeechRecognizer {
   Object? initError;
   int initCalls = 0;
   int startCalls = 0;
+  final List<String?> startedWith = [];
   int finishCalls = 0;
   final List<Float32List> pushed = [];
   StreamController<AsrResult>? _controller;
@@ -26,8 +28,9 @@ class FakeRecognizer implements SpeechRecognizer {
   }
 
   @override
-  Stream<AsrResult> start() {
+  Stream<AsrResult> start({String? language}) {
     startCalls++;
+    startedWith.add(language);
     return (_controller = StreamController<AsrResult>()).stream;
   }
 
@@ -143,5 +146,21 @@ class MemoryAliasStore implements AliasStore {
   Future<void> save(List<Alias> aliases) async {
     saves++;
     saved = [...aliases];
+  }
+}
+
+class MemorySettingsStore implements SettingsStore {
+  MemorySettingsStore([this.current = const AppSettings()]);
+
+  AppSettings current;
+  int saves = 0;
+
+  @override
+  Future<AppSettings> load() async => current;
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    saves++;
+    current = settings;
   }
 }

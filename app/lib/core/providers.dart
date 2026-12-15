@@ -7,6 +7,7 @@ import 'alias_store.dart';
 import 'audio_source.dart';
 import 'contacts_repository.dart';
 import 'permissions.dart';
+import 'settings_store.dart';
 
 /// One recognizer for the whole app: the model is loaded once and kept warm.
 /// Swap the engine here (sherpa-onnx, Whisper) without touching anything else.
@@ -43,4 +44,8 @@ final contactsRepositoryProvider = Provider<ContactsRepository>(
 
 final aliasStoreProvider = Provider<AliasStore>(
   (ref) => SharedPrefsAliasStore(),
+);
+
+final settingsStoreProvider = Provider<SettingsStore>(
+  (ref) => SharedPrefsSettingsStore(),
 );

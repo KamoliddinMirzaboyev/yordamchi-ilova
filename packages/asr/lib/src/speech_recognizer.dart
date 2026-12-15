@@ -36,7 +36,10 @@ abstract interface class SpeechRecognizer {
 
   /// Starts a session and returns its results. Feed 16 kHz mono float PCM
   /// (range -1..1) through [pushAudio]. The stream ends after [finish].
-  Stream<AsrResult> start();
+  ///
+  /// [language] is an engine-specific language/script code (TinyASR: `uz-Cyrl`,
+  /// `uz-Latn`, ...); null keeps the engine default.
+  Stream<AsrResult> start({String? language});
 
   void pushAudio(Float32List pcm);
 

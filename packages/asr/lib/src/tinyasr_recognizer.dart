@@ -148,7 +148,7 @@ class TinyAsrRecognizer implements SpeechRecognizer {
   }
 
   @override
-  Stream<AsrResult> start() {
+  Stream<AsrResult> start({String? language}) {
     if (!isReady) {
       throw StateError('TinyAsrRecognizer.init() must complete first');
     }
@@ -158,7 +158,7 @@ class TinyAsrRecognizer implements SpeechRecognizer {
       ..start();
     final controller = _results = StreamController<AsrResult>();
     _started = Completer<void>();
-    _toWorker!.send(['start', language, beam]);
+    _toWorker!.send(['start', language ?? this.language, beam]);
     return controller.stream;
   }
 

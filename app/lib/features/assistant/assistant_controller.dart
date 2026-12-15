@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/audio_source.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../settings/settings_controller.dart';
 import 'assistant_state.dart';
 
 final assistantControllerProvider =
@@ -79,8 +80,9 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
 
+    final settings = await ref.read(settingsProvider.future);
     try {
-      final results = _recognizer.start();
+      final results = _recognizer.start(language: settings.asrLanguage);
       final audio = await _audio.start();
       _ending = false;
       state = state.copyWith(
@@ -115,7 +117,9 @@ class AssistantController extends Notifier<AssistantState> {
       transcript: r.text,
       intent: ref.read(intentParserProvider).parse(r.text),
     );
-    if (r.endOfTurn && state.phase == AssistantPhase.listening) {
+    final autoStop =
+        ref.read(settingsProvider).value?.autoStopOnEndOfTurn ?? true;
+    if (r.endOfTurn && autoStop && state.phase == AssistantPhase.listening) {
       unawaited(_end());
     }
   }

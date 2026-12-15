@@ -164,4 +164,75 @@ class AppLocalizationsUz extends AppLocalizations {
   String contactsLoadError(String error) {
     return 'Kontaktlarni o\'qib bo\'lmadi: $error';
   }
+
+  @override
+  String get settingsTitle => 'Sozlamalar';
+
+  @override
+  String get settingsTooltip => 'Sozlamalar';
+
+  @override
+  String get settingsSectionRecognition => 'Nutqni tanish';
+
+  @override
+  String get settingsLanguage => 'Tanish yozuvi';
+
+  @override
+  String get settingsLanguageCyrl => 'Kirill (tavsiya etiladi)';
+
+  @override
+  String get settingsLanguageLatn => 'Lotin';
+
+  @override
+  String get settingsLanguageLatinRussian => 'Lotin, ruscha so\'zlar bilan';
+
+  @override
+  String get settingsLanguageHelp =>
+      'Yozuv o\'zgartirilsa, keyingi buyruqdan boshlab amal qiladi.';
+
+  @override
+  String get settingsAutoStop => 'Gap tugaganda o\'zi to\'xtasin';
+
+  @override
+  String get settingsAutoStopHelp =>
+      'O\'chirilsa, to\'xtatish uchun tugmani o\'zingiz bosasiz.';
+
+  @override
+  String get settingsSectionDisplay => 'Ko\'rinish';
+
+  @override
+  String get settingsDebugInfo => 'Texnik ma\'lumotlar';
+
+  @override
+  String get settingsDebugInfoHelp =>
+      'Buyruq ostida ishonch darajasi va kechikishni ko\'rsatadi.';
+
+  @override
+  String get settingsSectionPermissions => 'Ruxsatlar';
+
+  @override
+  String get permissionMicrophone => 'Mikrofon';
+
+  @override
+  String get permissionContacts => 'Kontaktlar';
+
+  @override
+  String get permissionGranted => 'Berilgan';
+
+  @override
+  String get permissionDenied => 'Berilmagan';
+
+  @override
+  String get permissionDeniedForever => 'Rad etilgan: Sozlamalarda yoqing';
+
+  @override
+  String get settingsSectionAbout => 'Ilova haqida';
+
+  @override
+  String get settingsAboutOffline =>
+      'Hamma narsa telefonning o\'zida ishlaydi: ovoz va kontaktlar internetga chiqmaydi.';
+
+  @override
+  String get settingsAboutLicense =>
+      'Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi).';
 }

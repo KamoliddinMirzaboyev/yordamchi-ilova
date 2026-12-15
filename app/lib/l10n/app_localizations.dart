@@ -381,6 +381,138 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Kontaktlarni o\'qib bo\'lmadi: {error}'**
   String contactsLoadError(String error);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sozlamalar'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sozlamalar'**
+  String get settingsTooltip;
+
+  /// No description provided for @settingsSectionRecognition.
+  ///
+  /// In uz, this message translates to:
+  /// **'Nutqni tanish'**
+  String get settingsSectionRecognition;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tanish yozuvi'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageCyrl.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kirill (tavsiya etiladi)'**
+  String get settingsLanguageCyrl;
+
+  /// No description provided for @settingsLanguageLatn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Lotin'**
+  String get settingsLanguageLatn;
+
+  /// No description provided for @settingsLanguageLatinRussian.
+  ///
+  /// In uz, this message translates to:
+  /// **'Lotin, ruscha so\'zlar bilan'**
+  String get settingsLanguageLatinRussian;
+
+  /// No description provided for @settingsLanguageHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yozuv o\'zgartirilsa, keyingi buyruqdan boshlab amal qiladi.'**
+  String get settingsLanguageHelp;
+
+  /// No description provided for @settingsAutoStop.
+  ///
+  /// In uz, this message translates to:
+  /// **'Gap tugaganda o\'zi to\'xtasin'**
+  String get settingsAutoStop;
+
+  /// No description provided for @settingsAutoStopHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'chirilsa, to\'xtatish uchun tugmani o\'zingiz bosasiz.'**
+  String get settingsAutoStopHelp;
+
+  /// No description provided for @settingsSectionDisplay.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ko\'rinish'**
+  String get settingsSectionDisplay;
+
+  /// No description provided for @settingsDebugInfo.
+  ///
+  /// In uz, this message translates to:
+  /// **'Texnik ma\'lumotlar'**
+  String get settingsDebugInfo;
+
+  /// No description provided for @settingsDebugInfoHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyruq ostida ishonch darajasi va kechikishni ko\'rsatadi.'**
+  String get settingsDebugInfoHelp;
+
+  /// No description provided for @settingsSectionPermissions.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ruxsatlar'**
+  String get settingsSectionPermissions;
+
+  /// No description provided for @permissionMicrophone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mikrofon'**
+  String get permissionMicrophone;
+
+  /// No description provided for @permissionContacts.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlar'**
+  String get permissionContacts;
+
+  /// No description provided for @permissionGranted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Berilgan'**
+  String get permissionGranted;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In uz, this message translates to:
+  /// **'Berilmagan'**
+  String get permissionDenied;
+
+  /// No description provided for @permissionDeniedForever.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rad etilgan: Sozlamalarda yoqing'**
+  String get permissionDeniedForever;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilova haqida'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsAboutOffline.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hamma narsa telefonning o\'zida ishlaydi: ovoz va kontaktlar internetga chiqmaydi.'**
+  String get settingsAboutOffline;
+
+  /// No description provided for @settingsAboutLicense.
+  ///
+  /// In uz, this message translates to:
+  /// **'Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi).'**
+  String get settingsAboutLicense;
 }
 
 class _AppLocalizationsDelegate

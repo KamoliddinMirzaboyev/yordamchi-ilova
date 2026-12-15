@@ -67,5 +67,27 @@
     "placeholders": {
       "error": {"type": "String"}
     }
-  }
+  },
+  "settingsTitle": "Sozlamalar",
+  "settingsTooltip": "Sozlamalar",
+  "settingsSectionRecognition": "Nutqni tanish",
+  "settingsLanguage": "Tanish yozuvi",
+  "settingsLanguageCyrl": "Kirill (tavsiya etiladi)",
+  "settingsLanguageLatn": "Lotin",
+  "settingsLanguageLatinRussian": "Lotin, ruscha so'zlar bilan",
+  "settingsLanguageHelp": "Yozuv o'zgartirilsa, keyingi buyruqdan boshlab amal qiladi.",
+  "settingsAutoStop": "Gap tugaganda o'zi to'xtasin",
+  "settingsAutoStopHelp": "O'chirilsa, to'xtatish uchun tugmani o'zingiz bosasiz.",
+  "settingsSectionDisplay": "Ko'rinish",
+  "settingsDebugInfo": "Texnik ma'lumotlar",
+  "settingsDebugInfoHelp": "Buyruq ostida ishonch darajasi va kechikishni ko'rsatadi.",
+  "settingsSectionPermissions": "Ruxsatlar",
+  "permissionMicrophone": "Mikrofon",
+  "permissionContacts": "Kontaktlar",
+  "permissionGranted": "Berilgan",
+  "permissionDenied": "Berilmagan",
+  "permissionDeniedForever": "Rad etilgan: Sozlamalarda yoqing",
+  "settingsSectionAbout": "Ilova haqida",
+  "settingsAboutOffline": "Hamma narsa telefonning o'zida ishlaydi: ovoz va kontaktlar internetga chiqmaydi.",
+  "settingsAboutLicense": "Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi)."
 }

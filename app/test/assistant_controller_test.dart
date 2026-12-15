@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nlu/nlu.dart';
 import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/providers.dart';
+import 'package:yordamchi/core/settings_store.dart';
 import 'package:yordamchi/features/assistant/assistant_controller.dart';
 import 'package:yordamchi/features/assistant/assistant_state.dart';
 
@@ -14,6 +15,7 @@ void main() {
   late FakeRecognizer recognizer;
   late FakeAudio audio;
   late FakePermissions permissions;
+  late MemorySettingsStore settings;
 
   ProviderContainer makeContainer() {
     final container = ProviderContainer(
@@ -21,6 +23,7 @@ void main() {
         recognizerProvider.overrideWithValue(recognizer),
         audioSourceProvider.overrideWithValue(audio),
         permissionsProvider.overrideWithValue(permissions),
+        settingsStoreProvider.overrideWithValue(settings),
       ],
     );
     addTearDown(container.dispose);
@@ -31,6 +34,7 @@ void main() {
     recognizer = FakeRecognizer();
     audio = FakeAudio();
     permissions = FakePermissions();
+    settings = MemorySettingsStore();
   });
 
   Future<ProviderContainer> readyContainer() async {
@@ -177,6 +181,27 @@ void main() {
       await controller.toggle();
       expect(stateOf(c).transcript, isEmpty);
       expect(stateOf(c).intent, isNull);
+    });
+
+    test('the chosen ASR language is passed to the recognizer', () async {
+      settings = MemorySettingsStore(const AppSettings(asrLanguage: 'uz-Latn'));
+      final c = await readyContainer();
+      await c.read(assistantControllerProvider.notifier).toggle();
+      expect(recognizer.startedWith, ['uz-Latn']);
+    });
+
+    test('with auto-stop off, end of turn does not stop listening', () async {
+      settings = MemorySettingsStore(
+        const AppSettings(autoStopOnEndOfTurn: false),
+      );
+      final c = await readyContainer();
+      await c.read(assistantControllerProvider.notifier).toggle();
+      recognizer.emit('salom', endOfTurn: true);
+      await pumpEventQueue();
+      expect(stateOf(c).phase, AssistantPhase.listening);
+      expect(recognizer.finishCalls, 0);
+      await c.read(assistantControllerProvider.notifier).toggle();
+      expect(stateOf(c).phase, AssistantPhase.ready);
     });
 
     test('a microphone failure returns to ready with an error', () async {

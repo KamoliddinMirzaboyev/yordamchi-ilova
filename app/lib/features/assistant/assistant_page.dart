@@ -5,6 +5,8 @@ import 'package:nlu/nlu.dart' as nlu;
 import '../../core/permissions.dart';
 import '../../l10n/app_localizations.dart';
 import '../aliases/aliases_page.dart';
+import '../settings/settings_controller.dart';
+import '../settings/settings_page.dart';
 import 'assistant_controller.dart';
 import 'assistant_state.dart';
 
@@ -21,6 +23,13 @@ class AssistantPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.settingsTooltip,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.aliasesTooltip,
             icon: const Icon(Icons.record_voice_over_outlined),
@@ -62,6 +71,9 @@ class AssistantPage extends ConsumerWidget {
                     _IntentCard(
                       intent: state.intent,
                       latencyMs: state.latencyMs,
+                      showDebug:
+                          ref.watch(settingsProvider).value?.showDebugInfo ??
+                          true,
                     ),
                   ],
                 ),
@@ -183,10 +195,15 @@ class _TranscriptCard extends StatelessWidget {
 }
 
 class _IntentCard extends StatelessWidget {
-  const _IntentCard({required this.intent, required this.latencyMs});
+  const _IntentCard({
+    required this.intent,
+    required this.latencyMs,
+    required this.showDebug,
+  });
 
   final nlu.Intent? intent;
   final int? latencyMs;
+  final bool showDebug;
 
   @override
   Widget build(BuildContext context) {
@@ -216,8 +233,10 @@ class _IntentCard extends StatelessWidget {
               Text('${l10n.contactLabel}: ${i.contactQuery}'),
             if (i.messageText != null)
               Text('${l10n.messageLabel}: ${i.messageText}'),
-            Text('${l10n.confidenceLabel}: ${(i.confidence * 100).round()}%'),
-            if (latencyMs != null) Text(l10n.latencyLabel(latencyMs!)),
+            if (showDebug)
+              Text('${l10n.confidenceLabel}: ${(i.confidence * 100).round()}%'),
+            if (showDebug && latencyMs != null)
+              Text(l10n.latencyLabel(latencyMs!)),
           ],
         ),
       ),
