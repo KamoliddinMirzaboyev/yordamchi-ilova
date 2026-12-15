@@ -1,0 +1,160 @@
+import 'intent.dart';
+import 'lexicon.dart';
+import 'normalizer.dart';
+import 'similarity.dart';
+import 'suffix_stripper.dart';
+
+/// Rule-based parser: Uzbek utterance -> [Intent]. Pure and deterministic.
+///
+/// Order matters: confirmations (whole utterance) -> send -> read -> call.
+/// "Sending" comes before "calling" so that "akamga telefon olib kel deb yoz"
+/// is a message, not a call.
+class IntentParser {
+  const IntentParser({this.stripper = const SuffixStripper()});
+
+  final SuffixStripper stripper;
+
+  Intent parse(String raw) {
+    final text = normalize(raw);
+    if (text.isEmpty) return const Intent(IntentType.unknown, confidence: 0);
+    final tokens = text.split(' ');
+    final folded = tokens.map(fold).toList();
+    return _confirmation(text, folded) ??
+        _send(text, tokens, folded) ??
+        _read(text, folded) ??
+        _call(text, tokens, folded) ??
+        Intent(IntentType.unknown, confidence: 0, normalizedText: text);
+  }
+
+  // ---- confirmations -------------------------------------------------------
+
+  static String _collapse(String s) =>
+      s.replaceAllMapped(RegExp(r'(.)\1+'), (m) => m[1]!);
+
+  static final _yes = yesWords.map(_collapse).toSet();
+  static final _noStrong = noStrongWords.map(_collapse).toSet();
+  static final _noAll = noWeakWords.map(_collapse).toSet();
+
+  Intent? _confirmation(String text, List<String> folded) {
+    if (cancelPhrases.contains(folded.join(' '))) {
+      return Intent(IntentType.cancel, normalizedText: text);
+    }
+    final c = folded.map(_collapse).toList();
+    if (c.every(_yes.contains)) {
+      return Intent(IntentType.confirmYes, normalizedText: text);
+    }
+    if (c.every(_noAll.contains) && c.any(_noStrong.contains)) {
+      return Intent(IntentType.confirmNo, normalizedText: text);
+    }
+    return null;
+  }
+
+  // ---- send message --------------------------------------------------------
+
+  Intent? _send(String text, List<String> tokens, List<String> folded) {
+    // Pattern A: "<contact> <text> deb yoz|jo'nat|yubor"
+    for (var i = folded.length - 2; i >= 0; i--) {
+      if (folded[i] == 'deb' && sendVerbs.contains(folded[i + 1])) {
+        final (contact, body) = _splitContact(tokens.sublist(0, i));
+        return _sendIntent(text, contact, body, 1);
+      }
+    }
+    // Pattern B: "<contact> xabar yoz <text>"
+    for (var i = 0; i < folded.length - 1; i++) {
+      if (messageNouns.contains(folded[i]) &&
+          sendVerbs.contains(folded[i + 1])) {
+        final head = tokens.sublist(0, i);
+        final tail = tokens.sublist(i + 2);
+        if (head.isEmpty) {
+          final (contact, body) = _splitContact(tail);
+          return _sendIntent(text, contact, body, 0.9);
+        }
+        return _sendIntent(text, head.join(' '), tail, 0.9);
+      }
+    }
+    return null;
+  }
+
+  Intent _sendIntent(
+    String text,
+    String? contact,
+    List<String> body,
+    double confidence,
+  ) => Intent(
+    IntentType.sendMessage,
+    contactQuery: contact,
+    messageText: body.isEmpty ? null : body.join(' '),
+    confidence: confidence,
+    normalizedText: text,
+  );
+
+  /// Splits "contact message..." into its two parts. The contact is the first word, or the first
+  /// two when only the second carries -ga ("Sardor Karimovga ..."). Names with
+  /// more words are not guessed: the resolver asks instead.
+  (String?, List<String>) _splitContact(List<String> tokens) {
+    if (tokens.isEmpty) return (null, const []);
+    if (stripper.hasDative(tokens[0])) return (tokens[0], tokens.sublist(1));
+    if (tokens.length >= 3 &&
+        !stripper.isRelational(tokens[0]) &&
+        stripper.hasDative(tokens[1])) {
+      return ('${tokens[0]} ${tokens[1]}', tokens.sublist(2));
+    }
+    return (tokens[0], tokens.sublist(1));
+  }
+
+  // ---- read messages -------------------------------------------------------
+
+  Intent? _read(String text, List<String> folded) {
+    if (folded.any(readVerbs.contains)) {
+      return Intent(IntentType.readMessages, normalizedText: text);
+    }
+    return null;
+  }
+
+  // ---- call ----------------------------------------------------------------
+
+  /// Typos allowed per keyword: none for short words, one otherwise.
+  static int _maxDistance(String keyword) => keyword.length <= 4 ? 0 : 1;
+
+  /// Distance of [token] to the closest call noun within tolerance, or null.
+  static int? _callNounDistance(String token) {
+    int? best;
+    for (final noun in callNouns) {
+      final d = editDistance(token, noun);
+      if (d <= _maxDistance(noun) && (best == null || d < best)) best = d;
+    }
+    return best;
+  }
+
+  Intent? _call(String text, List<String> tokens, List<String> folded) {
+    var worst = -1; // largest typo distance among the keywords used
+    final used = <int>{};
+    for (var i = 0; i < folded.length; i++) {
+      final d = _callNounDistance(folded[i]);
+      if (d != null) {
+        used.add(i);
+        if (d > worst) worst = d;
+      }
+    }
+    if (used.isEmpty) {
+      for (var i = 0; i < folded.length; i++) {
+        if (callVerbs.contains(folded[i])) {
+          used.add(i);
+          worst = 0;
+        }
+      }
+    }
+    if (used.isEmpty) return null;
+
+    final contact = <String>[
+      for (var i = 0; i < tokens.length; i++)
+        if (!used.contains(i) && !callFillers.contains(folded[i])) tokens[i],
+    ];
+    return Intent(
+      IntentType.call,
+      contactQuery: contact.isEmpty ? null : contact.join(' '),
+      confidence: 1 - 0.15 * worst,
+      normalizedText: text,
+    );
+  }
+}
