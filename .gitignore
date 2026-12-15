@@ -10,3 +10,7 @@ native/**/target/
 # Secrets (Groq/Gemini keys) go here, never into the repo
 secrets.json
 .env
+
+# Native build outputs (scripts/build_native.sh, scripts/build_host.sh)
+app/android/app/src/main/jniLibs/
+native/build/

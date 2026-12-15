@@ -70,6 +70,21 @@ void main() {
     );
   });
 
+  group('Turkish-style Latin from the uz-Latn ASR model', () {
+    test(
+      'ö ğ become o\' g\'',
+      () => expect(normalize('bölib yoruğlik'), "bo'lib yorug'lik"),
+    );
+    test(
+      'ç ş become ch sh',
+      () => expect(normalize('tomçi sinişi'), 'tomchi sinishi'),
+    );
+    test('dotless ı', () => expect(normalize('qızıl'), 'qizil'));
+    test('matches the Cyrillic model output', () {
+      expect(normalize('körinadigan'), normalize('кўринадиган'));
+    });
+  });
+
   group('fold', () {
     test('removes apostrophes', () => expect(fold("qo'ng'iroq"), 'qongiroq'));
   });

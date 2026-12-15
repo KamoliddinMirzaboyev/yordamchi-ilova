@@ -19,6 +19,8 @@ const _cyrillicToLatin = <String, String>{
   'ъ': "'", 'ы': 'i', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
   // Uzbek-specific letters.
   'ў': "o'", 'қ': 'q', 'ғ': "g'", 'ҳ': 'h',
+  // TinyASR's uz-Latn model writes Uzbek with Turkish-style letters (verified on real output).
+  'ö': "o'", 'ğ': "g'", 'ç': 'ch', 'ş': 'sh', 'ı': 'i',
 };
 
 /// Cyrillic letters after which "е" is read as "ye" (word start or after a vowel).
@@ -36,7 +38,8 @@ String normalize(String input) {
   return s.replaceAll(_whitespace, ' ').trim();
 }
 
-/// Cyrillic to Latin, Uzbek rules. Latin characters pass through unchanged.
+/// Cyrillic (and Turkish-style Latin letters) to standard Uzbek Latin.
+/// Plain Latin characters pass through unchanged.
 String transliterate(String input) => _transliterate(input.toLowerCase());
 
 String _transliterate(String s) {

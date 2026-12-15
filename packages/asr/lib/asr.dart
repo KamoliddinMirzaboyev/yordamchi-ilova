@@ -3,3 +3,5 @@
 library;
 
 export 'src/speech_recognizer.dart';
+export 'src/tinyasr_recognizer.dart';
+export 'src/transcript_assembler.dart';
