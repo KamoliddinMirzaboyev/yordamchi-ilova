@@ -106,4 +106,62 @@ class AppLocalizationsUz extends AppLocalizations {
   String recordingError(String error) {
     return 'Mikrofonni ochib bo\'lmadi: $error';
   }
+
+  @override
+  String get aliasesTitle => 'Taxalluslar';
+
+  @override
+  String get aliasesTooltip => 'Taxalluslar';
+
+  @override
+  String get aliasesEmptyTitle => 'Taxalluslar hali yo\'q';
+
+  @override
+  String get aliasesEmptyBody =>
+      'Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Yordamchi kerakli kontaktni topadi.';
+
+  @override
+  String get aliasAdd => 'Taxallus qo\'shish';
+
+  @override
+  String get aliasFieldLabel => 'Taxallus';
+
+  @override
+  String get aliasFieldHint => 'masalan: akam';
+
+  @override
+  String get aliasSearchLabel => 'Kontaktni qidirish';
+
+  @override
+  String get aliasSave => 'Saqlash';
+
+  @override
+  String get aliasDelete => 'O\'chirish';
+
+  @override
+  String get aliasDeleted => 'Taxallus o\'chirildi';
+
+  @override
+  String get aliasContactMissing => 'Kontakt topilmadi';
+
+  @override
+  String get aliasContactsHidden => 'Kontaktlarga ruxsat berilmagan';
+
+  @override
+  String get aliasPickContact => 'Kontaktni tanlang';
+
+  @override
+  String get aliasNoContacts => 'Kontaktlar topilmadi';
+
+  @override
+  String get contactsPermissionTitle => 'Kontaktlarga ruxsat kerak';
+
+  @override
+  String get contactsPermissionBody =>
+      'Taxallusni kontaktga bog\'lash uchun kontaktlar ro\'yxati kerak. U telefondan chiqib ketmaydi.';
+
+  @override
+  String contactsLoadError(String error) {
+    return 'Kontaktlarni o\'qib bo\'lmadi: $error';
+  }
 }

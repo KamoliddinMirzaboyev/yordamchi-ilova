@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nlu/nlu.dart';
-import 'package:yordamchi/core/mic_permission.dart';
+import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/providers.dart';
 import 'package:yordamchi/features/assistant/assistant_controller.dart';
 import 'package:yordamchi/features/assistant/assistant_state.dart';
@@ -20,7 +20,7 @@ void main() {
       overrides: [
         recognizerProvider.overrideWithValue(recognizer),
         audioSourceProvider.overrideWithValue(audio),
-        micPermissionProvider.overrideWithValue(permissions),
+        permissionsProvider.overrideWithValue(permissions),
       ],
     );
     addTearDown(container.dispose);
@@ -72,11 +72,11 @@ void main() {
 
   group('permissions', () {
     test('denied: asks once, does not record', () async {
-      permissions = FakePermissions(current: MicPermission.denied);
+      permissions = FakePermissions(current: PermissionState.denied);
       final c = await readyContainer();
       await c.read(assistantControllerProvider.notifier).toggle();
       expect(permissions.requests, 1);
-      expect(stateOf(c).permission, MicPermission.denied);
+      expect(stateOf(c).permission, PermissionState.denied);
       expect(stateOf(c).phase, AssistantPhase.ready);
       expect(audio.startCalls, 0);
     });
@@ -85,13 +85,13 @@ void main() {
       '"don\'t ask again" is reported so the UI can open Settings',
       () async {
         permissions = FakePermissions(
-          current: MicPermission.denied,
-          afterRequest: MicPermission.permanentlyDenied,
+          current: PermissionState.denied,
+          afterRequest: PermissionState.permanentlyDenied,
         );
         final c = await readyContainer();
         final controller = c.read(assistantControllerProvider.notifier);
         await controller.toggle();
-        expect(stateOf(c).permission, MicPermission.permanentlyDenied);
+        expect(stateOf(c).permission, PermissionState.permanentlyDenied);
         await controller.openSettings();
         expect(permissions.settingsOpened, 1);
       },
@@ -99,8 +99,8 @@ void main() {
 
     test('granted in the dialog continues straight to listening', () async {
       permissions = FakePermissions(
-        current: MicPermission.denied,
-        afterRequest: MicPermission.granted,
+        current: PermissionState.denied,
+        afterRequest: PermissionState.granted,
       );
       final c = await readyContainer();
       await c.read(assistantControllerProvider.notifier).toggle();

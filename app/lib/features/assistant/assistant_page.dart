@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nlu/nlu.dart' as nlu;
 
-import '../../core/mic_permission.dart';
+import '../../core/permissions.dart';
 import '../../l10n/app_localizations.dart';
+import '../aliases/aliases_page.dart';
 import 'assistant_controller.dart';
 import 'assistant_state.dart';
 
@@ -17,7 +18,18 @@ class AssistantPage extends ConsumerWidget {
     final controller = ref.read(assistantControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.aliasesTooltip,
+            icon: const Icon(Icons.record_voice_over_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AliasesPage()),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -27,10 +39,10 @@ class AssistantPage extends ConsumerWidget {
               _StatusLine(state: state),
               const SizedBox(height: 12),
               if (state.permission != null &&
-                  state.permission != MicPermission.granted)
+                  state.permission != PermissionState.granted)
                 _PermissionCard(
                   permanentlyDenied:
-                      state.permission == MicPermission.permanentlyDenied,
+                      state.permission == PermissionState.permanentlyDenied,
                   onGrant: controller.toggle,
                   onOpenSettings: controller.openSettings,
                 ),

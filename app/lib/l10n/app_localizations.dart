@@ -273,6 +273,114 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Mikrofonni ochib bo\'lmadi: {error}'**
   String recordingError(String error);
+
+  /// No description provided for @aliasesTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxalluslar'**
+  String get aliasesTitle;
+
+  /// No description provided for @aliasesTooltip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxalluslar'**
+  String get aliasesTooltip;
+
+  /// No description provided for @aliasesEmptyTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxalluslar hali yo\'q'**
+  String get aliasesEmptyTitle;
+
+  /// No description provided for @aliasesEmptyBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Yordamchi kerakli kontaktni topadi.'**
+  String get aliasesEmptyBody;
+
+  /// No description provided for @aliasAdd.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxallus qo\'shish'**
+  String get aliasAdd;
+
+  /// No description provided for @aliasFieldLabel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxallus'**
+  String get aliasFieldLabel;
+
+  /// No description provided for @aliasFieldHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'masalan: akam'**
+  String get aliasFieldHint;
+
+  /// No description provided for @aliasSearchLabel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktni qidirish'**
+  String get aliasSearchLabel;
+
+  /// No description provided for @aliasSave.
+  ///
+  /// In uz, this message translates to:
+  /// **'Saqlash'**
+  String get aliasSave;
+
+  /// No description provided for @aliasDelete.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'chirish'**
+  String get aliasDelete;
+
+  /// No description provided for @aliasDeleted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxallus o\'chirildi'**
+  String get aliasDeleted;
+
+  /// No description provided for @aliasContactMissing.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontakt topilmadi'**
+  String get aliasContactMissing;
+
+  /// No description provided for @aliasContactsHidden.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlarga ruxsat berilmagan'**
+  String get aliasContactsHidden;
+
+  /// No description provided for @aliasPickContact.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktni tanlang'**
+  String get aliasPickContact;
+
+  /// No description provided for @aliasNoContacts.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlar topilmadi'**
+  String get aliasNoContacts;
+
+  /// No description provided for @contactsPermissionTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlarga ruxsat kerak'**
+  String get contactsPermissionTitle;
+
+  /// No description provided for @contactsPermissionBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxallusni kontaktga bog\'lash uchun kontaktlar ro\'yxati kerak. U telefondan chiqib ketmaydi.'**
+  String get contactsPermissionBody;
+
+  /// No description provided for @contactsLoadError.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlarni o\'qib bo\'lmadi: {error}'**
+  String contactsLoadError(String error);
 }
 
 class _AppLocalizationsDelegate

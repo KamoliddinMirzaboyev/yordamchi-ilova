@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:asr/asr.dart';
+import 'package:nlu/nlu.dart';
+import 'package:yordamchi/core/alias_store.dart';
+import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/audio_source.dart';
-import 'package:yordamchi/core/mic_permission.dart';
+import 'package:yordamchi/core/permissions.dart';
 
 class FakeRecognizer implements SpeechRecognizer {
   FakeRecognizer({this.initError});
@@ -81,27 +84,64 @@ class FakeAudio implements AudioSource {
   Future<void> dispose() async {}
 }
 
-class FakePermissions implements MicPermissionGateway {
-  FakePermissions({this.current = MicPermission.granted, this.afterRequest});
+class FakePermissions implements PermissionsGateway {
+  FakePermissions({this.current = PermissionState.granted, this.afterRequest});
 
-  MicPermission current;
+  /// Same answer for every permission; enough for these tests.
+  PermissionState current;
 
   /// What the system dialog returns; null = unchanged.
-  MicPermission? afterRequest;
+  PermissionState? afterRequest;
+  final List<AppPermission> asked = [];
   int requests = 0;
   int settingsOpened = 0;
 
   @override
-  Future<MicPermission> status() async => current;
+  Future<PermissionState> status(AppPermission permission) async => current;
 
   @override
-  Future<MicPermission> request() async {
+  Future<PermissionState> request(AppPermission permission) async {
     requests++;
+    asked.add(permission);
     return current = afterRequest ?? current;
   }
 
   @override
   Future<void> openSettings() async {
     settingsOpened++;
+  }
+}
+
+class FakeContactsRepository implements ContactsRepository {
+  FakeContactsRepository(this.contacts, {this.error});
+
+  List<Contact> contacts;
+  Object? error;
+  int loads = 0;
+
+  @override
+  Future<List<Contact>> loadAll() async {
+    loads++;
+    final e = error;
+    if (e != null) {
+      throw e;
+    }
+    return contacts;
+  }
+}
+
+class MemoryAliasStore implements AliasStore {
+  MemoryAliasStore([List<Alias>? initial]) : saved = [...?initial];
+
+  List<Alias> saved;
+  int saves = 0;
+
+  @override
+  Future<List<Alias>> load() async => [...saved];
+
+  @override
+  Future<void> save(List<Alias> aliases) async {
+    saves++;
+    saved = [...aliases];
   }
 }

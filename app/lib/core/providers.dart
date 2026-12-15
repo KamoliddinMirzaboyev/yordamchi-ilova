@@ -3,8 +3,10 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart';
 
+import 'alias_store.dart';
 import 'audio_source.dart';
-import 'mic_permission.dart';
+import 'contacts_repository.dart';
+import 'permissions.dart';
 
 /// One recognizer for the whole app: the model is loaded once and kept warm.
 /// Swap the engine here (sherpa-onnx, Whisper) without touching anything else.
@@ -27,10 +29,18 @@ final audioSourceProvider = Provider<AudioSource>((ref) {
   return source;
 });
 
-final micPermissionProvider = Provider<MicPermissionGateway>(
-  (ref) => SystemMicPermissionGateway(),
+final permissionsProvider = Provider<PermissionsGateway>(
+  (ref) => SystemPermissionsGateway(),
 );
 
 final intentParserProvider = Provider<IntentParser>(
   (ref) => const IntentParser(),
+);
+
+final contactsRepositoryProvider = Provider<ContactsRepository>(
+  (ref) => DeviceContactsRepository(),
+);
+
+final aliasStoreProvider = Provider<AliasStore>(
+  (ref) => SharedPrefsAliasStore(),
 );

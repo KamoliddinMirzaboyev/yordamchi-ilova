@@ -1,6 +1,6 @@
 import 'package:nlu/nlu.dart';
 
-import '../../core/mic_permission.dart';
+import '../../core/permissions.dart';
 
 enum AssistantPhase { loadingModel, modelError, ready, listening, processing }
 
@@ -23,7 +23,7 @@ class AssistantState {
   final Intent? intent;
 
   /// Last known microphone permission; null until the first request.
-  final MicPermission? permission;
+  final PermissionState? permission;
 
   /// Last error (model loading or recording), shown to the user.
   final String? error;
@@ -35,7 +35,7 @@ class AssistantState {
     AssistantPhase? phase,
     String? transcript,
     Intent? intent,
-    MicPermission? permission,
+    PermissionState? permission,
     String? error,
     int? latencyMs,
     bool clearResult = false,

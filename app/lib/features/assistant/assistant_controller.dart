@@ -5,7 +5,7 @@ import 'package:asr/asr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/audio_source.dart';
-import '../../core/mic_permission.dart';
+import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import 'assistant_state.dart';
 
@@ -24,7 +24,7 @@ class AssistantController extends Notifier<AssistantState> {
 
   SpeechRecognizer get _recognizer => ref.read(recognizerProvider);
   AudioSource get _audio => ref.read(audioSourceProvider);
-  MicPermissionGateway get _permissions => ref.read(micPermissionProvider);
+  PermissionsGateway get _permissions => ref.read(permissionsProvider);
 
   @override
   AssistantState build() {
@@ -70,11 +70,11 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> openSettings() => _permissions.openSettings();
 
   Future<void> _begin() async {
-    var permission = await _permissions.status();
-    if (permission != MicPermission.granted) {
-      permission = await _permissions.request();
+    var permission = await _permissions.status(AppPermission.microphone);
+    if (permission != PermissionState.granted) {
+      permission = await _permissions.request(AppPermission.microphone);
     }
-    if (permission != MicPermission.granted) {
+    if (permission != PermissionState.granted) {
       state = state.copyWith(permission: permission);
       return;
     }

@@ -44,5 +44,28 @@
     "placeholders": {
       "error": {"type": "String"}
     }
+  },
+  "aliasesTitle": "Taxalluslar",
+  "aliasesTooltip": "Taxalluslar",
+  "aliasesEmptyTitle": "Taxalluslar hali yo'q",
+  "aliasesEmptyBody": "Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Yordamchi kerakli kontaktni topadi.",
+  "aliasAdd": "Taxallus qo'shish",
+  "aliasFieldLabel": "Taxallus",
+  "aliasFieldHint": "masalan: akam",
+  "aliasSearchLabel": "Kontaktni qidirish",
+  "aliasSave": "Saqlash",
+  "aliasDelete": "O'chirish",
+  "aliasDeleted": "Taxallus o'chirildi",
+  "aliasContactMissing": "Kontakt topilmadi",
+  "aliasContactsHidden": "Kontaktlarga ruxsat berilmagan",
+  "aliasPickContact": "Kontaktni tanlang",
+  "aliasNoContacts": "Kontaktlar topilmadi",
+  "contactsPermissionTitle": "Kontaktlarga ruxsat kerak",
+  "contactsPermissionBody": "Taxallusni kontaktga bog'lash uchun kontaktlar ro'yxati kerak. U telefondan chiqib ketmaydi.",
+  "contactsLoadError": "Kontaktlarni o'qib bo'lmadi: {error}",
+  "@contactsLoadError": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
   }
 }
