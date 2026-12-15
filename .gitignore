@@ -5,7 +5,8 @@ build/
 local.properties
 .idea/
 # Models are fetched by scripts/fetch_models.sh, never committed
-app/assets/models/
+app/assets/models/*
+!app/assets/models/.gitkeep
 native/**/target/
 # Secrets (Groq/Gemini keys) go here, never into the repo
 secrets.json

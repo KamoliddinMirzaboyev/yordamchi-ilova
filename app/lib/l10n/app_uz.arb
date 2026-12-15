@@ -1,0 +1,48 @@
+{
+  "@@locale": "uz",
+  "appTitle": "Yordamchi",
+  "statusLoadingModel": "Model yuklanmoqda…",
+  "statusReady": "Tayyor. Mikrofon tugmasini bosing",
+  "statusListening": "Eshityapman…",
+  "statusProcessing": "Tahlil qilinmoqda…",
+  "micStart": "Gapirish",
+  "micStop": "To'xtatish",
+  "micButtonHint": "Buyruq berish uchun bosing",
+  "transcriptTitle": "Aytilgan gap",
+  "transcriptEmpty": "Hali hech narsa aytilmadi",
+  "intentTitle": "Tushunilgan buyruq",
+  "intentCall": "Qo'ng'iroq qilish",
+  "intentSendMessage": "Xabar yuborish",
+  "intentReadMessages": "Xabarlarni o'qish",
+  "intentCancel": "Bekor qilish",
+  "intentConfirmYes": "Ha",
+  "intentConfirmNo": "Yo'q",
+  "intentUnknown": "Tushunmadim",
+  "contactLabel": "Kontakt",
+  "messageLabel": "Xabar matni",
+  "confidenceLabel": "Ishonch",
+  "latencyLabel": "Kechikish: {ms} ms",
+  "@latencyLabel": {
+    "placeholders": {
+      "ms": {"type": "int"}
+    }
+  },
+  "micPermissionTitle": "Mikrofonga ruxsat kerak",
+  "micPermissionBody": "Buyruqlaringizni eshitish uchun Yordamchi mikrofondan foydalanadi. Ovoz telefondan chiqib ketmaydi.",
+  "micPermissionDeniedForever": "Ruxsat rad etilgan. Sozlamalarda mikrofonni yoqing.",
+  "micPermissionGrant": "Ruxsat berish",
+  "openSettings": "Sozlamalarni ochish",
+  "modelLoadError": "Modelni yuklab bo'lmadi: {error}",
+  "@modelLoadError": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "retry": "Qayta urinish",
+  "recordingError": "Mikrofonni ochib bo'lmadi: {error}",
+  "@recordingError": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  }
+}

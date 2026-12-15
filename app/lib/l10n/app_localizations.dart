@@ -1,0 +1,308 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_uz.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('uz')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordamchi'**
+  String get appTitle;
+
+  /// No description provided for @statusLoadingModel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Model yuklanmoqda…'**
+  String get statusLoadingModel;
+
+  /// No description provided for @statusReady.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tayyor. Mikrofon tugmasini bosing'**
+  String get statusReady;
+
+  /// No description provided for @statusListening.
+  ///
+  /// In uz, this message translates to:
+  /// **'Eshityapman…'**
+  String get statusListening;
+
+  /// No description provided for @statusProcessing.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tahlil qilinmoqda…'**
+  String get statusProcessing;
+
+  /// No description provided for @micStart.
+  ///
+  /// In uz, this message translates to:
+  /// **'Gapirish'**
+  String get micStart;
+
+  /// No description provided for @micStop.
+  ///
+  /// In uz, this message translates to:
+  /// **'To\'xtatish'**
+  String get micStop;
+
+  /// No description provided for @micButtonHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyruq berish uchun bosing'**
+  String get micButtonHint;
+
+  /// No description provided for @transcriptTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Aytilgan gap'**
+  String get transcriptTitle;
+
+  /// No description provided for @transcriptEmpty.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hali hech narsa aytilmadi'**
+  String get transcriptEmpty;
+
+  /// No description provided for @intentTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tushunilgan buyruq'**
+  String get intentTitle;
+
+  /// No description provided for @intentCall.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq qilish'**
+  String get intentCall;
+
+  /// No description provided for @intentSendMessage.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabar yuborish'**
+  String get intentSendMessage;
+
+  /// No description provided for @intentReadMessages.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabarlarni o\'qish'**
+  String get intentReadMessages;
+
+  /// No description provided for @intentCancel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bekor qilish'**
+  String get intentCancel;
+
+  /// No description provided for @intentConfirmYes.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ha'**
+  String get intentConfirmYes;
+
+  /// No description provided for @intentConfirmNo.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'q'**
+  String get intentConfirmNo;
+
+  /// No description provided for @intentUnknown.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tushunmadim'**
+  String get intentUnknown;
+
+  /// No description provided for @contactLabel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontakt'**
+  String get contactLabel;
+
+  /// No description provided for @messageLabel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabar matni'**
+  String get messageLabel;
+
+  /// No description provided for @confidenceLabel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ishonch'**
+  String get confidenceLabel;
+
+  /// No description provided for @latencyLabel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kechikish: {ms} ms'**
+  String latencyLabel(int ms);
+
+  /// No description provided for @micPermissionTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mikrofonga ruxsat kerak'**
+  String get micPermissionTitle;
+
+  /// No description provided for @micPermissionBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyruqlaringizni eshitish uchun Yordamchi mikrofondan foydalanadi. Ovoz telefondan chiqib ketmaydi.'**
+  String get micPermissionBody;
+
+  /// No description provided for @micPermissionDeniedForever.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ruxsat rad etilgan. Sozlamalarda mikrofonni yoqing.'**
+  String get micPermissionDeniedForever;
+
+  /// No description provided for @micPermissionGrant.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ruxsat berish'**
+  String get micPermissionGrant;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sozlamalarni ochish'**
+  String get openSettings;
+
+  /// No description provided for @modelLoadError.
+  ///
+  /// In uz, this message translates to:
+  /// **'Modelni yuklab bo\'lmadi: {error}'**
+  String modelLoadError(String error);
+
+  /// No description provided for @retry.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qayta urinish'**
+  String get retry;
+
+  /// No description provided for @recordingError.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mikrofonni ochib bo\'lmadi: {error}'**
+  String recordingError(String error);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['uz'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'uz':
+      return AppLocalizationsUz();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
