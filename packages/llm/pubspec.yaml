@@ -1,0 +1,13 @@
+name: llm
+description: "Optional online intent fallback (Groq, Gemini). Never decides who to call."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+dependencies:
+  nlu:
+    path: ../nlu
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

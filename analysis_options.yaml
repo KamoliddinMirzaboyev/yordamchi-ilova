@@ -1,0 +1,19 @@
+# Shared lint rules; every package includes this file.
+include: package:lints/recommended.yaml
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+linter:
+  rules:
+    - prefer_final_locals
+    - prefer_single_quotes
+    - require_trailing_commas
+    - always_declare_return_types
+    - avoid_print
+    - unawaited_futures
+    - directives_ordering

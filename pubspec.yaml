@@ -1,0 +1,11 @@
+name: yordamchi_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.0
+workspace:
+  - app
+  - packages/nlu
+  - packages/asr
+  - packages/llm
+  - packages/voice
+  - packages/actions

@@ -1,0 +1,12 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml
+local.properties
+.idea/
+# Models are fetched by scripts/fetch_models.sh, never committed
+app/assets/models/
+native/**/target/
+# Secrets (Groq/Gemini keys) go here, never into the repo
+secrets.json
+.env
