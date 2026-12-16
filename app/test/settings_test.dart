@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Switch, SwitchListTile;
+import 'package:material_ui/material_ui.dart' show Size, SwitchListTile;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yordamchi/app.dart';
 import 'package:yordamchi/core/permissions.dart';
@@ -102,13 +102,19 @@ void main() {
   group('SettingsPage', () {
     late MemorySettingsStore store;
     late FakePermissions permissions;
+    late FakeBridge bridge;
 
     Future<void> pump(WidgetTester tester) async {
+      // A tall screen: the whole settings list is built at once (it is a lazy ListView).
+      tester.view.physicalSize = const Size(1000, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             settingsStoreProvider.overrideWithValue(store),
             permissionsProvider.overrideWithValue(permissions),
+            backgroundBridgeProvider.overrideWithValue(bridge),
           ],
           child: const YordamchiApp(home: SettingsPage()),
         ),
@@ -119,6 +125,7 @@ void main() {
     setUp(() {
       store = MemorySettingsStore();
       permissions = FakePermissions();
+      bridge = FakeBridge();
     });
 
     testWidgets('shows the saved language as selected', (tester) async {
@@ -146,11 +153,6 @@ void main() {
 
     testWidgets('the debug switch saves', (tester) async {
       await pump(tester);
-      await tester.dragUntilVisible(
-        find.text("Texnik ma'lumotlar"),
-        find.byType(Switch).first,
-        const Offset(0, -200),
-      );
       await tester.tap(
         find.widgetWithText(SwitchListTile, "Texnik ma'lumotlar"),
       );
@@ -158,10 +160,52 @@ void main() {
       expect(store.current.showDebugInfo, isFalse);
     });
 
+    testWidgets(
+      'the background switch turns the mode on and starts the service',
+      (tester) async {
+        await pump(tester);
+        await tester.tap(
+          find.widgetWithText(
+            SwitchListTile,
+            "Ilova yopiq bo'lganda ham ishlasin",
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(store.current.backgroundEnabled, isTrue);
+        expect(bridge.starts, 1);
+      },
+    );
+
+    testWidgets('a refused microphone leaves the mode off and explains why', (
+      tester,
+    ) async {
+      permissions = FakePermissions(current: PermissionState.denied);
+      await pump(tester);
+      await tester.tap(
+        find.widgetWithText(
+          SwitchListTile,
+          "Ilova yopiq bo'lganda ham ishlasin",
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(store.current.backgroundEnabled, isFalse);
+      expect(bridge.starts, 0);
+      expect(
+        find.text('Fonda ishlash uchun mikrofon ruxsati kerak.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the battery tile opens the system list', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text('Batareya tejash rejimi'));
+      await tester.pumpAndSettle();
+      expect(bridge.batteryOpened, 1);
+    });
+
     testWidgets('a granted permission shows no button', (tester) async {
       await pump(tester);
-      await tester.scrollUntilVisible(find.text('Kontaktlar'), 300);
-      expect(find.text('Berilgan'), findsNWidgets(2));
+      expect(find.text('Berilgan'), findsNWidgets(3));
     });
 
     testWidgets('a denied permission can be requested from here', (
@@ -172,7 +216,6 @@ void main() {
         afterRequest: PermissionState.granted,
       );
       await pump(tester);
-      await tester.scrollUntilVisible(find.text('Mikrofon'), 300);
       await tester.tap(find.text('Ruxsat berish').first);
       await tester.pumpAndSettle();
       expect(permissions.asked, contains(AppPermission.microphone));
@@ -183,7 +226,6 @@ void main() {
     ) async {
       permissions = FakePermissions(current: PermissionState.permanentlyDenied);
       await pump(tester);
-      await tester.scrollUntilVisible(find.text('Mikrofon'), 300);
       await tester.tap(find.text('Sozlamalarni ochish').first);
       await tester.pumpAndSettle();
       expect(permissions.settingsOpened, 1);

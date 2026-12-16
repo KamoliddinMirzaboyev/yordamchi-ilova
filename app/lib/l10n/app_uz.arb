@@ -89,5 +89,12 @@
   "permissionDeniedForever": "Rad etilgan: Sozlamalarda yoqing",
   "settingsSectionAbout": "Ilova haqida",
   "settingsAboutOffline": "Hamma narsa telefonning o'zida ishlaydi: ovoz va kontaktlar internetga chiqmaydi.",
-  "settingsAboutLicense": "Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi)."
+  "settingsAboutLicense": "Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi).",
+  "permissionNotifications": "Bildirishnomalar",
+  "settingsSectionBackground": "Fonda ishlash",
+  "settingsBackground": "Ilova yopiq bo'lganda ham ishlasin",
+  "settingsBackgroundHelp": "Doimiy bildirishnoma ko'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Yordamchi\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.",
+  "settingsBackgroundNeedsMic": "Fonda ishlash uchun mikrofon ruxsati kerak.",
+  "settingsBattery": "Batareya tejash rejimi",
+  "settingsBatteryHelp": "Telefon fondagi ilovalarni to'xtatib qo'ymasligi uchun Yordamchini istisnolar ro'yxatiga qo'shing."
 }

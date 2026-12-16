@@ -2,7 +2,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 /// Runtime permissions the app asks for. More are added here as features arrive
 /// (phone call, notifications...).
-enum AppPermission { microphone, contacts }
+enum AppPermission { microphone, contacts, notifications }
 
 enum PermissionState {
   granted,
@@ -24,6 +24,7 @@ class SystemPermissionsGateway implements PermissionsGateway {
   static Permission _native(AppPermission p) => switch (p) {
     AppPermission.microphone => Permission.microphone,
     AppPermission.contacts => Permission.contacts,
+    AppPermission.notifications => Permission.notification,
   };
 
   static PermissionState _map(PermissionStatus s) {

@@ -5,6 +5,7 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/settings_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../background/background_coordinator.dart';
 import 'settings_controller.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
@@ -83,6 +84,29 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             onChanged: (v) =>
                 controller.change((s) => s.copyWith(showDebugInfo: v)),
           ),
+          _Section(l10n.settingsSectionBackground),
+          SwitchListTile(
+            title: Text(l10n.settingsBackground),
+            subtitle: Text(l10n.settingsBackgroundHelp),
+            value: settings.backgroundEnabled,
+            onChanged: (v) async {
+              final ok = await ref
+                  .read(backgroundCoordinatorProvider)
+                  .setEnabled(v);
+              ref.invalidate(permissionStateProvider);
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.settingsBackgroundNeedsMic)),
+                );
+              }
+            },
+          ),
+          ListTile(
+            title: Text(l10n.settingsBattery),
+            subtitle: Text(l10n.settingsBatteryHelp),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: ref.read(backgroundBridgeProvider).openBatterySettings,
+          ),
           _Section(l10n.settingsSectionPermissions),
           _PermissionTile(
             permission: AppPermission.microphone,
@@ -91,6 +115,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
           _PermissionTile(
             permission: AppPermission.contacts,
             label: l10n.permissionContacts,
+          ),
+          _PermissionTile(
+            permission: AppPermission.notifications,
+            label: l10n.permissionNotifications,
           ),
           _Section(l10n.settingsSectionAbout),
           ListTile(title: Text(l10n.settingsAboutOffline)),

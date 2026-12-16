@@ -11,6 +11,7 @@ class AppSettings {
     this.asrLanguage = 'uz-Cyrl',
     this.autoStopOnEndOfTurn = true,
     this.showDebugInfo = true,
+    this.backgroundEnabled = false,
   });
 
   /// One of [asrLanguages].
@@ -22,20 +23,26 @@ class AppSettings {
   /// Show confidence and latency under the recognized command.
   final bool showDebugInfo;
 
+  /// Keep the assistant running (foreground service) when the app screen is closed.
+  final bool backgroundEnabled;
+
   AppSettings copyWith({
     String? asrLanguage,
     bool? autoStopOnEndOfTurn,
     bool? showDebugInfo,
+    bool? backgroundEnabled,
   }) => AppSettings(
     asrLanguage: asrLanguage ?? this.asrLanguage,
     autoStopOnEndOfTurn: autoStopOnEndOfTurn ?? this.autoStopOnEndOfTurn,
     showDebugInfo: showDebugInfo ?? this.showDebugInfo,
+    backgroundEnabled: backgroundEnabled ?? this.backgroundEnabled,
   );
 
   Map<String, Object> toJson() => {
     'asrLanguage': asrLanguage,
     'autoStopOnEndOfTurn': autoStopOnEndOfTurn,
     'showDebugInfo': showDebugInfo,
+    'backgroundEnabled': backgroundEnabled,
   };
 
   /// Tolerant: a missing, wrong-typed or unknown value falls back to the default.
@@ -52,6 +59,9 @@ class AppSettings {
       showDebugInfo: json['showDebugInfo'] is bool
           ? json['showDebugInfo'] as bool
           : defaults.showDebugInfo,
+      backgroundEnabled: json['backgroundEnabled'] is bool
+          ? json['backgroundEnabled'] as bool
+          : defaults.backgroundEnabled,
     );
   }
 
@@ -60,11 +70,16 @@ class AppSettings {
       other is AppSettings &&
       other.asrLanguage == asrLanguage &&
       other.autoStopOnEndOfTurn == autoStopOnEndOfTurn &&
-      other.showDebugInfo == showDebugInfo;
+      other.showDebugInfo == showDebugInfo &&
+      other.backgroundEnabled == backgroundEnabled;
 
   @override
-  int get hashCode =>
-      Object.hash(asrLanguage, autoStopOnEndOfTurn, showDebugInfo);
+  int get hashCode => Object.hash(
+    asrLanguage,
+    autoStopOnEndOfTurn,
+    showDebugInfo,
+    backgroundEnabled,
+  );
 }
 
 abstract interface class SettingsStore {

@@ -513,6 +513,48 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi).'**
   String get settingsAboutLicense;
+
+  /// No description provided for @permissionNotifications.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bildirishnomalar'**
+  String get permissionNotifications;
+
+  /// No description provided for @settingsSectionBackground.
+  ///
+  /// In uz, this message translates to:
+  /// **'Fonda ishlash'**
+  String get settingsSectionBackground;
+
+  /// No description provided for @settingsBackground.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilova yopiq bo\'lganda ham ishlasin'**
+  String get settingsBackground;
+
+  /// No description provided for @settingsBackgroundHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Doimiy bildirishnoma ko\'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Yordamchi\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.'**
+  String get settingsBackgroundHelp;
+
+  /// No description provided for @settingsBackgroundNeedsMic.
+  ///
+  /// In uz, this message translates to:
+  /// **'Fonda ishlash uchun mikrofon ruxsati kerak.'**
+  String get settingsBackgroundNeedsMic;
+
+  /// No description provided for @settingsBattery.
+  ///
+  /// In uz, this message translates to:
+  /// **'Batareya tejash rejimi'**
+  String get settingsBattery;
+
+  /// No description provided for @settingsBatteryHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Yordamchini istisnolar ro\'yxatiga qo\'shing.'**
+  String get settingsBatteryHelp;
 }
 
 class _AppLocalizationsDelegate

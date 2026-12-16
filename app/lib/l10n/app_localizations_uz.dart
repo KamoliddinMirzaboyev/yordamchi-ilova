@@ -235,4 +235,28 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get settingsAboutLicense =>
       'Nutqni tanish: TinyASR (GPL-3.0 litsenziyasi).';
+
+  @override
+  String get permissionNotifications => 'Bildirishnomalar';
+
+  @override
+  String get settingsSectionBackground => 'Fonda ishlash';
+
+  @override
+  String get settingsBackground => 'Ilova yopiq bo\'lganda ham ishlasin';
+
+  @override
+  String get settingsBackgroundHelp =>
+      'Doimiy bildirishnoma ko\'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Yordamchi\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.';
+
+  @override
+  String get settingsBackgroundNeedsMic =>
+      'Fonda ishlash uchun mikrofon ruxsati kerak.';
+
+  @override
+  String get settingsBattery => 'Batareya tejash rejimi';
+
+  @override
+  String get settingsBatteryHelp =>
+      'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Yordamchini istisnolar ro\'yxatiga qo\'shing.';
 }

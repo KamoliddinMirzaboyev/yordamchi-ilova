@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yordamchi</string>
+    <string name="notification_channel_name">Yordamchi xizmati</string>
+    <string name="notification_channel_description">Yordamchi fonda buyruqlarni eshitishga tayyor turganini ko\'rsatadi</string>
+    <string name="notification_idle_text">Tayyor</string>
+    <string name="notification_action_listen">Gapirish</string>
+    <string name="notification_action_stop">O\'chirish</string>
+    <string name="tile_label">Yordamchi</string>
+</resources>

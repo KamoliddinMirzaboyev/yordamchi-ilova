@@ -1,0 +1,104 @@
+package uz.yordamchi.yordamchi
+
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import io.flutter.FlutterInjector
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+
+/**
+ * One Flutter engine for the whole process. The foreground service keeps the process (and so the
+ * engine, the loaded ASR model and the Dart state) alive when the activity is closed; the activity
+ * attaches to the same engine when the user opens the app.
+ */
+object EngineHolder {
+    const val CHANNEL = "uz.yordamchi/background"
+
+    private var engine: FlutterEngine? = null
+    private var channel: MethodChannel? = null
+    private lateinit var appContext: Context
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Must be called on the main thread. */
+    fun get(context: Context): FlutterEngine {
+        engine?.let { return it }
+        appContext = context.applicationContext
+        val loader = FlutterInjector.instance().flutterLoader()
+        loader.startInitialization(appContext)
+        loader.ensureInitializationComplete(appContext, null)
+
+        // The constructor registers all plugins (GeneratedPluginRegistrant).
+        val created = FlutterEngine(appContext)
+        created.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
+        channel = MethodChannel(created.dartExecutor.binaryMessenger, CHANNEL).also {
+            it.setMethodCallHandler(::onCall)
+        }
+        engine = created
+        return created
+    }
+
+    /** Native -> Dart: the user asked for the assistant (notification, tile, headset button). */
+    fun trigger(source: String) {
+        main.post { channel?.invokeMethod("trigger", source) }
+    }
+
+    private fun onCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "startService" -> {
+                try {
+                    appContext.startForegroundService(Intent(appContext, AssistantService::class.java))
+                    result.success(true)
+                } catch (e: Exception) {
+                    // For example: microphone permission missing, or started from the background.
+                    result.error("start_failed", e.message, null)
+                }
+            }
+            "stopService" -> {
+                appContext.stopService(Intent(appContext, AssistantService::class.java))
+                result.success(null)
+            }
+            "isRunning" -> result.success(AssistantService.running)
+            "updateStatus" -> {
+                AssistantService.instance?.updateStatus(
+                    call.argument<String>("title") ?: "",
+                    call.argument<String>("text") ?: "",
+                )
+                result.success(null)
+            }
+            "beep" -> {
+                beep(call.argument<String>("kind") ?: "start")
+                result.success(null)
+            }
+            "openBatterySettings" -> {
+                // The list of apps; no special permission needed (unlike asking for the exemption directly).
+                val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                appContext.startActivity(intent)
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun beep(kind: String) {
+        val tone = when (kind) {
+            "done" -> ToneGenerator.TONE_PROP_ACK
+            "error" -> ToneGenerator.TONE_PROP_NACK
+            else -> ToneGenerator.TONE_PROP_BEEP
+        }
+        try {
+            val generator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+            generator.startTone(tone, 150)
+            main.postDelayed({ generator.release() }, 400)
+        } catch (_: RuntimeException) {
+            // No audio output available right now; the notification text still shows the state.
+        }
+    }
+}

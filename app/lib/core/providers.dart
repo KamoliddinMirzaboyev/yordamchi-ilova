@@ -5,6 +5,7 @@ import 'package:nlu/nlu.dart';
 
 import 'alias_store.dart';
 import 'audio_source.dart';
+import 'background_bridge.dart';
 import 'contacts_repository.dart';
 import 'permissions.dart';
 import 'settings_store.dart';
@@ -48,4 +49,8 @@ final aliasStoreProvider = Provider<AliasStore>(
 
 final settingsStoreProvider = Provider<SettingsStore>(
   (ref) => SharedPrefsSettingsStore(),
+);
+
+final backgroundBridgeProvider = Provider<BackgroundBridge>(
+  (ref) => MethodChannelBackgroundBridge(),
 );

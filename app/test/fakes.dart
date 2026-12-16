@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:asr/asr.dart';
 import 'package:nlu/nlu.dart';
 import 'package:yordamchi/core/alias_store.dart';
+import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/audio_source.dart';
 import 'package:yordamchi/core/permissions.dart';
@@ -162,5 +163,52 @@ class MemorySettingsStore implements SettingsStore {
   Future<void> save(AppSettings settings) async {
     saves++;
     current = settings;
+  }
+}
+
+class FakeBridge implements BackgroundBridge {
+  final _triggers = StreamController<String>.broadcast();
+  int starts = 0;
+  int stops = 0;
+  bool startResult = true;
+  final List<({String title, String text})> statuses = [];
+  final List<BeepKind> beeps = [];
+  int batteryOpened = 0;
+
+  void trigger([String source = 'notification']) => _triggers.add(source);
+
+  @override
+  Stream<String> get triggers => _triggers.stream;
+
+  @override
+  Future<bool> startService() async {
+    starts++;
+    return startResult;
+  }
+
+  @override
+  Future<void> stopService() async {
+    stops++;
+  }
+
+  @override
+  Future<bool> isRunning() async => starts > stops;
+
+  @override
+  Future<void> updateStatus({
+    required String title,
+    required String text,
+  }) async {
+    statuses.add((title: title, text: text));
+  }
+
+  @override
+  Future<void> beep(BeepKind kind) async {
+    beeps.add(kind);
+  }
+
+  @override
+  Future<void> openBatterySettings() async {
+    batteryOpened++;
   }
 }

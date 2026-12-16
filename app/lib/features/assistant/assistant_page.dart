@@ -8,6 +8,7 @@ import '../aliases/aliases_page.dart';
 import '../settings/settings_controller.dart';
 import '../settings/settings_page.dart';
 import 'assistant_controller.dart';
+import 'intent_labels.dart';
 import 'assistant_state.dart';
 
 class AssistantPage extends ConsumerWidget {
@@ -211,15 +212,7 @@ class _IntentCard extends StatelessWidget {
     final theme = Theme.of(context);
     final i = intent;
     if (i == null) return const SizedBox.shrink();
-    final title = switch (i.type) {
-      nlu.IntentType.call => l10n.intentCall,
-      nlu.IntentType.sendMessage => l10n.intentSendMessage,
-      nlu.IntentType.readMessages => l10n.intentReadMessages,
-      nlu.IntentType.cancel => l10n.intentCancel,
-      nlu.IntentType.confirmYes => l10n.intentConfirmYes,
-      nlu.IntentType.confirmNo => l10n.intentConfirmNo,
-      nlu.IntentType.unknown => l10n.intentUnknown,
-    };
+    final title = intentTitle(l10n, i.type);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
