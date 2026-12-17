@@ -11,6 +11,18 @@ abstract interface class AppLauncher {
 
   /// Opens the camera ready for a photo (or a video). The user presses the shutter.
   Future<bool> openCamera({required bool video});
+
+  /// Sets an alarm in the clock app (no screen is shown).
+  Future<bool> setAlarm(int hour, int minute);
+
+  /// Opens YouTube's search results for [query].
+  Future<bool> searchVideo(String query);
+
+  /// Opens the Telegram chat with [number], the text typed in; the user presses send.
+  Future<bool> openTelegramChat(String number, String text);
+
+  /// Stops the other apps; returns how many were asked to stop.
+  Future<int> closeAllApps();
 }
 
 class MethodChannelAppLauncher implements AppLauncher {
@@ -40,6 +52,29 @@ class MethodChannelAppLauncher implements AppLauncher {
   @override
   Future<bool> openCamera({required bool video}) =>
       _bool('openCamera', {'video': video});
+
+  @override
+  Future<bool> setAlarm(int hour, int minute) =>
+      _bool('setAlarm', {'hour': hour, 'minute': minute});
+
+  @override
+  Future<bool> searchVideo(String query) =>
+      _bool('searchVideo', {'query': query});
+
+  @override
+  Future<bool> openTelegramChat(String number, String text) =>
+      _bool('openTelegramChat', {'number': number, 'text': text});
+
+  @override
+  Future<int> closeAllApps() async {
+    try {
+      return await _channel.invokeMethod<int>('closeAllApps') ?? 0;
+    } on PlatformException {
+      return 0;
+    } on MissingPluginException {
+      return 0;
+    }
+  }
 
   Future<bool> _bool(String method, Map<String, Object?> args) async {
     try {

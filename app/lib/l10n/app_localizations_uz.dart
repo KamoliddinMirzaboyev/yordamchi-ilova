@@ -699,4 +699,57 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get helpOpen => 'Yordam';
+
+  @override
+  String get intentSetAlarm => 'Budilnik qo\'yish';
+
+  @override
+  String get intentCloseApps => 'Ilovalarni yopish';
+
+  @override
+  String get intentPlayVideo => 'YouTube\'dan qo\'yish';
+
+  @override
+  String get alarmAsk => 'Soat nechiga budilnik qo\'yay?';
+
+  @override
+  String alarmSet(String time) {
+    return 'Budilnik $time ga qo\'yildi.';
+  }
+
+  @override
+  String get alarmFailed => 'Budilnik qo\'yib bo\'lmadi.';
+
+  @override
+  String get appsClosed => 'Ilovalar yopildi.';
+
+  @override
+  String get videoAsk => 'YouTube\'dan nimani qo\'yay?';
+
+  @override
+  String videoOpened(String name) {
+    return 'YouTube\'da «$name» qidirilmoqda…';
+  }
+
+  @override
+  String telegramOpened(String name) {
+    return 'Telegram ochildi: $name. Yuborish tugmasini bosing.';
+  }
+
+  @override
+  String get telegramFailed => 'Telegram topilmadi yoki ochilmadi.';
+
+  @override
+  String get helpAlarmTitle => 'Budilnik';
+
+  @override
+  String get helpAlarmBody =>
+      '«6 ga budilnik qo\'y» — eng yaqin 6:00 ga qo\'yadi (hozir 16:43 bo\'lsa — 18:00 ga, 20:00 bo\'lsa — ertalabki 6:00 ga).\n«Ertalab 7 ga budilnik qo\'y»\n«Yetti yarimga budilnik qo\'y»\n«10 minutdan keyin budilnik qo\'y»';
+
+  @override
+  String get helpMediaTitle => 'YouTube va Telegram';
+
+  @override
+  String get helpMediaBody =>
+      '«YouTube\'dan Sherali Jo\'rayevni qo\'yib ber» — YouTube\'da qidiradi, videoni o\'zingiz tanlaysiz.\n«Telegramda Inomjonga salom deb yozib yubor» — Telegram suhbati ochiladi va matn yozilgan bo\'ladi, «Yuborish» tugmasini o\'zingiz bosasiz.\n«Barcha ilovalarni yop» — fondagi ilovalarni to\'xtatadi.';
 }

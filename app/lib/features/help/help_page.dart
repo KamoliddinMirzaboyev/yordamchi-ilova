@@ -18,6 +18,8 @@ class HelpPage extends ConsumerWidget {
       (Icons.sms_outlined, l10n.helpSmsTitle, l10n.helpSmsBody),
       (Icons.mark_chat_unread_outlined, l10n.helpReadTitle, l10n.helpReadBody),
       (Icons.apps_outlined, l10n.helpAppsTitle, l10n.helpAppsBody),
+      (Icons.alarm_outlined, l10n.helpAlarmTitle, l10n.helpAlarmBody),
+      (Icons.smart_display_outlined, l10n.helpMediaTitle, l10n.helpMediaBody),
       (Icons.flashlight_on_outlined, l10n.helpPhoneTitle, l10n.helpPhoneBody),
       (Icons.schedule_outlined, l10n.helpInfoTitle, l10n.helpInfoBody),
       (Icons.people_outline, l10n.helpNicknamesTitle, l10n.helpNicknamesBody),

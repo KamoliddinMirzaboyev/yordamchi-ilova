@@ -1335,6 +1335,96 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Yordam'**
   String get helpOpen;
+
+  /// No description provided for @intentSetAlarm.
+  ///
+  /// In uz, this message translates to:
+  /// **'Budilnik qo\'yish'**
+  String get intentSetAlarm;
+
+  /// No description provided for @intentCloseApps.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilovalarni yopish'**
+  String get intentCloseApps;
+
+  /// No description provided for @intentPlayVideo.
+  ///
+  /// In uz, this message translates to:
+  /// **'YouTube\'dan qo\'yish'**
+  String get intentPlayVideo;
+
+  /// No description provided for @alarmAsk.
+  ///
+  /// In uz, this message translates to:
+  /// **'Soat nechiga budilnik qo\'yay?'**
+  String get alarmAsk;
+
+  /// No description provided for @alarmSet.
+  ///
+  /// In uz, this message translates to:
+  /// **'Budilnik {time} ga qo\'yildi.'**
+  String alarmSet(String time);
+
+  /// No description provided for @alarmFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Budilnik qo\'yib bo\'lmadi.'**
+  String get alarmFailed;
+
+  /// No description provided for @appsClosed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilovalar yopildi.'**
+  String get appsClosed;
+
+  /// No description provided for @videoAsk.
+  ///
+  /// In uz, this message translates to:
+  /// **'YouTube\'dan nimani qo\'yay?'**
+  String get videoAsk;
+
+  /// No description provided for @videoOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'YouTube\'da «{name}» qidirilmoqda…'**
+  String videoOpened(String name);
+
+  /// No description provided for @telegramOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram ochildi: {name}. Yuborish tugmasini bosing.'**
+  String telegramOpened(String name);
+
+  /// No description provided for @telegramFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegram topilmadi yoki ochilmadi.'**
+  String get telegramFailed;
+
+  /// No description provided for @helpAlarmTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Budilnik'**
+  String get helpAlarmTitle;
+
+  /// No description provided for @helpAlarmBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«6 ga budilnik qo\'y» — eng yaqin 6:00 ga qo\'yadi (hozir 16:43 bo\'lsa — 18:00 ga, 20:00 bo\'lsa — ertalabki 6:00 ga).\n«Ertalab 7 ga budilnik qo\'y»\n«Yetti yarimga budilnik qo\'y»\n«10 minutdan keyin budilnik qo\'y»'**
+  String get helpAlarmBody;
+
+  /// No description provided for @helpMediaTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'YouTube va Telegram'**
+  String get helpMediaTitle;
+
+  /// No description provided for @helpMediaBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«YouTube\'dan Sherali Jo\'rayevni qo\'yib ber» — YouTube\'da qidiradi, videoni o\'zingiz tanlaysiz.\n«Telegramda Inomjonga salom deb yozib yubor» — Telegram suhbati ochiladi va matn yozilgan bo\'ladi, «Yuborish» tugmasini o\'zingiz bosasiz.\n«Barcha ilovalarni yop» — fondagi ilovalarni to\'xtatadi.'**
+  String get helpMediaBody;
 }
 
 class _AppLocalizationsDelegate

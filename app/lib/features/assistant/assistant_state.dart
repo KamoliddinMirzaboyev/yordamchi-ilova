@@ -59,6 +59,22 @@ enum CallPromptKind {
   lockFailed,
   lockUnavailable,
 
+  /// Alarm: asks for the time / set (messageText = "18:00") / failed.
+  alarmAsk,
+  alarmSet,
+  alarmFailed,
+
+  /// "Close all apps" done (messageText = how many).
+  appsClosed,
+
+  /// YouTube: what to play / opened (messageText = the search words).
+  videoAsk,
+  videoOpened,
+
+  /// Telegram chat opened with the text typed in / Telegram could not be opened.
+  telegramOpened,
+  telegramFailed,
+
   /// Reading messages: [CallPrompt.messageText] holds the text to show.
   messagesRead,
 
@@ -75,6 +91,8 @@ bool expectsAnswer(CallPromptKind k) =>
     k == CallPromptKind.choose ||
     k == CallPromptKind.noQuery ||
     k == CallPromptKind.appAsk ||
+    k == CallPromptKind.alarmAsk ||
+    k == CallPromptKind.videoAsk ||
     k == CallPromptKind.smsAskContact ||
     k == CallPromptKind.smsAskBody ||
     k == CallPromptKind.smsConfirm ||

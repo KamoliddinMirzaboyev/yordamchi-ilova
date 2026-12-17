@@ -297,6 +297,35 @@ class FakeAppLauncher implements AppLauncher {
     cameras.add(video);
     return result;
   }
+
+  final List<(int, int)> alarms = [];
+  final List<String> videos = [];
+  final List<(String, String)> telegrams = [];
+  int closed = 0;
+
+  @override
+  Future<bool> setAlarm(int hour, int minute) async {
+    alarms.add((hour, minute));
+    return result;
+  }
+
+  @override
+  Future<bool> searchVideo(String query) async {
+    videos.add(query);
+    return result;
+  }
+
+  @override
+  Future<bool> openTelegramChat(String number, String text) async {
+    telegrams.add((number, text));
+    return result;
+  }
+
+  @override
+  Future<int> closeAllApps() async {
+    closed++;
+    return 7;
+  }
 }
 
 class FakeSystemControls implements SystemControls {

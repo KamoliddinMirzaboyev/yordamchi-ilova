@@ -262,6 +262,10 @@ class BackgroundCoordinator {
       k == CallPromptKind.dialed ||
       k == CallPromptKind.appOpened ||
       k == CallPromptKind.smsComposeOpened ||
+      k == CallPromptKind.alarmSet ||
+      k == CallPromptKind.appsClosed ||
+      k == CallPromptKind.videoOpened ||
+      k == CallPromptKind.telegramOpened ||
       k == CallPromptKind.cameraPhoto ||
       k == CallPromptKind.cameraVideo ||
       k == CallPromptKind.flashOn ||
@@ -297,6 +301,12 @@ class BackgroundCoordinator {
         CallPromptKind.smsChoose ||
         CallPromptKind.smsSent ||
         CallPromptKind.smsComposeOpened ||
+        CallPromptKind.alarmAsk ||
+        CallPromptKind.alarmSet ||
+        CallPromptKind.appsClosed ||
+        CallPromptKind.videoAsk ||
+        CallPromptKind.videoOpened ||
+        CallPromptKind.telegramOpened ||
         CallPromptKind.appAsk ||
         CallPromptKind.appOpened ||
         CallPromptKind.cameraPhoto ||

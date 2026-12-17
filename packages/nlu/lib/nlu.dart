@@ -1,6 +1,7 @@
 /// Pure Dart NLU for Uzbek voice commands. No Flutter or dart:io imports.
 library;
 
+export 'src/alarm.dart';
 export 'src/app_resolver.dart';
 export 'src/contact_resolver.dart';
 export 'src/intent.dart';

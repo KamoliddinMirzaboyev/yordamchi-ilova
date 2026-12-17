@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Microphone and contacts only so far. No INTERNET: the app is offline by design. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- "6 ga budilnik qo'y": sets an alarm in the clock app. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
+    <!-- "Barcha ilovalarni yop": stops other apps' background processes. -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-permission android:name="android.permission.CALL_PHONE"/>
     <!-- Background mode: a foreground service of type microphone, with a visible notification. -->

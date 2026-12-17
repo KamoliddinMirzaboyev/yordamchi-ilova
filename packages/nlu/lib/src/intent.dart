@@ -30,8 +30,20 @@ enum IntentType {
 
   /// "Videoga ol": opens the camera ready for a video.
   recordVideo,
+
+  /// "6 ga budilnik qo'y": see [Intent.hour], [Intent.minute], [Intent.afterMinutes].
+  setAlarm,
+
+  /// "Barcha ilovalarni yop".
+  closeApps,
+
+  /// "YouTubedan Sherali Jo'rayevni qo'yib ber": [Intent.searchQuery].
+  playVideo,
   unknown,
 }
+
+/// Half of the day said with an alarm time ("ertalab", "kechqurun").
+enum DayPeriod { morning, evening }
 
 /// Things the phone can switch on or off.
 enum SystemTarget { wifi, bluetooth, hotspot, flashlight }
@@ -47,6 +59,12 @@ class Intent {
     this.systemTarget,
     this.turnOn,
     this.count,
+    this.hour,
+    this.minute,
+    this.dayPeriod,
+    this.afterMinutes,
+    this.searchQuery,
+    this.messageApp,
     this.confidence = 1,
     this.normalizedText = '',
   });
@@ -74,6 +92,20 @@ class Intent {
   /// For [IntentType.choose]: 0-based position in the list, or -1 for "the last one".
   final int? choiceIndex;
 
+  /// For [IntentType.setAlarm]: the spoken time ("6" = 6:00 or 18:00, see nextAlarm).
+  final int? hour;
+  final int? minute;
+  final DayPeriod? dayPeriod;
+
+  /// For [IntentType.setAlarm]: "10 minutdan keyin" (then hour/minute are null).
+  final int? afterMinutes;
+
+  /// For [IntentType.playVideo]: what to search for.
+  final String? searchQuery;
+
+  /// For [IntentType.sendMessage]: "telegram" when the text goes through Telegram, else SMS.
+  final String? messageApp;
+
   /// How sure the parser is about the command keywords, 0..1.
   /// 1 = exact keywords; lower when ASR typos had to be tolerated.
   final double confidence;
@@ -92,6 +124,12 @@ class Intent {
       other.systemTarget == systemTarget &&
       other.turnOn == turnOn &&
       other.count == count &&
+      other.hour == hour &&
+      other.minute == minute &&
+      other.dayPeriod == dayPeriod &&
+      other.afterMinutes == afterMinutes &&
+      other.searchQuery == searchQuery &&
+      other.messageApp == messageApp &&
       other.confidence == confidence &&
       other.normalizedText == normalizedText;
 
@@ -105,6 +143,12 @@ class Intent {
     systemTarget,
     turnOn,
     count,
+    hour,
+    minute,
+    dayPeriod,
+    afterMinutes,
+    searchQuery,
+    messageApp,
     confidence,
     normalizedText,
   );

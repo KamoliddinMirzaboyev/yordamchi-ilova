@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart'
     show
         AppResolver,
+        nextAlarm,
         ContactCandidate,
         ContactResolver,
         Intent,
@@ -60,6 +61,7 @@ class AssistantController extends Notifier<AssistantState> {
   bool _smsFlow = false;
   ContactCandidate? _smsContact;
   String? _smsBody;
+  bool _viaTelegram = false;
 
   /// The microphone is ignored while the assistant talks (it would hear itself).
   bool _muted = false;
@@ -615,7 +617,8 @@ class AssistantController extends Notifier<AssistantState> {
         await _findContact(intent!.contactQuery, sms: false);
       case IntentType.sendMessage:
         _smsContact = null;
-        final body = intent!.messageText;
+        _viaTelegram = intent!.messageApp == 'telegram';
+        final body = intent.messageText;
         _smsBody = body == null || body.trim().isEmpty
             ? null
             : displayText(body);
@@ -648,6 +651,13 @@ class AssistantController extends Notifier<AssistantState> {
         await _openCamera(video: false);
       case IntentType.recordVideo:
         await _openCamera(video: true);
+      case IntentType.setAlarm:
+        await _setAlarm(intent!);
+      case IntentType.closeApps:
+        final n = await ref.read(appLauncherProvider).closeAllApps();
+        _prompt(CallPromptKind.appsClosed, const [], '$n');
+      case IntentType.playVideo:
+        await _playVideo(intent!.searchQuery);
       default:
         break;
     }
@@ -699,6 +709,18 @@ class AssistantController extends Notifier<AssistantState> {
         await _findContact(answerText, sms: false);
       case CallPromptKind.appAsk:
         await _openApp(answerText);
+      case CallPromptKind.alarmAsk:
+        // "6 ga", "yetti yarim": the same sentence parser, with the missing word added.
+        final again = ref
+            .read(intentParserProvider)
+            .parse("budilnik $answerText");
+        if (again.hour == null && again.afterMinutes == null) {
+          await _begin(answering: true);
+        } else {
+          await _setAlarm(again);
+        }
+      case CallPromptKind.videoAsk:
+        await _playVideo(displayText(answerText));
       case CallPromptKind.smsAskContact:
         if (no) {
           await dismissCall();
@@ -763,6 +785,52 @@ class AssistantController extends Notifier<AssistantState> {
       case ResolveStatus.notFound:
         _prompt(CallPromptKind.notFound);
     }
+  }
+
+  /// "6 ga budilnik qo'y": the next 6:00 / 18:00 after now (see nextAlarm).
+  Future<void> _setAlarm(Intent intent) async {
+    final now = ref.read(clockProvider)();
+    DateTime when;
+    if (intent.afterMinutes != null) {
+      when = now.add(Duration(minutes: intent.afterMinutes!));
+    } else if (intent.hour != null) {
+      when = nextAlarm(
+        now,
+        intent.hour!,
+        intent.minute ?? 0,
+        period: intent.dayPeriod,
+      );
+    } else {
+      _prompt(CallPromptKind.alarmAsk);
+      await _begin(answering: true);
+      return;
+    }
+    final ok = await ref
+        .read(appLauncherProvider)
+        .setAlarm(when.hour, when.minute);
+    final hh = when.hour.toString().padLeft(2, '0');
+    final mm = when.minute.toString().padLeft(2, '0');
+    final sameDay = when.day == now.day;
+    _prompt(
+      ok ? CallPromptKind.alarmSet : CallPromptKind.alarmFailed,
+      const [],
+      sameDay ? '$hh:$mm' : '$hh:$mm (ertaga)',
+    );
+  }
+
+  Future<void> _playVideo(String? query) async {
+    if (query == null || query.trim().isEmpty) {
+      _prompt(CallPromptKind.videoAsk);
+      await _begin(answering: true);
+      return;
+    }
+    final text = displayText(query);
+    final ok = await ref.read(appLauncherProvider).searchVideo(text);
+    _prompt(
+      ok ? CallPromptKind.videoOpened : CallPromptKind.appFailed,
+      const [],
+      text,
+    );
   }
 
   /// "Telegramni och": no confirmation, opening an app is harmless.
@@ -895,6 +963,18 @@ class AssistantController extends Notifier<AssistantState> {
     final number = contact.contact.phoneNumber;
     if (number == null || body.isEmpty) {
       _prompt(CallPromptKind.smsFailed, [contact], body);
+      return;
+    }
+    if (_viaTelegram) {
+      // Telegram has no "send" call for other apps: the chat opens with the text typed in.
+      final ok = await ref
+          .read(appLauncherProvider)
+          .openTelegramChat(number, body);
+      _prompt(
+        ok ? CallPromptKind.telegramOpened : CallPromptKind.telegramFailed,
+        [contact],
+        body,
+      );
       return;
     }
     final features = await ref.read(featuresProvider.future);

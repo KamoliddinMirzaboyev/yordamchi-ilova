@@ -22,6 +22,9 @@ class IntentParser {
     return _confirmation(text, folded) ??
         _choice(text, folded) ??
         _send(text, tokens, folded) ??
+        _alarm(text, folded) ??
+        _closeApps(text, folded) ??
+        _playVideo(text, tokens, folded) ??
         _read(text, folded) ??
         _timeDate(text, folded) ??
         _lock(text, folded) ??
@@ -105,8 +108,9 @@ class IntentParser {
         j++;
       }
       if (sendVerbs.contains(folded[j])) {
-        final (contact, body) = _splitContact(tokens.sublist(0, i));
-        return _sendIntent(text, contact, body, 1);
+        final (app, head) = _channel(tokens.sublist(0, i));
+        final (contact, body) = _splitContact(head);
+        return _sendIntent(text, contact, body, 1, app);
       }
     }
     // Pattern B: "<contact> xabar yoz <text>"
@@ -129,14 +133,30 @@ class IntentParser {
     String text,
     String? contact,
     List<String> body,
-    double confidence,
-  ) => Intent(
+    double confidence, [
+    String? app,
+  ]) => Intent(
     IntentType.sendMessage,
+    messageApp: app,
     contactQuery: contact,
     messageText: body.isEmpty ? null : body.join(' '),
     confidence: confidence,
     normalizedText: text,
   );
+
+  /// "Telegramda Inomjonga salom": drops the app word and says which app it was.
+  (String?, List<String>) _channel(List<String> tokens) {
+    for (var i = 0; i < tokens.length; i++) {
+      final w = fold(tokens[i]);
+      if (w.startsWith('telegram') || w.startsWith('telegrm')) {
+        return (
+          'telegram',
+          [...tokens.sublist(0, i), ...tokens.sublist(i + 1)],
+        );
+      }
+    }
+    return (null, tokens);
+  }
 
   /// Splits "contact message..." into its two parts. The contact is the first word, or the first
   /// two when only the second carries -ga ("Sardor Karimovga ..."). Names with
@@ -150,6 +170,246 @@ class IntentParser {
       return ('${tokens[0]} ${tokens[1]}', tokens.sublist(2));
     }
     return (tokens[0], tokens.sublist(1));
+  }
+
+  // ---- alarm ---------------------------------------------------------------
+
+  static const _alarmStarts = [
+    'budilnik',
+    'budilnk',
+    'budilnig',
+    'uygotkich',
+    'uygotgich',
+  ];
+  static const _numberWords = <String, int>{
+    'bir': 1,
+    'ikki': 2,
+    'uch': 3,
+    'tort': 4,
+    'besh': 5,
+    'olti': 6,
+    'yetti': 7,
+    'sakkiz': 8,
+    'toqqiz': 9,
+    'on': 10,
+    'yigirma': 20,
+    'ottiz': 30,
+    'qirq': 40,
+    'ellik': 50,
+    'nol': 0,
+  };
+
+  /// The number a word stands for ("6", "olti", "oltiga", "yigirma"), or null.
+  static int? _numberOf(String w) {
+    final digits = RegExp(r'^(\d{1,2})(?:ga|da|ta|dan|gacha)?$').firstMatch(w);
+    if (digits != null) {
+      return int.parse(digits[1]!);
+    }
+    var base = w;
+    for (final s in const ['gacha', 'dan', 'ga', 'da', 'ta']) {
+      if (base.length > s.length + 1 &&
+          base.endsWith(s) &&
+          _numberWords.containsKey(base.substring(0, base.length - s.length))) {
+        base = base.substring(0, base.length - s.length);
+        break;
+      }
+    }
+    return _numberWords[base];
+  }
+
+  /// Numbers in order of speaking; "yigirma ikki" is one number (22), "olti ottiz" two (6, 30).
+  static List<int> _numbers(List<String> folded) {
+    final out = <int>[];
+    for (var i = 0; i < folded.length; i++) {
+      final n = _numberOf(folded[i]);
+      if (n == null) {
+        continue;
+      }
+      if (n >= 10 && n % 10 == 0 && i + 1 < folded.length) {
+        final next = _numberOf(folded[i + 1]);
+        if (next != null && next >= 1 && next <= 9) {
+          out.add(n + next);
+          i++;
+          continue;
+        }
+      }
+      out.add(n);
+    }
+    return out;
+  }
+
+  Intent? _alarm(String text, List<String> folded) {
+    if (!folded.any((w) => _starts(w, _alarmStarts))) {
+      return null;
+    }
+    // "10 minutdan keyin": a delay, not a clock time.
+    final unitAt = folded.indexWhere(
+      (w) =>
+          w.startsWith('minut') ||
+          w.startsWith('daqiqa') ||
+          w.startsWith('soatdan') ||
+          w.startsWith('soatga'),
+    );
+    if (unitAt > 0 &&
+        folded.any(
+          (w) => w == 'keyin' || w == 'dan' || w.startsWith('keyin'),
+        )) {
+      final n = _numberOf(folded[unitAt - 1]);
+      if (n != null) {
+        final minutes = folded[unitAt].startsWith('soat') ? n * 60 : n;
+        return Intent(
+          IntentType.setAlarm,
+          afterMinutes: minutes,
+          normalizedText: text,
+        );
+      }
+    }
+    final nums = _numbers(folded);
+    if (nums.isEmpty) {
+      return Intent(
+        IntentType.setAlarm,
+        normalizedText: text,
+      ); // time missing: asked later
+    }
+    final hour = nums.first;
+    var minute = nums.length > 1 ? nums[1] : 0;
+    if (folded.any((w) => w.startsWith('yarim'))) {
+      minute = 30;
+    }
+    if (hour > 24 || minute > 59) {
+      return Intent(IntentType.setAlarm, normalizedText: text);
+    }
+    DayPeriod? period;
+    if (folded.any(
+      (w) => w.startsWith('ertalab') || w.startsWith('tong') || w == 'subh',
+    )) {
+      period = DayPeriod.morning;
+    } else if (folded.any(
+      (w) =>
+          w.startsWith('kechqurun') ||
+          w.startsWith('kechasi') ||
+          w == 'kech' ||
+          w.startsWith('tunda') ||
+          w.startsWith('tushdan') ||
+          w.startsWith('peshin'),
+    )) {
+      period = DayPeriod.evening;
+    }
+    return Intent(
+      IntentType.setAlarm,
+      hour: hour,
+      minute: minute,
+      dayPeriod: period,
+      normalizedText: text,
+    );
+  }
+
+  // ---- close all apps / play a video --------------------------------------
+
+  Intent? _closeApps(String text, List<String> folded) {
+    const closeVerbs = {
+      'yop',
+      'yoping',
+      'yopib',
+      'yopgin',
+      'tozala',
+      'tozalab',
+      'tozalang',
+      'ochir',
+      'ochirib',
+      'toxtat',
+    };
+    const allWords = {
+      'hamma',
+      'hammasini',
+      'barcha',
+      'barchasini',
+      'hammani',
+      'hamasini',
+    };
+    final hasApps = folded.any(
+      (w) =>
+          w.startsWith('ilova') ||
+          w.startsWith('dastur') ||
+          w.startsWith('app'),
+    );
+    if (hasApps &&
+        folded.any(closeVerbs.contains) &&
+        folded.any(allWords.contains)) {
+      return Intent(IntentType.closeApps, normalizedText: text);
+    }
+    return null;
+  }
+
+  static const _youtubeStarts = [
+    'youtube',
+    'yutub',
+    'yutyub',
+    'yotub',
+    'utub',
+    'yutiub',
+  ];
+  static const _playFillers = {
+    'qoyib',
+    'qoy',
+    'qoying',
+    'qoygin',
+    'ber',
+    'bering',
+    'bergin',
+    'top',
+    'topib',
+    'qidir',
+    'qidirib',
+    'qidiring',
+    'och',
+    'ochib',
+    'chaqir',
+    'iltimos',
+    'menga',
+    'ijro',
+    'ishga',
+    'tushir',
+    'tushiring',
+    'tushirib',
+    'kir',
+    'kiring',
+    'oching',
+    'et',
+    'eshitaman',
+    'korsat',
+    'korsating',
+    'qo',
+    'ni',
+  };
+
+  Intent? _playVideo(String text, List<String> tokens, List<String> folded) {
+    if (!folded.any((w) => _starts(w, _youtubeStarts))) {
+      return null;
+    }
+    final words = <String>[
+      for (var i = 0; i < tokens.length; i++)
+        if (!_starts(folded[i], _youtubeStarts) &&
+            !_playFillers.contains(folded[i]) &&
+            folded[i] != 'dan' &&
+            folded[i] != 'da')
+          tokens[i],
+    ];
+    if (words.isEmpty) {
+      return null; // "YouTube'ni och": just open the app
+    }
+    {
+      // The object carries -ni ("Jo'rayevni"): the search does not need it.
+      final last = words.last;
+      if (last.length > 4 && last.endsWith('ni')) {
+        words[words.length - 1] = last.substring(0, last.length - 2);
+      }
+    }
+    return Intent(
+      IntentType.playVideo,
+      searchQuery: words.join(' '),
+      normalizedText: text,
+    );
   }
 
   // ---- read messages -------------------------------------------------------

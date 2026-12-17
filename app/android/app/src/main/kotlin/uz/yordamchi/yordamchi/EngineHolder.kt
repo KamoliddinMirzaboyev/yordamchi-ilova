@@ -161,6 +161,14 @@ object EngineHolder {
             "openPanel" -> result.success(openPanel(call.argument<String>("kind") ?: ""))
             "lock" -> result.success(lock())
             "requestAdmin" -> result.success(requestAdmin())
+            "setAlarm" -> result.success(
+                setAlarm(call.argument<Int>("hour") ?: 0, call.argument<Int>("minute") ?: 0),
+            )
+            "searchVideo" -> result.success(searchVideo(call.argument<String>("query") ?: ""))
+            "openTelegramChat" -> result.success(
+                openTelegramChat(call.argument<String>("number") ?: "", call.argument<String>("text") ?: ""),
+            )
+            "closeAllApps" -> result.success(closeAllApps())
             "listApps" -> result.success(listApps())
             "openApp" -> result.success(openApp(call.argument<String>("package") ?: ""))
             "openCamera" -> result.success(openCamera(call.argument<Boolean>("video") ?: false))
@@ -261,6 +269,54 @@ object EngineHolder {
         val dpm = appContext.getSystemService(DevicePolicyManager::class.java)
         if (!dpm.isAdminActive(adminComponent())) return "needsAdmin"
         return try { dpm.lockNow(); "done" } catch (e: SecurityException) { "failed" }
+    }
+
+    /** Sets the alarm in the clock app without showing it (the clock app rings it). */
+    private fun setAlarm(hour: Int, minute: Int): Boolean = start(
+        Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+            .putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour)
+            .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute)
+            .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, "Yordamchi")
+            .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true),
+    )
+
+    /** YouTube's search results for the words (the YouTube app, or the browser if it is missing). */
+    private fun searchVideo(query: String): Boolean {
+        if (query.isBlank()) return false
+        val app = Intent(Intent.ACTION_SEARCH).setPackage("com.google.android.youtube")
+            .putExtra("query", query)
+        if (start(app)) return true
+        val url = "https://www.youtube.com/results?search_query=" + Uri.encode(query)
+        return start(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    /** Telegram's chat with that phone number, the text already typed; the user presses send. */
+    private fun openTelegramChat(number: String, text: String): Boolean {
+        val phone = number.filter { it.isDigit() }
+        val uri = Uri.parse("tg://resolve?phone=" + phone + "&text=" + Uri.encode(text))
+        for (pkg in listOf("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram", "org.telegram.plus")) {
+            if (start(Intent(Intent.ACTION_VIEW, uri).setPackage(pkg))) return true
+        }
+        return false
+    }
+
+    /** Stops the other apps' background processes and shows the home screen. Returns how many apps. */
+    private fun closeAllApps(): Int {
+        val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val pm = appContext.packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        var n = 0
+        for (info in pm.queryIntentActivities(launcher, 0)) {
+            val pkg = info.activityInfo.packageName
+            if (pkg == appContext.packageName) continue
+            try {
+                am.killBackgroundProcesses(pkg)
+                n++
+            } catch (e: Exception) {
+            }
+        }
+        start(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
+        return n
     }
 
     private fun requestAdmin(): Boolean {
