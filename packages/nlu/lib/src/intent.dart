@@ -40,6 +40,7 @@ class Intent {
     this.appQuery,
     this.systemTarget,
     this.turnOn,
+    this.count,
     this.confidence = 1,
     this.normalizedText = '',
   });
@@ -57,6 +58,9 @@ class Intent {
   final String? appQuery;
 
   final SystemTarget? systemTarget;
+
+  /// For [IntentType.readMessages]: how many messages (1 = only the latest).
+  final int? count;
 
   /// For [IntentType.systemToggle]: true = on, false = off, null = not said.
   final bool? turnOn;
@@ -81,6 +85,7 @@ class Intent {
       other.appQuery == appQuery &&
       other.systemTarget == systemTarget &&
       other.turnOn == turnOn &&
+      other.count == count &&
       other.confidence == confidence &&
       other.normalizedText == normalizedText;
 
@@ -93,6 +98,7 @@ class Intent {
     appQuery,
     systemTarget,
     turnOn,
+    count,
     confidence,
     normalizedText,
   );

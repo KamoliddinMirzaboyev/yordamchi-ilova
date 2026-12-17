@@ -54,6 +54,11 @@ enum CallPromptKind {
   locked,
   lockNeedsAdmin,
   lockFailed,
+
+  /// Reading messages: [CallPrompt.messageText] holds the text to show.
+  messagesRead,
+  noMessages,
+  needsListener,
 }
 
 class CallPrompt {

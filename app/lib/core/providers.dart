@@ -9,6 +9,7 @@ import 'audio_source.dart';
 import 'background_bridge.dart';
 import 'dialer.dart';
 import 'app_launcher.dart';
+import 'message_reader.dart';
 import 'sms_sender.dart';
 import 'system_controls.dart';
 import 'contacts_repository.dart';
@@ -66,6 +67,9 @@ final appLauncherProvider = Provider<AppLauncher>(
 );
 final systemControlsProvider = Provider<SystemControls>(
   (ref) => MethodChannelSystemControls(),
+);
+final messageReaderProvider = Provider<MessageReader>(
+  (ref) => MethodChannelMessageReader(),
 );
 final smsSenderProvider = Provider<SmsSender>(
   (ref) => MethodChannelSmsSender(),

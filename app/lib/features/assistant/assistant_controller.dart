@@ -11,6 +11,8 @@ import 'package:nlu/nlu.dart'
         ContactCandidate,
         ContactResolver,
         Intent,
+        fold,
+        normalize,
         SystemTarget,
         IntentType,
         ResolveStatus,
@@ -514,6 +516,8 @@ class AssistantController extends Notifier<AssistantState> {
         await _openApp(intent!.appQuery);
       case IntentType.systemToggle:
         await _systemToggle(intent!.systemTarget!, intent.turnOn ?? true);
+      case IntentType.readMessages:
+        await _readMessages(intent!.appQuery, intent.count ?? 1);
       case IntentType.lockScreen:
         await _lockScreen();
       case IntentType.takePhoto:
@@ -675,6 +679,48 @@ class AssistantController extends Notifier<AssistantState> {
       ok ? CallPromptKind.panelOpened : CallPromptKind.panelFailed,
       const [],
       '${target.name}:${on ? 1 : 0}',
+    );
+  }
+
+  /// "Oxirgi sms ni o'qi", "Telegramdan kelgan xabarni o'qi".
+  Future<void> _readMessages(String? source, int count) async {
+    final reader = ref.read(messageReaderProvider);
+    if (!await reader.isEnabled()) {
+      _prompt(CallPromptKind.needsListener);
+      await reader.openSettings();
+      return;
+    }
+    var messages = await reader.recent();
+    if (source != null && source.trim().isNotEmpty) {
+      final key = fold(normalize(source));
+      if (key.startsWith('sms') || key.startsWith('esemes')) {
+        messages = [
+          for (final m in messages)
+            if (m.isSms) m,
+        ];
+      } else {
+        final apps = await ref.read(appLauncherProvider).installedApps();
+        final match = AppResolver(apps).resolve(source);
+        if (match != null) {
+          messages = [
+            for (final m in messages)
+              if (m.packageName == match.app.packageName) m,
+          ];
+        }
+      }
+    }
+    if (messages.isEmpty) {
+      _prompt(CallPromptKind.noMessages);
+      return;
+    }
+    final shown = messages.take(count);
+    _prompt(
+      CallPromptKind.messagesRead,
+      const [],
+      [
+        for (final m in shown)
+          '${m.sender.isEmpty ? m.appLabel : m.sender}: ${m.text}',
+      ].join('\n'),
     );
   }
 

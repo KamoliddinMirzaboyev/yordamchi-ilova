@@ -300,6 +300,44 @@ const flashlightStarts = <String>[
 /// "Telefonni qulfla".
 const lockStarts = <String>['qulfla', 'blokla', 'blokirovka', 'qulf'];
 
+/// Words around "read" that are not the source of the messages.
+const readFillers = <String>{
+  'oxirgi',
+  'songgi',
+  'kelgan',
+  'yangi',
+  'yangisini',
+  'habar',
+  'habarni',
+  'habarlarni',
+  'habarlar',
+  'xabar',
+  'xabarni',
+  'xabarlarni',
+  'xabarlar',
+  'menga',
+  'ber',
+  'bering',
+  'iltimos',
+  'barcha',
+  'hamma',
+  'hammasini',
+  'dan',
+  'ni',
+  'dagi',
+};
+
+/// Words that ask for more than the latest message.
+const readManyWords = <String>{
+  'habarlarni',
+  'habarlar',
+  'xabarlarni',
+  'xabarlar',
+  'barcha',
+  'hamma',
+  'hammasini',
+};
+
 /// Whole-utterance confirmations. Repeated letters are collapsed before lookup.
 const yesWords = <String>{
   'ha',

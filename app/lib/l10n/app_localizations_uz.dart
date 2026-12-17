@@ -460,4 +460,12 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get lockFailed => 'Telefonni qulflab bo\'lmadi.';
+
+  @override
+  String get noMessages =>
+      'Xabar topilmadi. Faqat ilova yoqilgandan keyin kelgan xabarlar ko\'rinadi.';
+
+  @override
+  String get needsListener =>
+      'Xabarlarni o\'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.';
 }

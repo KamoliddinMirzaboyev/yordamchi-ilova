@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.net.Uri
 import android.provider.MediaStore
+import android.provider.Telephony
 import android.provider.Settings
 import android.telephony.SmsManager
 import android.telecom.TelecomManager
@@ -114,6 +115,11 @@ object EngineHolder {
                 result.success(null)
             }
             "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))
+            "messages" -> result.success(recentMessages())
+            "listenerEnabled" -> result.success(listenerEnabled())
+            "openListenerSettings" -> result.success(
+                start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)),
+            )
             "flashlight" -> result.success(flashlight(call.argument<Boolean>("on") ?: true))
             "openPanel" -> result.success(openPanel(call.argument<String>("kind") ?: ""))
             "lock" -> result.success(lock())
@@ -159,6 +165,21 @@ object EngineHolder {
     fun debugApps(context: Context): String {
         appContext = context.applicationContext
         return listApps().joinToString { "${it["label"]}=${it["package"]}" }
+    }
+
+    private fun listenerEnabled(): Boolean =
+        (Settings.Secure.getString(appContext.contentResolver, "enabled_notification_listeners") ?: "")
+            .contains(appContext.packageName)
+
+    /** Newest first; [kind] is "sms" for the default SMS app. */
+    private fun recentMessages(): List<Map<String, Any>> {
+        val sms = Telephony.Sms.getDefaultSmsPackage(appContext)
+        return MessageStore.all().map {
+            mapOf(
+                "package" to it.packageName, "app" to it.appLabel, "sender" to it.sender,
+                "text" to it.text, "time" to it.time, "isSms" to (it.packageName == sms),
+            )
+        }
     }
 
     /** Torch on/off; no permission needed. */

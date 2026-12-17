@@ -909,6 +909,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Telefonni qulflab bo\'lmadi.'**
   String get lockFailed;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabar topilmadi. Faqat ilova yoqilgandan keyin kelgan xabarlar ko\'rinadi.'**
+  String get noMessages;
+
+  /// No description provided for @needsListener.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabarlarni o\'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.'**
+  String get needsListener;
 }
 
 class _AppLocalizationsDelegate

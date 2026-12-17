@@ -225,6 +225,8 @@ class BackgroundCoordinator {
                       for (final (i, c) in prompt.candidates.indexed)
                         '${i + 1}) ${c.contact.displayName}',
                     ].join('\n')
+                  : prompt?.kind == CallPromptKind.messagesRead
+                  ? (prompt?.messageText ?? '')
                   : tailText(displayText(next.transcript)),
               mode: _resultMode(next),
             ),
@@ -278,7 +280,8 @@ class BackgroundCoordinator {
         CallPromptKind.flashOff ||
         CallPromptKind.panelOpened ||
         CallPromptKind.locked ||
-        CallPromptKind.lockNeedsAdmin => OverlayMode.result,
+        CallPromptKind.lockNeedsAdmin ||
+        CallPromptKind.messagesRead => OverlayMode.result,
         _ => OverlayMode.error,
       };
     }

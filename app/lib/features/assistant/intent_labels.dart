@@ -82,5 +82,8 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.locked => l10n.locked,
     CallPromptKind.lockNeedsAdmin => l10n.lockNeedsAdmin,
     CallPromptKind.lockFailed => l10n.lockFailed,
+    CallPromptKind.messagesRead => prompt.messageText ?? '',
+    CallPromptKind.noMessages => l10n.noMessages,
+    CallPromptKind.needsListener => l10n.needsListener,
   };
 }

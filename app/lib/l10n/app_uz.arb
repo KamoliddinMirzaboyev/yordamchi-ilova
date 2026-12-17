@@ -165,5 +165,7 @@
   "panelFailed": "Sozlamalarni ochib bo'lmadi.",
   "locked": "Telefon qulflandi.",
   "lockNeedsAdmin": "Qulflash uchun bir marta ruxsat bering: ochilgan oynada «Yoqish» ni bosing.",
-  "lockFailed": "Telefonni qulflab bo'lmadi."
+  "lockFailed": "Telefonni qulflab bo'lmadi.",
+  "noMessages": "Xabar topilmadi. Faqat ilova yoqilgandan keyin kelgan xabarlar ko'rinadi.",
+  "needsListener": "Xabarlarni o'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro'yxatda uni yoqing."
 }

@@ -8,6 +8,7 @@ import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/app_launcher.dart';
 import 'package:yordamchi/core/dialer.dart';
+import 'package:yordamchi/core/message_reader.dart';
 import 'package:yordamchi/core/sms_sender.dart';
 import 'package:yordamchi/core/system_controls.dart';
 import 'package:yordamchi/core/audio_source.dart';
@@ -319,6 +320,23 @@ class FakeSystemControls implements SystemControls {
     adminRequests++;
     return true;
   }
+}
+
+class FakeMessageReader implements MessageReader {
+  FakeMessageReader([this.messages = const []]);
+
+  List<IncomingMessage> messages;
+  bool enabled = true;
+  int settingsOpened = 0;
+
+  @override
+  Future<bool> isEnabled() async => enabled;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+
+  @override
+  Future<List<IncomingMessage>> recent() async => messages;
 }
 
 class FakeSmsSender implements SmsSender {

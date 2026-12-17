@@ -155,7 +155,17 @@ class IntentParser {
 
   Intent? _read(String text, List<String> folded) {
     if (folded.any(readVerbs.contains)) {
-      return Intent(IntentType.readMessages, normalizedText: text);
+      // What is left is the source: "telegramdan kelgan xabarni o'qi", "oxirgi sms ni o'qi".
+      final source = <String>[
+        for (final w in folded)
+          if (!readVerbs.contains(w) && !readFillers.contains(w)) w,
+      ];
+      return Intent(
+        IntentType.readMessages,
+        appQuery: source.isEmpty ? null : source.join(' '),
+        count: folded.any(readManyWords.contains) ? 3 : 1,
+        normalizedText: text,
+      );
     }
     return null;
   }

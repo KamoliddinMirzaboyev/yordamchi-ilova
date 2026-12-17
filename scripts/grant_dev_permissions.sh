@@ -9,3 +9,4 @@ done
 adb shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow 2>/dev/null || echo "skipped overlay"
 adb shell dumpsys deviceidle whitelist +"$PKG" >/dev/null 2>&1 || true
 echo "granted"
+adb shell cmd notification allow_listener uz.yordamchi.yordamchi/uz.yordamchi.yordamchi.MessageListenerService
