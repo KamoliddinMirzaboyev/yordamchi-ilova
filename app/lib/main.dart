@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'features/assistant/assistant_controller.dart';
+import 'features/assistant/assistant_page.dart';
 import 'features/background/background_coordinator.dart';
+import 'features/onboarding/onboarding_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +20,7 @@ void main() {
   runApp(
     UncontrolledProviderScope(
       container: container,
-      child: const YordamchiApp(),
+      child: const YordamchiApp(home: LaunchGate(home: AssistantPage())),
     ),
   );
 }

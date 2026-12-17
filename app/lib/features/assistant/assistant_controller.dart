@@ -116,8 +116,9 @@ class AssistantController extends Notifier<AssistantState> {
   // checked for "Hey <name>". A session is restarted on every pause (or every
   // [_wakeSessionLimit]) so memory and CPU stay flat.
   static const _wakeSessionLimit = Duration(seconds: 15);
-  static const _wakeCommandWait = Duration(seconds: 7);
+  static const _wakeCommandWait = Duration(seconds: 12);
   static const _answerWait = Duration(seconds: 8);
+  static const _greetAfter = Duration(milliseconds: 4500);
   bool _wakeMode = false;
   bool _wakeHit = false;
   bool _restarting = false;
@@ -456,10 +457,11 @@ class AssistantController extends Notifier<AssistantState> {
         }
       });
       _onResult(r);
-      // Said only "Hey Jimi": answer "Labbay" unless the command follows right away.
+      // Said only "Hey Jimi" and then nothing for a few seconds: say that we are listening.
+      // (Never right away: the user is usually already talking, and our voice would cut in.)
       if (state.transcript.isEmpty) {
         _greetTimer?.cancel();
-        _greetTimer = Timer(const Duration(milliseconds: 450), _greet);
+        _greetTimer = Timer(_greetAfter, _greet);
       }
       return;
     }

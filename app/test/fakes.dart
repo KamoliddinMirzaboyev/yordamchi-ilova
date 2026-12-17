@@ -238,6 +238,15 @@ class FakeBridge implements BackgroundBridge {
     batteryOpened++;
   }
 
+  bool ignoringBattery = false;
+  int batteryRequests = 0;
+
+  @override
+  Future<bool> isIgnoringBattery() async => ignoringBattery;
+
+  @override
+  Future<void> requestIgnoreBattery() async => batteryRequests++;
+
   @override
   Future<bool> canShowOverlay() async => overlayAllowed;
 
@@ -315,6 +324,11 @@ class FakeSystemControls implements SystemControls {
     locks++;
     return lockResult;
   }
+
+  bool adminActive = true;
+
+  @override
+  Future<bool> isAdminActive() async => adminActive;
 
   @override
   Future<bool> requestAdmin() async {

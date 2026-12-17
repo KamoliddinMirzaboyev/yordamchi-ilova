@@ -483,5 +483,85 @@ class AppLocalizationsUz extends AppLocalizations {
   String get intentTellDate => 'Bugungi sana';
 
   @override
-  String get wakeGreeting => 'Labbay';
+  String get wakeGreeting => 'Sizni eshityapman';
+
+  @override
+  String get onbTitle => 'Ruxsatlar';
+
+  @override
+  String get onbIntro =>
+      'Yordamchi to\'liq ishlashi uchun quyidagi ruxsatlar kerak. Hammasini birdan bering — keyin sozlamalardan o\'zgartirish mumkin.';
+
+  @override
+  String get onbGrantAll => 'Hammasiga ruxsat berish';
+
+  @override
+  String get onbDone => 'Tayyor';
+
+  @override
+  String get onbSkip => 'Keyinroq';
+
+  @override
+  String get onbGranted => 'Berilgan';
+
+  @override
+  String get onbGive => 'Berish';
+
+  @override
+  String get onbMic => 'Mikrofon';
+
+  @override
+  String get onbMicWhy => 'Buyruqlarni eshitish uchun.';
+
+  @override
+  String get onbContacts => 'Kontaktlar';
+
+  @override
+  String get onbContactsWhy => 'Ism bo\'yicha qo\'ng\'iroq va xabar uchun.';
+
+  @override
+  String get onbPhone => 'Qo\'ng\'iroq qilish';
+
+  @override
+  String get onbPhoneWhy => '«Akamga qo\'ng\'iroq qil» uchun.';
+
+  @override
+  String get onbSms => 'SMS yuborish';
+
+  @override
+  String get onbSmsWhy =>
+      '«Ketyapman deb sms yoz» uchun. Xabarlarni o\'qimaydi.';
+
+  @override
+  String get onbNotifications => 'Bildirishnomalar';
+
+  @override
+  String get onbNotificationsWhy => 'Fonda ishlayotganini ko\'rsatish uchun.';
+
+  @override
+  String get onbOverlay => 'Boshqa ilovalar ustida ko\'rsatish';
+
+  @override
+  String get onbOverlayWhy =>
+      '«Hey Jimi» desangiz kichik oyna chiqishi va ilovalarni fondan ochish uchun.';
+
+  @override
+  String get onbBattery => 'Batareya cheklovisiz ishlash';
+
+  @override
+  String get onbBatteryWhy =>
+      'Android ilovani uxlatib qo\'ymasligi uchun. Samsungda: Sozlamalar → Batareya → Fon cheklovlari → «Uxlamaydigan ilovalar» ga ham qo\'shing.';
+
+  @override
+  String get onbListener => 'Xabarlarni o\'qish (bildirishnomalar orqali)';
+
+  @override
+  String get onbListenerWhy => '«Telegramdan kelgan xabarni o\'qi» uchun.';
+
+  @override
+  String get onbAdmin => 'Telefonni qulflash';
+
+  @override
+  String get onbAdminWhy =>
+      '«Telefonni qulfla» uchun. Faqat ekranni qulflaydi.';
 }

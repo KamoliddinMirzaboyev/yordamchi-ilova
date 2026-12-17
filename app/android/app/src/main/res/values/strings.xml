@@ -7,4 +7,7 @@
     <string name="notification_action_listen">Gapirish</string>
     <string name="notification_action_stop">O\'chirish</string>
     <string name="tile_label">Yordamchi</string>
+    <string name="boot_channel_name">Qayta yoqilgandan keyin</string>
+    <string name="boot_tap_text">Eshitishni boshlash uchun bosing</string>
+    <string name="boot_tap_action">Yoqish</string>
 </resources>

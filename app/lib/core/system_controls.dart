@@ -12,6 +12,9 @@ abstract interface class SystemControls {
 
   Future<LockResult> lock();
 
+  /// The lock permission is active.
+  Future<bool> isAdminActive();
+
   /// Opens the system screen that activates the lock permission (one tap for the user).
   Future<bool> requestAdmin();
 }
@@ -43,6 +46,10 @@ class MethodChannelSystemControls implements SystemControls {
     'needsAdmin' => LockResult.needsAdmin,
     _ => LockResult.failed,
   };
+
+  @override
+  Future<bool> isAdminActive() async =>
+      await _call<bool>('adminActive') ?? false;
 
   @override
   Future<bool> requestAdmin() async =>

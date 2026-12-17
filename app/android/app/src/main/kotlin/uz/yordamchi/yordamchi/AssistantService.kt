@@ -41,11 +41,19 @@ class AssistantService : Service() {
         }
         createChannel()
         val notification = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: Exception) {
+            // Android refused a microphone service started in the background (e.g. at boot).
+            BootReceiver.showTapToStart(this)
+            stopSelf()
+            return
         }
+        getSystemService(NotificationManager::class.java).cancel(BootReceiver.TAP_NOTIFICATION_ID)
         running = true
         setUpMediaSession()
     }

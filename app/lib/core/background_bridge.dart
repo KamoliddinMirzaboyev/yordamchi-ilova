@@ -31,6 +31,12 @@ abstract interface class BackgroundBridge {
   /// Opens the system list where the user can exempt the app from battery optimization.
   Future<void> openBatterySettings();
 
+  /// The app is exempt from battery optimisation (it may keep listening in the background).
+  Future<bool> isIgnoringBattery();
+
+  /// Shows the system dialog that exempts the app from battery optimisation.
+  Future<void> requestIgnoreBattery();
+
   /// "Display over other apps" granted: the assistant card can be shown.
   Future<bool> canShowOverlay();
 
@@ -102,6 +108,13 @@ class MethodChannelBackgroundBridge implements BackgroundBridge {
 
   @override
   Future<void> openBatterySettings() => _call<void>('openBatterySettings');
+
+  @override
+  Future<bool> isIgnoringBattery() async =>
+      await _call<bool>('isIgnoringBattery') ?? false;
+
+  @override
+  Future<void> requestIgnoreBattery() => _call<void>('requestIgnoreBattery');
 
   @override
   Future<bool> canShowOverlay() async =>

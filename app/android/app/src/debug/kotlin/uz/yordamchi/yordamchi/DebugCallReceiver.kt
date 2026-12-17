@@ -22,6 +22,11 @@ class DebugCallReceiver : BroadcastReceiver() {
             Log.i("YCALL", "camera($it) -> ${EngineHolder.debugCamera(context.applicationContext, it == "video")}")
             return
         }
+        if (intent.getStringExtra("boot") != null) {
+            BootReceiver.showTapToStart(context.applicationContext)
+            Log.i("YCALL", "boot notification shown")
+            return
+        }
         intent.getStringExtra("say")?.let {
             EngineHolder.trigger("say:" + it)
             Log.i("YCALL", "say($it)")

@@ -949,8 +949,158 @@ abstract class AppLocalizations {
   /// No description provided for @wakeGreeting.
   ///
   /// In uz, this message translates to:
-  /// **'Labbay'**
+  /// **'Sizni eshityapman'**
   String get wakeGreeting;
+
+  /// No description provided for @onbTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ruxsatlar'**
+  String get onbTitle;
+
+  /// No description provided for @onbIntro.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordamchi to\'liq ishlashi uchun quyidagi ruxsatlar kerak. Hammasini birdan bering — keyin sozlamalardan o\'zgartirish mumkin.'**
+  String get onbIntro;
+
+  /// No description provided for @onbGrantAll.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hammasiga ruxsat berish'**
+  String get onbGrantAll;
+
+  /// No description provided for @onbDone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tayyor'**
+  String get onbDone;
+
+  /// No description provided for @onbSkip.
+  ///
+  /// In uz, this message translates to:
+  /// **'Keyinroq'**
+  String get onbSkip;
+
+  /// No description provided for @onbGranted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Berilgan'**
+  String get onbGranted;
+
+  /// No description provided for @onbGive.
+  ///
+  /// In uz, this message translates to:
+  /// **'Berish'**
+  String get onbGive;
+
+  /// No description provided for @onbMic.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mikrofon'**
+  String get onbMic;
+
+  /// No description provided for @onbMicWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyruqlarni eshitish uchun.'**
+  String get onbMicWhy;
+
+  /// No description provided for @onbContacts.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlar'**
+  String get onbContacts;
+
+  /// No description provided for @onbContactsWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ism bo\'yicha qo\'ng\'iroq va xabar uchun.'**
+  String get onbContactsWhy;
+
+  /// No description provided for @onbPhone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq qilish'**
+  String get onbPhone;
+
+  /// No description provided for @onbPhoneWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Akamga qo\'ng\'iroq qil» uchun.'**
+  String get onbPhoneWhy;
+
+  /// No description provided for @onbSms.
+  ///
+  /// In uz, this message translates to:
+  /// **'SMS yuborish'**
+  String get onbSms;
+
+  /// No description provided for @onbSmsWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Ketyapman deb sms yoz» uchun. Xabarlarni o\'qimaydi.'**
+  String get onbSmsWhy;
+
+  /// No description provided for @onbNotifications.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bildirishnomalar'**
+  String get onbNotifications;
+
+  /// No description provided for @onbNotificationsWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'Fonda ishlayotganini ko\'rsatish uchun.'**
+  String get onbNotificationsWhy;
+
+  /// No description provided for @onbOverlay.
+  ///
+  /// In uz, this message translates to:
+  /// **'Boshqa ilovalar ustida ko\'rsatish'**
+  String get onbOverlay;
+
+  /// No description provided for @onbOverlayWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey Jimi» desangiz kichik oyna chiqishi va ilovalarni fondan ochish uchun.'**
+  String get onbOverlayWhy;
+
+  /// No description provided for @onbBattery.
+  ///
+  /// In uz, this message translates to:
+  /// **'Batareya cheklovisiz ishlash'**
+  String get onbBattery;
+
+  /// No description provided for @onbBatteryWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'Android ilovani uxlatib qo\'ymasligi uchun. Samsungda: Sozlamalar → Batareya → Fon cheklovlari → «Uxlamaydigan ilovalar» ga ham qo\'shing.'**
+  String get onbBatteryWhy;
+
+  /// No description provided for @onbListener.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabarlarni o\'qish (bildirishnomalar orqali)'**
+  String get onbListener;
+
+  /// No description provided for @onbListenerWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Telegramdan kelgan xabarni o\'qi» uchun.'**
+  String get onbListenerWhy;
+
+  /// No description provided for @onbAdmin.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefonni qulflash'**
+  String get onbAdmin;
+
+  /// No description provided for @onbAdminWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Telefonni qulfla» uchun. Faqat ekranni qulflaydi.'**
+  String get onbAdminWhy;
 }
 
 class _AppLocalizationsDelegate

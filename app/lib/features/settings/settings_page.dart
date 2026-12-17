@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../../core/settings_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../background/background_coordinator.dart';
+import '../onboarding/onboarding_page.dart';
 import 'settings_controller.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
@@ -124,6 +125,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             subtitle: Text(settings.wakeName),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _editWakeName(context, ref, settings.wakeName),
+          ),
+          ListTile(
+            title: Text(l10n.onbTitle),
+            subtitle: Text(l10n.onbIntro),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const OnboardingPage()),
+            ),
           ),
           ListTile(
             title: Text(l10n.settingsBattery),

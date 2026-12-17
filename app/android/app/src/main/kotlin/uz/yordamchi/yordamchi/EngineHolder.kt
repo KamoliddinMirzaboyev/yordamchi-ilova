@@ -130,6 +130,19 @@ object EngineHolder {
             "openListenerSettings" -> result.success(
                 start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)),
             )
+            "isIgnoringBattery" -> result.success(
+                appContext.getSystemService(android.os.PowerManager::class.java)
+                    .isIgnoringBatteryOptimizations(appContext.packageName),
+            )
+            "requestIgnoreBattery" -> result.success(
+                start(
+                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                        .setData(Uri.parse("package:" + appContext.packageName)),
+                ) || start(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)),
+            )
+            "adminActive" -> result.success(
+                appContext.getSystemService(DevicePolicyManager::class.java).isAdminActive(adminComponent()),
+            )
             "flashlight" -> result.success(flashlight(call.argument<Boolean>("on") ?: true))
             "openPanel" -> result.success(openPanel(call.argument<String>("kind") ?: ""))
             "lock" -> result.success(lock())
