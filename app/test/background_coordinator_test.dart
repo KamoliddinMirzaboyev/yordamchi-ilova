@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nlu/nlu.dart';
 import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/providers.dart';
@@ -17,6 +20,10 @@ void main() {
   late FakePermissions permissions;
   late MemorySettingsStore settings;
   late FakeBridge bridge;
+  late FakeDialer dialer;
+  var contacts = <Contact>[];
+  var aliases = <Alias>[];
+  var appVisible = false;
 
   Future<ProviderContainer> start() async {
     final c = ProviderContainer(
@@ -26,11 +33,15 @@ void main() {
         permissionsProvider.overrideWithValue(permissions),
         settingsStoreProvider.overrideWithValue(settings),
         backgroundBridgeProvider.overrideWithValue(bridge),
-        contactsRepositoryProvider.overrideWithValue(
-          FakeContactsRepository(const []),
+        appVisibleProvider.overrideWithValue(() => appVisible),
+        overlayLingerProvider.overrideWithValue(
+          const Duration(milliseconds: 60),
         ),
-        aliasStoreProvider.overrideWithValue(MemoryAliasStore()),
-        dialerProvider.overrideWithValue(FakeDialer()),
+        contactsRepositoryProvider.overrideWithValue(
+          FakeContactsRepository(contacts),
+        ),
+        aliasStoreProvider.overrideWithValue(MemoryAliasStore(aliases)),
+        dialerProvider.overrideWithValue(dialer),
       ],
     );
     addTearDown(c.dispose);
@@ -50,6 +61,10 @@ void main() {
     permissions = FakePermissions();
     settings = MemorySettingsStore();
     bridge = FakeBridge();
+    dialer = FakeDialer();
+    contacts = [];
+    aliases = [];
+    appVisible = false;
   });
 
   group('triggers', () {
@@ -233,6 +248,201 @@ void main() {
           .change((s) => s.copyWith(showDebugInfo: false));
       await pumpEventQueue();
       expect(bridge.starts, 1);
+    });
+  });
+
+  group('card over other apps', () {
+    test('appears with a hint when listening starts', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      expect(bridge.overlays.last.status, 'Eshityapman…');
+      expect(bridge.overlays.last.text, 'Gapiring…');
+      expect(bridge.overlays.last.mode, OverlayMode.listening);
+    });
+
+    test('shows what is being said, word by word', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      recognizer.emit('Akamga');
+      await pumpEventQueue();
+      expect(bridge.overlays.last.text, 'Akamga');
+      recognizer.emit('Akamga telefon');
+      await pumpEventQueue();
+      expect(bridge.overlays.last.text, 'Akamga telefon');
+    });
+
+    test('keeps the result for a moment and then hides', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      recognizer.emit('Xurshidga telefon qil', isFinal: true, endOfTurn: true);
+      await pumpEventQueue();
+      expect(bridge.overlays.last.status, 'Kontaktlar orasidan topa olmadim.');
+      expect(bridge.overlays.last.text, 'Xurshidga telefon qil');
+      expect(bridge.overlays.last.mode, OverlayMode.error);
+      final hides = bridge.overlayHides;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(bridge.overlayHides, greaterThan(hides));
+    });
+
+    test('is not shown while the app screen itself is in front', () async {
+      appVisible = true;
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      expect(bridge.overlays, isEmpty);
+    });
+
+    test('a new command cancels the pending hide', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      recognizer.emit('Xurshidga telefon qil', isFinal: true, endOfTurn: true);
+      await pumpEventQueue();
+      bridge.trigger();
+      await pumpEventQueue();
+      final hides = bridge.overlayHides;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(bridge.overlayHides, hides, reason: 'still listening: no hide');
+    });
+  });
+
+  group('card animation', () {
+    test('follows the real microphone level', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      audio.emit(Float32List.fromList(List.filled(1600, 0.2)));
+      await pumpEventQueue();
+      expect(bridge.levels, isNotEmpty);
+      expect(bridge.levels.last, inInclusiveRange(0.5, 1.0));
+    });
+
+    test('quiet audio gives a small level', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      audio.emit(Float32List.fromList(List.filled(1600, 0.001)));
+      await pumpEventQueue();
+      expect(bridge.levels.last, lessThan(0.3));
+    });
+
+    test('thinking has its own look, then the result', () async {
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      recognizer.emit('Akamga telefon qil', isFinal: true, endOfTurn: true);
+      await pumpEventQueue();
+      expect(
+        bridge.overlays.map((o) => o.mode),
+        contains(OverlayMode.thinking),
+      );
+      expect(bridge.overlays.last.mode, isNot(OverlayMode.thinking));
+    });
+
+    test('no level is sent while the app screen is in front', () async {
+      appVisible = true;
+      await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      audio.emit(Float32List.fromList(List.filled(1600, 0.2)));
+      await pumpEventQueue();
+      expect(bridge.levels, isEmpty);
+    });
+  });
+
+  group('tapping outside the card', () {
+    setUp(() {
+      contacts = [
+        const Contact(
+          id: '1',
+          displayName: 'Anvar',
+          phoneNumber: '+998901112233',
+        ),
+      ];
+      aliases = [const Alias('aka', '1')];
+    });
+
+    test('cancels the command and hides the card', () async {
+      final c = await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      recognizer.emit('Akamga tele');
+      await pumpEventQueue();
+      final hides = bridge.overlayHides;
+      bridge.dismiss();
+      await pumpEventQueue();
+      expect(assistant(c).phase, AssistantPhase.ready);
+      expect(assistant(c).transcript, isEmpty);
+      expect(assistant(c).callPrompt, isNull);
+      expect(bridge.overlayHides, greaterThan(hides));
+      expect(dialer.calls, isEmpty);
+    });
+
+    test('"Hey Jimi" works again afterwards', () async {
+      settings = MemorySettingsStore(
+        const AppSettings(backgroundEnabled: true),
+      );
+      final c = await start();
+      expect(assistant(c).phase, AssistantPhase.armed);
+      recognizer.emit('hey jimi', endOfTurn: false);
+      await pumpEventQueue();
+      expect(assistant(c).phase, AssistantPhase.listening);
+
+      bridge.dismiss();
+      await pumpEventQueue();
+      expect(assistant(c).phase, AssistantPhase.armed);
+
+      recognizer.emit(
+        'hey jimi akamga telefon qil',
+        isFinal: true,
+        endOfTurn: true,
+      );
+      await pumpEventQueue();
+      expect(assistant(c).callPrompt?.kind, CallPromptKind.confirm);
+    });
+
+    test('cancelling the "call?" question does not call', () async {
+      settings = MemorySettingsStore(
+        const AppSettings(backgroundEnabled: true),
+      );
+      final c = await start();
+      recognizer.emit(
+        'hey jimi akamga telefon qil',
+        isFinal: true,
+        endOfTurn: true,
+      );
+      await pumpEventQueue();
+      expect(assistant(c).callPrompt?.kind, CallPromptKind.confirm);
+      bridge.dismiss();
+      await pumpEventQueue();
+      expect(assistant(c).callPrompt, isNull);
+      expect(dialer.calls, isEmpty);
+      expect(assistant(c).phase, AssistantPhase.armed);
+    });
+
+    test('a result left on the card is simply closed', () async {
+      final c = await start();
+      bridge.trigger();
+      await pumpEventQueue();
+      recognizer.emit('Xurshidga telefon qil', isFinal: true, endOfTurn: true);
+      await pumpEventQueue();
+      expect(assistant(c).callPrompt, isNotNull);
+      bridge.dismiss();
+      await pumpEventQueue();
+      expect(assistant(c).callPrompt, isNull);
+    });
+
+    test('nothing to cancel while only waiting for the wake word', () async {
+      settings = MemorySettingsStore(
+        const AppSettings(backgroundEnabled: true),
+      );
+      final c = await start();
+      bridge.dismiss();
+      await pumpEventQueue();
+      expect(assistant(c).phase, AssistantPhase.armed);
     });
   });
 }

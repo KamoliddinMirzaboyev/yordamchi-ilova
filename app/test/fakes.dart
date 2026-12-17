@@ -177,12 +177,24 @@ class MemorySettingsStore implements SettingsStore {
 
 class FakeBridge implements BackgroundBridge {
   final _triggers = StreamController<String>.broadcast();
+  final _dismissals = StreamController<void>.broadcast();
+
+  /// The user tapped outside the card.
+  void dismiss() => _dismissals.add(null);
+
+  @override
+  Stream<void> get dismissals => _dismissals.stream;
   int starts = 0;
   int stops = 0;
   bool startResult = true;
   final List<({String title, String text})> statuses = [];
   final List<BeepKind> beeps = [];
   int batteryOpened = 0;
+  final List<({String status, String text, OverlayMode mode})> overlays = [];
+  final List<double> levels = [];
+  int overlayHides = 0;
+  bool overlayAllowed = true;
+  int overlaySettingsOpened = 0;
 
   void trigger([String source = 'notification']) => _triggers.add(source);
 
@@ -219,6 +231,33 @@ class FakeBridge implements BackgroundBridge {
   @override
   Future<void> openBatterySettings() async {
     batteryOpened++;
+  }
+
+  @override
+  Future<bool> canShowOverlay() async => overlayAllowed;
+
+  @override
+  Future<void> openOverlaySettings() async {
+    overlaySettingsOpened++;
+  }
+
+  @override
+  Future<void> overlayShow({
+    required String status,
+    required String text,
+    required OverlayMode mode,
+  }) async {
+    overlays.add((status: status, text: text, mode: mode));
+  }
+
+  @override
+  Future<void> overlayLevel(double level) async {
+    levels.add(level);
+  }
+
+  @override
+  Future<void> overlayHide() async {
+    overlayHides++;
   }
 }
 

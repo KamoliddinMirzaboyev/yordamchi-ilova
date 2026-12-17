@@ -687,6 +687,36 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Bekor qilish'**
   String get wakeCancel;
+
+  /// No description provided for @overlayHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Gapiring…'**
+  String get overlayHint;
+
+  /// No description provided for @settingsOverlay.
+  ///
+  /// In uz, this message translates to:
+  /// **'Boshqa ilovalar ustida ko\'rsatish'**
+  String get settingsOverlay;
+
+  /// No description provided for @settingsOverlayHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey Jimi» deganingizda ekranda kichik oyna chiqadi va aytganlaringiz yoziladi.'**
+  String get settingsOverlayHelp;
+
+  /// No description provided for @overlayGranted.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yoqilgan'**
+  String get overlayGranted;
+
+  /// No description provided for @overlayDenied.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'chiq. Ochish uchun bosing'**
+  String get overlayDenied;
 }
 
 class _AppLocalizationsDelegate

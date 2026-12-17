@@ -336,4 +336,20 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get wakeCancel => 'Bekor qilish';
+
+  @override
+  String get overlayHint => 'Gapiring…';
+
+  @override
+  String get settingsOverlay => 'Boshqa ilovalar ustida ko\'rsatish';
+
+  @override
+  String get settingsOverlayHelp =>
+      '«Hey Jimi» deganingizda ekranda kichik oyna chiqadi va aytganlaringiz yoziladi.';
+
+  @override
+  String get overlayGranted => 'Yoqilgan';
+
+  @override
+  String get overlayDenied => 'O\'chiq. Ochish uchun bosing';
 }

@@ -123,5 +123,10 @@
   "wakeNameHint": "Masalan: Jimi",
   "wakeNameInvalid": "3-20 ta harf, bitta so'z bo'lsin.",
   "wakeSave": "Saqlash",
-  "wakeCancel": "Bekor qilish"
+  "wakeCancel": "Bekor qilish",
+  "overlayHint": "Gapiring…",
+  "settingsOverlay": "Boshqa ilovalar ustida ko'rsatish",
+  "settingsOverlayHelp": "«Hey Jimi» deganingizda ekranda kichik oyna chiqadi va aytganlaringiz yoziladi.",
+  "overlayGranted": "Yoqilgan",
+  "overlayDenied": "O'chiq. Ochish uchun bosing"
 }

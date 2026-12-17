@@ -323,7 +323,7 @@ class _TranscriptCard extends StatelessWidget {
             Text(l10n.transcriptTitle, style: theme.textTheme.labelLarge),
             const SizedBox(height: 8),
             Text(
-              text.isEmpty ? l10n.transcriptEmpty : text,
+              text.isEmpty ? l10n.transcriptEmpty : displayText(text),
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: text.isEmpty ? theme.colorScheme.onSurfaceVariant : null,
               ),
@@ -458,18 +458,7 @@ class _CallCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(assistantControllerProvider.notifier);
-    final name = prompt.first?.contact.displayName ?? '';
-    final text = switch (prompt.kind) {
-      CallPromptKind.confirm => l10n.callConfirm(name),
-      CallPromptKind.choose => l10n.callChoose,
-      CallPromptKind.notFound => l10n.callNotFound,
-      CallPromptKind.noQuery => l10n.callNoQuery,
-      CallPromptKind.noNumber => l10n.callNoNumber(name),
-      CallPromptKind.needsContacts => l10n.callNeedsContacts,
-      CallPromptKind.needsPhone => l10n.callNeedsPhone,
-      CallPromptKind.dialed => l10n.callDialed(name),
-      CallPromptKind.failed => l10n.callFailed,
-    };
+    final text = callPromptText(l10n, prompt);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),

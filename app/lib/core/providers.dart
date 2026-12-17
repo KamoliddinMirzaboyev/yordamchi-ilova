@@ -1,5 +1,6 @@
 import 'package:asr/asr.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart';
 
@@ -57,3 +58,21 @@ final backgroundBridgeProvider = Provider<BackgroundBridge>(
 );
 
 final dialerProvider = Provider<Dialer>((ref) => MethodChannelDialer());
+
+/// Whether the app screen is in front of the user. The card over other apps is only needed when it is not.
+/// Overridden in tests (there is no widgets binding in plain unit tests).
+final appVisibleProvider = Provider<bool Function()>((ref) {
+  return () {
+    try {
+      return WidgetsBinding.instance.lifecycleState ==
+          AppLifecycleState.resumed;
+    } on Object {
+      return false;
+    }
+  };
+});
+
+/// How long the result stays on the card over other apps before it fades.
+final overlayLingerProvider = Provider<Duration>(
+  (ref) => const Duration(milliseconds: 3500),
+);

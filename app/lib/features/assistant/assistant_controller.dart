@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:asr/asr.dart';
@@ -29,6 +30,32 @@ class AssistantController extends Notifier<AssistantState> {
   /// The next utterance is the answer to a yes/no question, not a new command.
   bool _answering = false;
 
+  /// The user cancelled (tapped outside the card): drop whatever was heard.
+  bool _cancelled = false;
+
+  final StreamController<double> _levels = StreamController<double>.broadcast();
+
+  /// Microphone loudness 0..1 while a command is being heard (drives animations).
+  Stream<double> get levels => _levels.stream;
+
+  void _emitLevel(Float32List chunk) {
+    if (!_levels.hasListener || chunk.isEmpty) {
+      return;
+    }
+    var sum = 0.0;
+    for (final v in chunk) {
+      sum += v * v;
+    }
+    final rms = math.sqrt(sum / chunk.length);
+    // Speech sits around 0.02-0.2: bend the curve so quiet talk still moves the animation.
+    _levels.add(math.pow((rms * 6).clamp(0.0, 1.0), 0.6).toDouble());
+  }
+
+  void _onAudio(Float32List chunk) {
+    _emitLevel(chunk);
+    _recognizer.pushAudio(chunk);
+  }
+
   // ---- wake-word mode: the recognizer runs on the open microphone and the text is
   // checked for "Hey <name>". A session is restarted on every pause (or every
   // [_wakeSessionLimit]) so memory and CPU stay flat.
@@ -53,6 +80,7 @@ class AssistantController extends Notifier<AssistantState> {
     ref.listen(settingsProvider, (_, _) => unawaited(syncWake()));
     ref.onDispose(() {
       _commandTimer?.cancel();
+      unawaited(_levels.close());
       unawaited(_resultsSub?.cancel());
       unawaited(_audioSub?.cancel());
     });
@@ -131,7 +159,7 @@ class AssistantController extends Notifier<AssistantState> {
           }
         },
       );
-      _audioSub = audio.listen(_recognizer.pushAudio, onError: _onError);
+      _audioSub = audio.listen(_onAudio, onError: _onError);
     } on Object catch (e) {
       await _recognizer.finish();
       state = state.copyWith(
@@ -223,7 +251,7 @@ class AssistantController extends Notifier<AssistantState> {
   void _onWakeAudio(Float32List chunk) {
     if (!_wakeMode || _wakeHit || _restarting) {
       if (_wakeHit) {
-        _recognizer.pushAudio(chunk);
+        _onAudio(chunk);
       }
       return;
     }
@@ -345,8 +373,33 @@ class AssistantController extends Notifier<AssistantState> {
     );
     _wakeMode = false;
     _wakeHit = false;
-    await _afterCommand();
+    if (_cancelled) {
+      _cancelled = false;
+      _answering = false;
+      state = state.copyWith(clearResult: true, clearCallPrompt: true);
+    } else {
+      await _afterCommand();
+    }
     await syncWake();
+  }
+
+  /// Stops the current command without acting on it and goes back to waiting for the wake word.
+  /// Used when the user taps the card or anywhere outside it.
+  Future<void> cancelCommand() async {
+    switch (state.phase) {
+      case AssistantPhase.listening:
+        _cancelled = true;
+        await _end();
+      case AssistantPhase.processing:
+        _cancelled = true; // the running _end() picks this up
+      case AssistantPhase.ready || AssistantPhase.armed:
+        // A result or question is on the card: just close it.
+        _answering = false;
+        state = state.copyWith(clearResult: true, clearCallPrompt: true);
+        await syncWake();
+      case AssistantPhase.loadingModel || AssistantPhase.modelError:
+        break;
+    }
   }
 
   // ---- call flow -------------------------------------------------------

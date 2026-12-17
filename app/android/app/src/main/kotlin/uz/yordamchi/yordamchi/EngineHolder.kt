@@ -27,6 +27,9 @@ object EngineHolder {
     private var channel: MethodChannel? = null
     private lateinit var appContext: Context
     private val main = Handler(Looper.getMainLooper())
+    private val overlay by lazy {
+        OverlayController(appContext) { channel?.invokeMethod("overlayDismissed", null) }
+    }
 
     /** Must be called on the main thread. */
     fun get(context: Context): FlutterEngine {
@@ -76,6 +79,31 @@ object EngineHolder {
             }
             "beep" -> {
                 beep(call.argument<String>("kind") ?: "start")
+                result.success(null)
+            }
+            "canShowOverlay" -> result.success(overlay.canShow())
+            "openOverlaySettings" -> {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + appContext.packageName),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                appContext.startActivity(intent)
+                result.success(null)
+            }
+            "overlayShow" -> {
+                overlay.show(
+                    call.argument<String>("status") ?: "",
+                    call.argument<String>("text") ?: "",
+                    OverlayMode.parse(call.argument<String>("mode")),
+                )
+                result.success(null)
+            }
+            "overlayLevel" -> {
+                overlay.level((call.argument<Double>("level") ?: 0.0).toFloat())
+                result.success(null)
+            }
+            "overlayHide" -> {
+                overlay.hide()
                 result.success(null)
             }
             "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))

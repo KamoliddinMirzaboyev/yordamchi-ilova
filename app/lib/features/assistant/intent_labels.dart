@@ -1,6 +1,7 @@
 import 'package:nlu/nlu.dart' as nlu;
 
 import '../../l10n/app_localizations.dart';
+import 'assistant_state.dart';
 
 /// Human-readable (Uzbek) name of a parsed command.
 String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
@@ -13,3 +14,36 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.confirmNo => l10n.intentConfirmNo,
       nlu.IntentType.unknown => l10n.intentUnknown,
     };
+
+/// A recognized sentence as the user should read it: Uzbek Latin (the model may answer in
+/// Cyrillic), first letter capital.
+String displayText(String text) {
+  final t = nlu.transliterate(text).trim();
+  return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1);
+}
+
+/// The last [max] characters, so a long live transcript keeps showing the newest words.
+String tailText(String text, {int max = 110}) {
+  if (text.length <= max) {
+    return text;
+  }
+  final cut = text.substring(text.length - max);
+  final space = cut.indexOf(' ');
+  return '…${space < 0 ? cut : cut.substring(space + 1)}';
+}
+
+/// The question or result line of the call flow.
+String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
+  final name = prompt.first?.contact.displayName ?? '';
+  return switch (prompt.kind) {
+    CallPromptKind.confirm => l10n.callConfirm(name),
+    CallPromptKind.choose => l10n.callChoose,
+    CallPromptKind.notFound => l10n.callNotFound,
+    CallPromptKind.noQuery => l10n.callNoQuery,
+    CallPromptKind.noNumber => l10n.callNoNumber(name),
+    CallPromptKind.needsContacts => l10n.callNeedsContacts,
+    CallPromptKind.needsPhone => l10n.callNeedsPhone,
+    CallPromptKind.dialed => l10n.callDialed(name),
+    CallPromptKind.failed => l10n.callFailed,
+  };
+}

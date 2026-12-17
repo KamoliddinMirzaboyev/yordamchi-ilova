@@ -196,6 +196,17 @@ void main() {
       );
     });
 
+    testWidgets('the overlay tile shows its state and opens the system page', (
+      tester,
+    ) async {
+      bridge.overlayAllowed = false;
+      await pump(tester);
+      expect(find.text("O'chiq. Ochish uchun bosing"), findsOneWidget);
+      await tester.tap(find.text("Boshqa ilovalar ustida ko'rsatish"));
+      await tester.pumpAndSettle();
+      expect(bridge.overlaySettingsOpened, 1);
+    });
+
     testWidgets('the battery tile opens the system list', (tester) async {
       await pump(tester);
       await tester.tap(find.text('Batareya tejash rejimi'));

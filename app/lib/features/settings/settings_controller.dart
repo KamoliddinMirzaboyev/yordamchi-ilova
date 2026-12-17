@@ -24,3 +24,8 @@ final permissionStateProvider = FutureProvider.autoDispose
     .family<PermissionState, AppPermission>(
       (ref, permission) => ref.read(permissionsProvider).status(permission),
     );
+
+/// "Display over other apps" state, for the settings page.
+final overlayAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.read(backgroundBridgeProvider).canShowOverlay(),
+);

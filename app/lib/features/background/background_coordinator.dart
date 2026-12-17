@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:nlu/nlu.dart' show IntentType;
+
 import '../../core/background_bridge.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
@@ -29,7 +31,16 @@ class BackgroundCoordinator {
     _triggers = _bridge.triggers.listen(
       (_) => _ref.read(assistantControllerProvider.notifier).toggle(),
     );
+    _dismissals = _bridge.dismissals.listen(
+      (_) => unawaited(
+        _ref.read(assistantControllerProvider.notifier).cancelCommand(),
+      ),
+    );
     _ref.listen(assistantControllerProvider, _onAssistantChanged);
+    _levels = _ref
+        .read(assistantControllerProvider.notifier)
+        .levels
+        .listen(_onLevel);
     _ref.listen(
       settingsProvider,
       (_, next) => _syncService(next.value?.backgroundEnabled ?? false),
@@ -44,14 +55,23 @@ class BackgroundCoordinator {
 
   final Ref _ref;
   late final StreamSubscription<String> _triggers;
+  late final StreamSubscription<double> _levels;
+  late final StreamSubscription<void> _dismissals;
+  DateTime _lastLevel = DateTime.fromMillisecondsSinceEpoch(0);
   bool? _serviceWanted;
+  Timer? _overlayTimer;
 
   BackgroundBridge get _bridge => _ref.read(backgroundBridgeProvider);
 
   // Text without a BuildContext: the app is Uzbek-only.
   AppLocalizations get _l10n => lookupAppLocalizations(const Locale('uz'));
 
-  void dispose() => unawaited(_triggers.cancel());
+  void dispose() {
+    _overlayTimer?.cancel();
+    unawaited(_triggers.cancel());
+    unawaited(_levels.cancel());
+    unawaited(_dismissals.cancel());
+  }
 
   /// The settings switch. Returns false (and changes nothing) if the microphone permission is refused,
   /// because the service cannot listen without it.
@@ -98,6 +118,7 @@ class BackgroundCoordinator {
   }
 
   void _onAssistantChanged(AssistantState? previous, AssistantState next) {
+    _updateOverlay(previous, next);
     if (previous?.phase != next.phase) {
       unawaited(_beepFor(previous?.phase, next));
     }
@@ -134,8 +155,110 @@ class BackgroundCoordinator {
       AssistantPhase.ready =>
         s.transcript.isEmpty || s.intent == null
             ? l10n.statusReady
-            : '«${s.transcript}» → ${intentTitle(l10n, s.intent!.type)}',
+            : '«${displayText(s.transcript)}» → ${intentTitle(l10n, s.intent!.type)}',
     };
     await _bridge.updateStatus(title: l10n.appTitle, text: text);
+  }
+
+  /// Microphone loudness for the card's animation, at most ~12 times per second.
+  void _onLevel(double level) {
+    if (_ref.read(appVisibleProvider)()) {
+      return;
+    }
+    final now = DateTime.now();
+    if (now.difference(_lastLevel) < const Duration(milliseconds: 80)) {
+      return;
+    }
+    _lastLevel = now;
+    unawaited(_bridge.overlayLevel(level));
+  }
+
+  /// The small card over other apps (only when our own screen is not in front).
+  void _updateOverlay(AssistantState? previous, AssistantState next) {
+    if (_ref.read(appVisibleProvider)()) {
+      _hideOverlay();
+      return;
+    }
+    final l10n = _l10n;
+    final prompt = next.callPrompt;
+    switch (next.phase) {
+      case AssistantPhase.listening:
+        _overlayTimer?.cancel();
+        final asking = prompt?.kind == CallPromptKind.confirm;
+        unawaited(
+          _bridge.overlayShow(
+            status: asking
+                ? callPromptText(l10n, prompt!)
+                : l10n.statusListening,
+            text: next.transcript.isEmpty
+                ? l10n.overlayHint
+                : tailText(displayText(next.transcript)),
+            mode: OverlayMode.listening,
+          ),
+        );
+      case AssistantPhase.processing:
+        _overlayTimer?.cancel();
+        unawaited(
+          _bridge.overlayShow(
+            status: l10n.statusProcessing,
+            text: tailText(displayText(next.transcript)),
+            mode: OverlayMode.thinking,
+          ),
+        );
+      case AssistantPhase.ready || AssistantPhase.armed:
+        final justFinished =
+            previous?.phase == AssistantPhase.listening ||
+            previous?.phase == AssistantPhase.processing;
+        // The call question arrives a moment after the phase changes: keep updating the card.
+        final showing = justFinished || (_overlayTimer?.isActive ?? false);
+        final hasResult = next.transcript.isNotEmpty || prompt != null;
+        if (showing && hasResult) {
+          unawaited(
+            _bridge.overlayShow(
+              status: prompt != null
+                  ? callPromptText(l10n, prompt)
+                  : (next.intent == null
+                        ? l10n.intentUnknown
+                        : intentTitle(l10n, next.intent!.type)),
+              text: tailText(displayText(next.transcript)),
+              mode: _resultMode(next),
+            ),
+          );
+          if (justFinished || prompt != previous?.callPrompt) {
+            _overlayTimer?.cancel();
+            _overlayTimer = Timer(
+              _ref.read(overlayLingerProvider),
+              _hideOverlay,
+            );
+          }
+        } else {
+          _hideOverlay();
+        }
+      case AssistantPhase.loadingModel || AssistantPhase.modelError:
+        break;
+    }
+  }
+
+  /// Green-ish result for a command that was understood, red for one that was not or failed.
+  OverlayMode _resultMode(AssistantState s) {
+    final prompt = s.callPrompt;
+    if (prompt != null) {
+      return switch (prompt.kind) {
+        CallPromptKind.confirm ||
+        CallPromptKind.choose ||
+        CallPromptKind.dialed => OverlayMode.result,
+        _ => OverlayMode.error,
+      };
+    }
+    final type = s.intent?.type;
+    return type == null || type == IntentType.unknown
+        ? OverlayMode.error
+        : OverlayMode.result;
+  }
+
+  void _hideOverlay() {
+    _overlayTimer?.cancel();
+    _overlayTimer = null;
+    unawaited(_bridge.overlayHide());
   }
 }

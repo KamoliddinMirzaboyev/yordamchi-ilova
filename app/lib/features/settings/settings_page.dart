@@ -34,6 +34,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(permissionStateProvider);
+      ref.invalidate(overlayAllowedProvider);
     }
   }
 
@@ -121,6 +122,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             subtitle: Text(l10n.settingsBatteryHelp),
             trailing: const Icon(Icons.chevron_right),
             onTap: ref.read(backgroundBridgeProvider).openBatterySettings,
+          ),
+          ListTile(
+            title: Text(l10n.settingsOverlay),
+            subtitle: Text(
+              (ref.watch(overlayAllowedProvider).value ?? false)
+                  ? l10n.overlayGranted
+                  : l10n.overlayDenied,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: ref.read(backgroundBridgeProvider).openOverlaySettings,
           ),
           _Section(l10n.settingsSectionPermissions),
           _PermissionTile(
