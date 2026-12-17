@@ -301,4 +301,39 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get callNo => 'Yo\'q';
+
+  @override
+  String statusArmed(String name) {
+    return '«Hey $name» deb ayting';
+  }
+
+  @override
+  String get settingsSectionWake => 'Chaqirish';
+
+  @override
+  String settingsWakeEnabled(String name) {
+    return '«Hey $name» deb chaqirish';
+  }
+
+  @override
+  String get settingsWakeHelp =>
+      'Fonda ishlash yoqilgan bo\'lsa, Yordamchi doim eshitib turadi va chaqiriq so\'zini kutadi. Bu batareyani ko\'proq sarflaydi.';
+
+  @override
+  String get settingsWakeName => 'Chaqiriq nomi';
+
+  @override
+  String get wakeNameDialogTitle => 'Chaqiriq nomini kiriting';
+
+  @override
+  String get wakeNameHint => 'Masalan: Jimi';
+
+  @override
+  String get wakeNameInvalid => '3-20 ta harf, bitta so\'z bo\'lsin.';
+
+  @override
+  String get wakeSave => 'Saqlash';
+
+  @override
+  String get wakeCancel => 'Bekor qilish';
 }

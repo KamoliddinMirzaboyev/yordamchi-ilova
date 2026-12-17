@@ -111,5 +111,17 @@
   "@callDialed": {"placeholders": {"name": {"type": "String"}}},
   "callFailed": "Qo'ng'iroqni boshlab bo'lmadi.",
   "callYes": "Ha",
-  "callNo": "Yo'q"
+  "callNo": "Yo'q",
+  "statusArmed": "«Hey {name}» deb ayting",
+  "@statusArmed": {"placeholders": {"name": {"type": "String"}}},
+  "settingsSectionWake": "Chaqirish",
+  "settingsWakeEnabled": "«Hey {name}» deb chaqirish",
+  "@settingsWakeEnabled": {"placeholders": {"name": {"type": "String"}}},
+  "settingsWakeHelp": "Fonda ishlash yoqilgan bo'lsa, Yordamchi doim eshitib turadi va chaqiriq so'zini kutadi. Bu batareyani ko'proq sarflaydi.",
+  "settingsWakeName": "Chaqiriq nomi",
+  "wakeNameDialogTitle": "Chaqiriq nomini kiriting",
+  "wakeNameHint": "Masalan: Jimi",
+  "wakeNameInvalid": "3-20 ta harf, bitta so'z bo'lsin.",
+  "wakeSave": "Saqlash",
+  "wakeCancel": "Bekor qilish"
 }

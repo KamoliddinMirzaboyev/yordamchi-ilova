@@ -7,3 +7,4 @@ export 'src/intent_parser.dart';
 export 'src/normalizer.dart';
 export 'src/similarity.dart';
 export 'src/suffix_stripper.dart';
+export 'src/wake_word.dart';

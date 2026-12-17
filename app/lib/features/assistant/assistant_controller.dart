@@ -4,9 +4,10 @@ import 'dart:typed_data';
 import 'package:asr/asr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart'
-    show ContactCandidate, ContactResolver, IntentType, ResolveStatus;
+    show ContactCandidate, ContactResolver, IntentType, ResolveStatus, WakeWord;
 
 import '../../core/audio_source.dart';
+import '../../core/energy_gate.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../settings/settings_controller.dart';
@@ -28,13 +29,30 @@ class AssistantController extends Notifier<AssistantState> {
   /// The next utterance is the answer to a yes/no question, not a new command.
   bool _answering = false;
 
+  // ---- wake-word mode: the recognizer runs on the open microphone and the text is
+  // checked for "Hey <name>". A session is restarted on every pause (or every
+  // [_wakeSessionLimit]) so memory and CPU stay flat.
+  static const _wakeSessionLimit = Duration(seconds: 15);
+  static const _wakeCommandWait = Duration(seconds: 7);
+  bool _wakeMode = false;
+  bool _wakeHit = false;
+  bool _restarting = false;
+  WakeWord? _wake;
+  String? _wakeName;
+  String _wakeLanguage = 'uz-Cyrl';
+  final Stopwatch _wakeSession = Stopwatch();
+  final EnergyGate _gate = EnergyGate();
+  Timer? _commandTimer;
+
   SpeechRecognizer get _recognizer => ref.read(recognizerProvider);
   AudioSource get _audio => ref.read(audioSourceProvider);
   PermissionsGateway get _permissions => ref.read(permissionsProvider);
 
   @override
   AssistantState build() {
+    ref.listen(settingsProvider, (_, _) => unawaited(syncWake()));
     ref.onDispose(() {
+      _commandTimer?.cancel();
       unawaited(_resultsSub?.cancel());
       unawaited(_audioSub?.cancel());
     });
@@ -51,6 +69,7 @@ class AssistantController extends Notifier<AssistantState> {
     try {
       await _recognizer.init();
       state = state.copyWith(phase: AssistantPhase.ready);
+      await syncWake();
     } on Object catch (e) {
       state = state.copyWith(
         phase: AssistantPhase.modelError,
@@ -63,6 +82,10 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> toggle() async {
     switch (state.phase) {
       case AssistantPhase.ready:
+        await _begin(answering: false);
+      case AssistantPhase.armed:
+        // A tap beats waiting for the wake word.
+        await _stopWake();
         await _begin(answering: false);
       case AssistantPhase.listening:
         await _end();
@@ -94,7 +117,7 @@ class AssistantController extends Notifier<AssistantState> {
       state = state.copyWith(
         phase: AssistantPhase.listening,
         permission: permission,
-        clearResult: true,
+        clearResult: !answering,
         clearError: true,
         clearCallPrompt: !answering,
       );
@@ -120,14 +143,175 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   void _onResult(AsrResult r) {
+    if (_wakeMode && !_wakeHit) {
+      _onWakeResult(r);
+      return;
+    }
+    // After a wake word the command is whatever follows it.
+    // (A session restarted after the phrase has no prefix: then the whole text is the command.)
+    final text = _wakeMode
+        ? (_wake?.match(r.text)?.remainder ?? r.text)
+        : r.text;
     state = state.copyWith(
-      transcript: r.text,
-      intent: ref.read(intentParserProvider).parse(r.text),
+      transcript: text,
+      intent: ref.read(intentParserProvider).parse(text),
     );
     final autoStop =
-        ref.read(settingsProvider).value?.autoStopOnEndOfTurn ?? true;
-    if (r.endOfTurn && autoStop && state.phase == AssistantPhase.listening) {
+        _wakeMode ||
+        (ref.read(settingsProvider).value?.autoStopOnEndOfTurn ?? true);
+    if (_wakeMode && text.isNotEmpty) {
+      _commandTimer?.cancel();
+    }
+    // "Hey Jimi ... (pause) ... akamga qo'ng'iroq qil": do not end on a pause before the command.
+    final waitingForCommand = _wakeMode && text.isEmpty;
+    // In wake mode the final result at the end of a session also ends the command.
+    final ended = r.endOfTurn || (_wakeMode && r.isFinal);
+    if (ended &&
+        autoStop &&
+        !waitingForCommand &&
+        state.phase == AssistantPhase.listening) {
       unawaited(_end());
+    }
+  }
+
+  // ---- wake word -------------------------------------------------------
+
+  /// Starts or stops the quiet wake-word listening to match the settings.
+  /// Called after loading, after settings change and after every command.
+  Future<void> syncWake() async {
+    final settings = ref.read(settingsProvider).value;
+    final want =
+        settings != null &&
+        settings.backgroundEnabled &&
+        settings.wakeEnabled &&
+        await _permissions.status(AppPermission.microphone) ==
+            PermissionState.granted;
+    if (!want) {
+      if (_wakeMode && !_wakeHit) {
+        await _stopWake();
+      }
+      return;
+    }
+    if (_wakeMode && !_wakeHit && _wakeName != settings.wakeName) {
+      await _stopWake(); // the name changed: listen for the new one
+    }
+    if (!_wakeMode && state.phase == AssistantPhase.ready) {
+      await _beginWake(settings.wakeName, settings.asrLanguage);
+    }
+  }
+
+  Future<void> _beginWake(String name, String language) async {
+    try {
+      _wake = WakeWord(name);
+      _wakeName = name;
+      _wakeLanguage = language;
+      final audio = await _audio.start();
+      _wakeMode = true;
+      _wakeHit = false;
+      _ending = false;
+      state = state.copyWith(phase: AssistantPhase.armed, clearError: true);
+      _gate.reset();
+      _bindWakeSession();
+      _audioSub = audio.listen(_onWakeAudio, onError: _onError);
+    } on Object catch (e) {
+      _wakeMode = false;
+      state = state.copyWith(phase: AssistantPhase.ready, error: e.toString());
+    }
+  }
+
+  /// While waiting for the wake word the recognizer only hears audio that sounds like speech.
+  void _onWakeAudio(Float32List chunk) {
+    if (!_wakeMode || _wakeHit || _restarting) {
+      if (_wakeHit) {
+        _recognizer.pushAudio(chunk);
+      }
+      return;
+    }
+    final out = _gate.process(chunk);
+    out.forward.forEach(_recognizer.pushAudio);
+    if (out.closed) {
+      // The utterance is over and held no wake word: start over with a clean session.
+      unawaited(_restartWakeSession());
+    }
+  }
+
+  void _bindWakeSession() {
+    final results = _recognizer.start(language: _wakeLanguage);
+    _wakeSession
+      ..reset()
+      ..start();
+    final done = _resultsDone = Completer<void>();
+    _resultsSub = results.listen(
+      _onResult,
+      onError: _onError,
+      onDone: () {
+        if (!done.isCompleted) {
+          done.complete();
+        }
+      },
+    );
+  }
+
+  void _onWakeResult(AsrResult r) {
+    if (_wake?.match(r.text) != null) {
+      _wakeHit = true;
+      _wakeSession.stop();
+      state = state.copyWith(
+        phase: AssistantPhase.listening,
+        clearResult: true,
+        clearError: true,
+        clearCallPrompt: true,
+      );
+      // Said only "Hey Jimi" and fell silent: do not wait forever for the command.
+      _commandTimer = Timer(_wakeCommandWait, () {
+        if (state.phase == AssistantPhase.listening) {
+          unawaited(_end());
+        }
+      });
+      _onResult(r);
+      return;
+    }
+    if (r.endOfTurn || _wakeSession.elapsed > _wakeSessionLimit) {
+      unawaited(_restartWakeSession());
+    }
+  }
+
+  /// New recognizer session on the same open microphone.
+  Future<void> _restartWakeSession() async {
+    if (_restarting || !_wakeMode || _wakeHit) {
+      return;
+    }
+    _restarting = true;
+    try {
+      // finish() flushes the last words: they may be the wake phrase itself.
+      final done = _resultsDone;
+      await _recognizer.finish();
+      await done?.future.timeout(const Duration(seconds: 1), onTimeout: () {});
+      await _resultsSub?.cancel();
+      _resultsSub = null;
+      if (_wakeMode) {
+        _bindWakeSession();
+      }
+    } finally {
+      _restarting = false;
+    }
+  }
+
+  Future<void> _stopWake() async {
+    if (!_wakeMode) {
+      return;
+    }
+    _wakeMode = false;
+    _wakeHit = false;
+    _commandTimer?.cancel();
+    await _resultsSub?.cancel();
+    _resultsSub = null;
+    await _audioSub?.cancel();
+    _audioSub = null;
+    await _audio.stop();
+    await _recognizer.finish();
+    if (state.phase == AssistantPhase.armed) {
+      state = state.copyWith(phase: AssistantPhase.ready);
     }
   }
 
@@ -140,6 +324,7 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     _ending = true;
+    _commandTimer?.cancel();
     final released = Stopwatch()..start();
     state = state.copyWith(phase: AssistantPhase.processing);
     await _audioSub?.cancel();
@@ -158,7 +343,10 @@ class AssistantController extends Notifier<AssistantState> {
       phase: AssistantPhase.ready,
       latencyMs: released.elapsedMilliseconds,
     );
+    _wakeMode = false;
+    _wakeHit = false;
     await _afterCommand();
+    await syncWake();
   }
 
   // ---- call flow -------------------------------------------------------
@@ -242,6 +430,7 @@ class AssistantController extends Notifier<AssistantState> {
     }
     await _stopAnswerListening();
     await _dial(prompt!.first!);
+    await syncWake();
   }
 
   /// Stops the yes/no listening early (a button was pressed instead of speaking).
@@ -258,11 +447,15 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   /// The user picked one of several contacts.
-  Future<void> chooseCandidate(ContactCandidate candidate) => _dial(candidate);
+  Future<void> chooseCandidate(ContactCandidate candidate) async {
+    await _dial(candidate);
+    await syncWake();
+  }
 
   Future<void> dismissCall() async {
     await _stopAnswerListening();
     state = state.copyWith(clearCallPrompt: true);
+    await syncWake();
   }
 
   Future<void> _dial(ContactCandidate candidate) async {

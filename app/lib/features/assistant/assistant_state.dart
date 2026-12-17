@@ -2,7 +2,16 @@ import 'package:nlu/nlu.dart';
 
 import '../../core/permissions.dart';
 
-enum AssistantPhase { loadingModel, modelError, ready, listening, processing }
+enum AssistantPhase {
+  loadingModel,
+  modelError,
+  ready,
+
+  /// Background wake-word mode: quietly waiting for "Hey Jimi".
+  armed,
+  listening,
+  processing,
+}
 
 /// What the call flow shows after a "call ..." command.
 enum CallPromptKind {

@@ -101,6 +101,21 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
               }
             },
           ),
+          SwitchListTile(
+            title: Text(l10n.settingsWakeEnabled(settings.wakeName)),
+            subtitle: Text(l10n.settingsWakeHelp),
+            value: settings.wakeEnabled,
+            onChanged: (v) => ref
+                .read(settingsProvider.notifier)
+                .change((s) => s.copyWith(wakeEnabled: v)),
+          ),
+          ListTile(
+            enabled: settings.wakeEnabled,
+            title: Text(l10n.settingsWakeName),
+            subtitle: Text(settings.wakeName),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: () => _editWakeName(context, ref, settings.wakeName),
+          ),
           ListTile(
             title: Text(l10n.settingsBattery),
             subtitle: Text(l10n.settingsBatteryHelp),
@@ -202,5 +217,53 @@ class _PermissionTile extends ConsumerWidget {
               ),
             ),
     );
+  }
+}
+
+Future<void> _editWakeName(
+  BuildContext context,
+  WidgetRef ref,
+  String current,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final controller = TextEditingController(text: current);
+  final name = await showDialog<String>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        final valid = AppSettings.isValidWakeName(controller.text);
+        return AlertDialog(
+          title: Text(l10n.wakeNameDialogTitle),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 20,
+            decoration: InputDecoration(
+              hintText: l10n.wakeNameHint,
+              errorText: valid ? null : l10n.wakeNameInvalid,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.wakeCancel),
+            ),
+            FilledButton(
+              onPressed: valid
+                  ? () => Navigator.of(context).pop(controller.text.trim())
+                  : null,
+              child: Text(l10n.wakeSave),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+  controller.dispose();
+  if (name != null) {
+    await ref
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(wakeName: name));
   }
 }

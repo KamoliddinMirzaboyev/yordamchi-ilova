@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/background_bridge.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../core/settings_store.dart' show defaultWakeName;
 import '../../l10n/app_localizations.dart';
 import '../assistant/assistant_controller.dart';
 import '../assistant/assistant_state.dart';
@@ -125,6 +126,9 @@ class BackgroundCoordinator {
     final text = switch (s.phase) {
       AssistantPhase.loadingModel => l10n.statusLoadingModel,
       AssistantPhase.modelError => l10n.modelLoadError(s.error ?? ''),
+      AssistantPhase.armed => l10n.statusArmed(
+        _ref.read(settingsProvider).value?.wakeName ?? defaultWakeName,
+      ),
       AssistantPhase.listening => l10n.statusListening,
       AssistantPhase.processing => l10n.statusProcessing,
       AssistantPhase.ready =>

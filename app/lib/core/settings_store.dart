@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Language codes inside the TinyASR Uzbek model (see TinyAsrRecognizer.language).
 const asrLanguages = <String>['uz-Cyrl', 'uz-Latn', 'uz-Latin-Russian'];
 
+/// Default name that wakes the assistant ("Hey Jimi").
+const defaultWakeName = 'Jimi';
+
 /// User preferences. Everything here is stored on the device only.
 class AppSettings {
   const AppSettings({
@@ -12,6 +15,8 @@ class AppSettings {
     this.autoStopOnEndOfTurn = true,
     this.showDebugInfo = true,
     this.backgroundEnabled = false,
+    this.wakeEnabled = true,
+    this.wakeName = defaultWakeName,
   });
 
   /// One of [asrLanguages].
@@ -26,16 +31,26 @@ class AppSettings {
   /// Keep the assistant running (foreground service) when the app screen is closed.
   final bool backgroundEnabled;
 
+  /// While [backgroundEnabled], listen for "Hey [wakeName]" and start a command by voice.
+  final bool wakeEnabled;
+
+  /// The name after "Hey" (one word).
+  final String wakeName;
+
   AppSettings copyWith({
     String? asrLanguage,
     bool? autoStopOnEndOfTurn,
     bool? showDebugInfo,
     bool? backgroundEnabled,
+    bool? wakeEnabled,
+    String? wakeName,
   }) => AppSettings(
     asrLanguage: asrLanguage ?? this.asrLanguage,
     autoStopOnEndOfTurn: autoStopOnEndOfTurn ?? this.autoStopOnEndOfTurn,
     showDebugInfo: showDebugInfo ?? this.showDebugInfo,
     backgroundEnabled: backgroundEnabled ?? this.backgroundEnabled,
+    wakeEnabled: wakeEnabled ?? this.wakeEnabled,
+    wakeName: wakeName ?? this.wakeName,
   );
 
   Map<String, Object> toJson() => {
@@ -43,26 +58,38 @@ class AppSettings {
     'autoStopOnEndOfTurn': autoStopOnEndOfTurn,
     'showDebugInfo': showDebugInfo,
     'backgroundEnabled': backgroundEnabled,
+    'wakeEnabled': wakeEnabled,
+    'wakeName': wakeName,
   };
 
   /// Tolerant: a missing, wrong-typed or unknown value falls back to the default.
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     const defaults = AppSettings();
+    bool flag(String key, bool fallback) =>
+        json[key] is bool ? json[key] as bool : fallback;
     final language = json['asrLanguage'];
+    final name = json['wakeName'];
     return AppSettings(
       asrLanguage: language is String && asrLanguages.contains(language)
           ? language
           : defaults.asrLanguage,
-      autoStopOnEndOfTurn: json['autoStopOnEndOfTurn'] is bool
-          ? json['autoStopOnEndOfTurn'] as bool
-          : defaults.autoStopOnEndOfTurn,
-      showDebugInfo: json['showDebugInfo'] is bool
-          ? json['showDebugInfo'] as bool
-          : defaults.showDebugInfo,
-      backgroundEnabled: json['backgroundEnabled'] is bool
-          ? json['backgroundEnabled'] as bool
-          : defaults.backgroundEnabled,
+      autoStopOnEndOfTurn: flag(
+        'autoStopOnEndOfTurn',
+        defaults.autoStopOnEndOfTurn,
+      ),
+      showDebugInfo: flag('showDebugInfo', defaults.showDebugInfo),
+      backgroundEnabled: flag('backgroundEnabled', defaults.backgroundEnabled),
+      wakeEnabled: flag('wakeEnabled', defaults.wakeEnabled),
+      wakeName: name is String && isValidWakeName(name)
+          ? name.trim()
+          : defaults.wakeName,
     );
+  }
+
+  /// One word, 3..20 letters: a longer phrase is too easy to trigger by accident or to miss.
+  static bool isValidWakeName(String name) {
+    final t = name.trim();
+    return t.length >= 3 && t.length <= 20 && !t.contains(RegExp(r'\s'));
   }
 
   @override
@@ -71,7 +98,9 @@ class AppSettings {
       other.asrLanguage == asrLanguage &&
       other.autoStopOnEndOfTurn == autoStopOnEndOfTurn &&
       other.showDebugInfo == showDebugInfo &&
-      other.backgroundEnabled == backgroundEnabled;
+      other.backgroundEnabled == backgroundEnabled &&
+      other.wakeEnabled == wakeEnabled &&
+      other.wakeName == wakeName;
 
   @override
   int get hashCode => Object.hash(
@@ -79,6 +108,8 @@ class AppSettings {
     autoStopOnEndOfTurn,
     showDebugInfo,
     backgroundEnabled,
+    wakeEnabled,
+    wakeName,
   );
 }
 

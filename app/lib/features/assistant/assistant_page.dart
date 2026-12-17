@@ -4,6 +4,7 @@ import 'package:nlu/nlu.dart' as nlu;
 
 import '../../app.dart' show Brand;
 import '../../core/permissions.dart';
+import '../../core/settings_store.dart' show defaultWakeName;
 import '../../l10n/app_localizations.dart';
 import '../aliases/aliases_page.dart';
 import '../settings/settings_controller.dart';
@@ -107,18 +108,20 @@ class AssistantPage extends ConsumerWidget {
   }
 }
 
-class _StatusLine extends StatelessWidget {
+class _StatusLine extends ConsumerWidget {
   const _StatusLine({required this.state});
 
   final AssistantState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final name = ref.watch(settingsProvider).value?.wakeName ?? defaultWakeName;
     final text = switch (state.phase) {
       AssistantPhase.loadingModel => l10n.statusLoadingModel,
       AssistantPhase.modelError => '',
       AssistantPhase.ready => l10n.statusReady,
+      AssistantPhase.armed => l10n.statusArmed(name),
       AssistantPhase.listening => l10n.statusListening,
       AssistantPhase.processing => l10n.statusProcessing,
     };
@@ -193,7 +196,10 @@ class _MicButtonState extends State<_MicButton>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final listening = _listening;
-    final enabled = widget.state.phase == AssistantPhase.ready || listening;
+    final enabled =
+        widget.state.phase == AssistantPhase.ready ||
+        widget.state.phase == AssistantPhase.armed ||
+        listening;
     final gradient = listening
         ? const LinearGradient(
             begin: Alignment.topLeft,

@@ -627,6 +627,66 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Yo\'q'**
   String get callNo;
+
+  /// No description provided for @statusArmed.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey {name}» deb ayting'**
+  String statusArmed(String name);
+
+  /// No description provided for @settingsSectionWake.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chaqirish'**
+  String get settingsSectionWake;
+
+  /// No description provided for @settingsWakeEnabled.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey {name}» deb chaqirish'**
+  String settingsWakeEnabled(String name);
+
+  /// No description provided for @settingsWakeHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Fonda ishlash yoqilgan bo\'lsa, Yordamchi doim eshitib turadi va chaqiriq so\'zini kutadi. Bu batareyani ko\'proq sarflaydi.'**
+  String get settingsWakeHelp;
+
+  /// No description provided for @settingsWakeName.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chaqiriq nomi'**
+  String get settingsWakeName;
+
+  /// No description provided for @wakeNameDialogTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chaqiriq nomini kiriting'**
+  String get wakeNameDialogTitle;
+
+  /// No description provided for @wakeNameHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Masalan: Jimi'**
+  String get wakeNameHint;
+
+  /// No description provided for @wakeNameInvalid.
+  ///
+  /// In uz, this message translates to:
+  /// **'3-20 ta harf, bitta so\'z bo\'lsin.'**
+  String get wakeNameInvalid;
+
+  /// No description provided for @wakeSave.
+  ///
+  /// In uz, this message translates to:
+  /// **'Saqlash'**
+  String get wakeSave;
+
+  /// No description provided for @wakeCancel.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bekor qilish'**
+  String get wakeCancel;
 }
 
 class _AppLocalizationsDelegate
