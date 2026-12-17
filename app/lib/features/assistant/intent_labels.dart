@@ -62,6 +62,8 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.smsChoose => l10n.smsChoose,
     CallPromptKind.smsSent => l10n.smsSent(name, prompt.messageText ?? ''),
     CallPromptKind.smsFailed => l10n.smsFailed,
+    CallPromptKind.smsComposeOpened => l10n.smsComposeOpened,
+    CallPromptKind.lockUnavailable => l10n.lockUnavailable,
     CallPromptKind.needsSms => l10n.smsNeedsPermission,
     CallPromptKind.appAsk => l10n.appAsk,
     CallPromptKind.appOpened => l10n.appOpened(prompt.messageText ?? ''),

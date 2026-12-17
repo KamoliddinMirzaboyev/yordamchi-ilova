@@ -1101,6 +1101,240 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'«Telefonni qulfla» uchun. Faqat ekranni qulflaydi.'**
   String get onbAdminWhy;
+
+  /// No description provided for @smsComposeOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'SMS ilovasi ochildi — «Yuborish» tugmasini bosing.'**
+  String get smsComposeOpened;
+
+  /// No description provided for @lockUnavailable.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu versiyada telefonni qulflash yo\'q. Yoqish tugmasini bosing.'**
+  String get lockUnavailable;
+
+  /// No description provided for @settingsVoiceSpeed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ovoz tezligi'**
+  String get settingsVoiceSpeed;
+
+  /// No description provided for @settingsVoiceTry.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tinglash'**
+  String get settingsVoiceTry;
+
+  /// No description provided for @settingsVoiceSample.
+  ///
+  /// In uz, this message translates to:
+  /// **'Salom, men Yordamchiman. Sizni eshityapman.'**
+  String get settingsVoiceSample;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordam'**
+  String get helpTitle;
+
+  /// No description provided for @helpIntro.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordamchi — internetsiz ishlaydigan o\'zbekcha ovozli yordamchi. «Hey Jimi» deng va buyruq bering.'**
+  String get helpIntro;
+
+  /// No description provided for @helpHowTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qanday ishlatiladi'**
+  String get helpHowTitle;
+
+  /// No description provided for @helpHowBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'1. «Hey Jimi» deng (yoki katta mikrofon tugmasini bosing).\n2. Buyruqni ayting, masalan: «Akamga qo\'ng\'iroq qil».\n3. Gapingizni tugatib, 1 soniya jim turing — buyruq bajariladi.\n4. Kartochkaning tashqarisiga bossangiz, bekor bo\'ladi.\n5. Faqat «Hey Jimi» deb 4–5 soniya jim tursangiz, «Sizni eshityapman» deydi.'**
+  String get helpHowBody;
+
+  /// No description provided for @helpCallTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq'**
+  String get helpCallTitle;
+
+  /// No description provided for @helpCallBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Akamga qo\'ng\'iroq qil»\n«Anvarga telefon qil»\n«Dilshodni chaqir»\nIsm bir nechta bo\'lsa, ro\'yxat chiqadi: «birinchisi», «2», «oxirgisi» deb tanlang. Qo\'ng\'iroqdan oldin «Ha» yoki «Yo\'q» deb tasdiqlaysiz.'**
+  String get helpCallBody;
+
+  /// No description provided for @helpSmsTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'SMS yuborish'**
+  String get helpSmsTitle;
+
+  /// No description provided for @helpSmsBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Muhammadjonga ketyapman deb sms yoz»\nYoki bosqichma-bosqich: «Sms yoz» → kimga → nima deb → «Ha».\nYuborishdan oldin har doim tasdiq so\'raydi.'**
+  String get helpSmsBody;
+
+  /// No description provided for @helpReadTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabarlarni o\'qish'**
+  String get helpReadTitle;
+
+  /// No description provided for @helpReadBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Oxirgi sms ni o\'qi»\n«Telegramdan kelgan xabarni o\'qi»\nBuning uchun bildirishnomalarga ruxsat kerak. Faqat ruxsatdan keyin kelgan xabarlar o\'qiladi.'**
+  String get helpReadBody;
+
+  /// No description provided for @helpAppsTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilovalar va kamera'**
+  String get helpAppsTitle;
+
+  /// No description provided for @helpAppsBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Telegramni och»\n«Sozlamalarni och»\n«Kamerani och»\n«Rasmga ol» yoki «Videoga ol» — kamera tayyor holda ochiladi, tugmani o\'zingiz bosasiz.'**
+  String get helpAppsBody;
+
+  /// No description provided for @helpPhoneTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefon boshqaruvi'**
+  String get helpPhoneTitle;
+
+  /// No description provided for @helpPhoneBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Fonarni yoq» / «Fonarni o\'chir»\n«Wi-Fi ni yoq», «Bluetoothni o\'chir», «Faol nuqtani yoq» — Android o\'zi yoqishga ruxsat bermaydi, shuning uchun kerakli oyna ochiladi.\n«Telefonni qulfla» — ekranni qulflaydi (faqat to\'liq versiyada).'**
+  String get helpPhoneBody;
+
+  /// No description provided for @helpInfoTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Vaqt va sana'**
+  String get helpInfoTitle;
+
+  /// No description provided for @helpInfoBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Soat nechi?»\n«Bugun sana qaysi?»\n«Bugun qaysi kun?»'**
+  String get helpInfoBody;
+
+  /// No description provided for @helpNicknamesTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Taxalluslar'**
+  String get helpNicknamesTitle;
+
+  /// No description provided for @helpNicknamesBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Akam», «onam», «dadam» kabi so\'zlarni kontaktga bog\'lash uchun «Taxalluslar» sahifasidan foydalaning.'**
+  String get helpNicknamesBody;
+
+  /// No description provided for @helpTipsTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Maslahatlar'**
+  String get helpTipsTitle;
+
+  /// No description provided for @helpTipsBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'• Aniq va ravon gapiring, telefonni og\'zingizga yaqinroq tuting.\n• Shovqinli joyda 1–2 soniya kuting.\n• Fonda ishlashni yoqing va batareya cheklovini o\'chiring — shunda ilova yopiq bo\'lsa ham eshitadi.\n• Telefon qayta yoqilgandan keyin bildirishnomadagi «Yoqish» tugmasini bosing.'**
+  String get helpTipsBody;
+
+  /// No description provided for @helpPrivacyTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Maxfiylik'**
+  String get helpPrivacyTitle;
+
+  /// No description provided for @helpPrivacyBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hamma narsa telefoningizda bajariladi: nutqni tanish ham, ovozli javob ham internetsiz. Ilovada internetga ulanish ruxsati umuman yo\'q. Ovoz yozib olinmaydi va hech qayerga yuborilmaydi.'**
+  String get helpPrivacyBody;
+
+  /// No description provided for @introNext.
+  ///
+  /// In uz, this message translates to:
+  /// **'Keyingi'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In uz, this message translates to:
+  /// **'Boshlash'**
+  String get introStart;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'tkazib yuborish'**
+  String get introSkip;
+
+  /// No description provided for @intro1Title.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordamchiga salom'**
+  String get intro1Title;
+
+  /// No description provided for @intro1Body.
+  ///
+  /// In uz, this message translates to:
+  /// **'O\'zbekcha ovozli yordamchi. Internetsiz, faqat telefoningizda ishlaydi.'**
+  String get intro1Body;
+
+  /// No description provided for @intro2Title.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey Jimi» deng'**
+  String get intro2Title;
+
+  /// No description provided for @intro2Body.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilova yopiq bo\'lsa ham eshitadi. «Hey Jimi» deng, keyin buyruq bering — qo\'ng\'iroq, SMS, ilova ochish, chiroq va boshqalar.'**
+  String get intro2Body;
+
+  /// No description provided for @intro3Title.
+  ///
+  /// In uz, this message translates to:
+  /// **'Nima deyish mumkin'**
+  String get intro3Title;
+
+  /// No description provided for @intro3Body.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Akamga qo\'ng\'iroq qil»\n«Telegramni och»\n«Soat nechi?»\n«Oxirgi smsni o\'qi»'**
+  String get intro3Body;
+
+  /// No description provided for @intro4Title.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ruxsatlar'**
+  String get intro4Title;
+
+  /// No description provided for @intro4Body.
+  ///
+  /// In uz, this message translates to:
+  /// **'Keyingi oynada kerakli ruxsatlarni so\'raymiz. Hammasi faqat sizning buyruqlaringizni bajarish uchun.'**
+  String get intro4Body;
+
+  /// No description provided for @helpOpen.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordam'**
+  String get helpOpen;
 }
 
 class _AppLocalizationsDelegate

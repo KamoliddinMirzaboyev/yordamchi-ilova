@@ -9,6 +9,18 @@ android {
     compileSdk = 37 // permission_handler_android requires 37+
     ndkVersion = flutter.ndkVersion
 
+    buildFeatures {
+        buildConfig = true // BuildConfig.FLAVOR tells the app which feature set it has
+    }
+
+    // "play": only what Google Play allows (no SEND_SMS, no device admin, no battery-exemption permission).
+    // "full": the same app plus automatic SMS sending and "lock the phone", for direct installation.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("full") { dimension = "dist" }
+        create("play") { dimension = "dist" }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

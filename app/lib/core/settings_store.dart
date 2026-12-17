@@ -19,6 +19,8 @@ class AppSettings {
     this.wakeName = defaultWakeName,
     this.voiceEnabled = true,
     this.onboardingDone = false,
+    this.voiceSpeed = 1.0,
+    this.introDone = false,
   });
 
   /// One of [asrLanguages].
@@ -39,6 +41,12 @@ class AppSettings {
   /// The first-run permission screen was completed (or skipped).
   final bool onboardingDone;
 
+  /// The first-run tour was seen.
+  final bool introDone;
+
+  /// Speaking speed of the voice (0.8 slow .. 1.3 fast).
+  final double voiceSpeed;
+
   /// Speak the answers aloud (offline Uzbek voice).
   final bool voiceEnabled;
 
@@ -54,6 +62,8 @@ class AppSettings {
     String? wakeName,
     bool? voiceEnabled,
     bool? onboardingDone,
+    double? voiceSpeed,
+    bool? introDone,
   }) => AppSettings(
     asrLanguage: asrLanguage ?? this.asrLanguage,
     autoStopOnEndOfTurn: autoStopOnEndOfTurn ?? this.autoStopOnEndOfTurn,
@@ -63,6 +73,8 @@ class AppSettings {
     wakeName: wakeName ?? this.wakeName,
     voiceEnabled: voiceEnabled ?? this.voiceEnabled,
     onboardingDone: onboardingDone ?? this.onboardingDone,
+    voiceSpeed: voiceSpeed ?? this.voiceSpeed,
+    introDone: introDone ?? this.introDone,
   );
 
   Map<String, Object> toJson() => {
@@ -74,6 +86,8 @@ class AppSettings {
     'wakeName': wakeName,
     'voiceEnabled': voiceEnabled,
     'onboardingDone': onboardingDone,
+    'voiceSpeed': voiceSpeed,
+    'introDone': introDone,
   };
 
   /// Tolerant: a missing, wrong-typed or unknown value falls back to the default.
@@ -96,6 +110,10 @@ class AppSettings {
       wakeEnabled: flag('wakeEnabled', defaults.wakeEnabled),
       voiceEnabled: flag('voiceEnabled', defaults.voiceEnabled),
       onboardingDone: flag('onboardingDone', defaults.onboardingDone),
+      introDone: flag('introDone', defaults.introDone),
+      voiceSpeed: json['voiceSpeed'] is num
+          ? (json['voiceSpeed'] as num).toDouble().clamp(0.7, 1.4)
+          : defaults.voiceSpeed,
       wakeName: name is String && isValidWakeName(name)
           ? name.trim()
           : defaults.wakeName,
@@ -118,7 +136,9 @@ class AppSettings {
       other.wakeEnabled == wakeEnabled &&
       other.wakeName == wakeName &&
       other.voiceEnabled == voiceEnabled &&
-      other.onboardingDone == onboardingDone;
+      other.onboardingDone == onboardingDone &&
+      other.voiceSpeed == voiceSpeed &&
+      other.introDone == introDone;
 
   @override
   int get hashCode => Object.hash(
@@ -130,6 +150,8 @@ class AppSettings {
     wakeName,
     voiceEnabled,
     onboardingDone,
+    voiceSpeed,
+    introDone,
   );
 }
 

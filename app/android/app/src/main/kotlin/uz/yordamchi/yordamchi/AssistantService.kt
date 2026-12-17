@@ -90,7 +90,10 @@ class AssistantService : Service() {
             CHANNEL_ID,
             getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_LOW,
-        ).apply { description = getString(R.string.notification_channel_description) }
+        ).apply {
+            description = getString(R.string.notification_channel_description)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
@@ -112,6 +115,7 @@ class AssistantService : Service() {
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC) // visible on the lock screen: shows it is listening
             .setOnlyAlertOnce(true)
             .addAction(action(R.string.notification_action_listen, ACTION_LISTEN, 1))
             .addAction(action(R.string.notification_action_stop, ACTION_STOP, 2))

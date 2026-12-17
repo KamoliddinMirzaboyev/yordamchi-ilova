@@ -8,6 +8,7 @@ import '../../core/settings_store.dart' show defaultWakeName;
 import '../../l10n/app_localizations.dart';
 import '../aliases/aliases_page.dart';
 import '../settings/settings_controller.dart';
+import '../help/help_page.dart';
 import '../settings/settings_page.dart';
 import 'assistant_controller.dart';
 import 'intent_labels.dart';
@@ -26,6 +27,13 @@ class AssistantPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.helpOpen,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const HelpPage())),
+          ),
           IconButton(
             tooltip: l10n.settingsTooltip,
             icon: const Icon(Icons.settings_outlined),

@@ -261,6 +261,7 @@ class BackgroundCoordinator {
   static bool _isDone(CallPromptKind k) =>
       k == CallPromptKind.dialed ||
       k == CallPromptKind.appOpened ||
+      k == CallPromptKind.smsComposeOpened ||
       k == CallPromptKind.cameraPhoto ||
       k == CallPromptKind.cameraVideo ||
       k == CallPromptKind.flashOn ||
@@ -295,6 +296,7 @@ class BackgroundCoordinator {
         CallPromptKind.smsConfirm ||
         CallPromptKind.smsChoose ||
         CallPromptKind.smsSent ||
+        CallPromptKind.smsComposeOpened ||
         CallPromptKind.appAsk ||
         CallPromptKind.appOpened ||
         CallPromptKind.cameraPhoto ||

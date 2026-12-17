@@ -564,4 +564,139 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get onbAdminWhy =>
       '«Telefonni qulfla» uchun. Faqat ekranni qulflaydi.';
+
+  @override
+  String get smsComposeOpened =>
+      'SMS ilovasi ochildi — «Yuborish» tugmasini bosing.';
+
+  @override
+  String get lockUnavailable =>
+      'Bu versiyada telefonni qulflash yo\'q. Yoqish tugmasini bosing.';
+
+  @override
+  String get settingsVoiceSpeed => 'Ovoz tezligi';
+
+  @override
+  String get settingsVoiceTry => 'Tinglash';
+
+  @override
+  String get settingsVoiceSample =>
+      'Salom, men Yordamchiman. Sizni eshityapman.';
+
+  @override
+  String get helpTitle => 'Yordam';
+
+  @override
+  String get helpIntro =>
+      'Yordamchi — internetsiz ishlaydigan o\'zbekcha ovozli yordamchi. «Hey Jimi» deng va buyruq bering.';
+
+  @override
+  String get helpHowTitle => 'Qanday ishlatiladi';
+
+  @override
+  String get helpHowBody =>
+      '1. «Hey Jimi» deng (yoki katta mikrofon tugmasini bosing).\n2. Buyruqni ayting, masalan: «Akamga qo\'ng\'iroq qil».\n3. Gapingizni tugatib, 1 soniya jim turing — buyruq bajariladi.\n4. Kartochkaning tashqarisiga bossangiz, bekor bo\'ladi.\n5. Faqat «Hey Jimi» deb 4–5 soniya jim tursangiz, «Sizni eshityapman» deydi.';
+
+  @override
+  String get helpCallTitle => 'Qo\'ng\'iroq';
+
+  @override
+  String get helpCallBody =>
+      '«Akamga qo\'ng\'iroq qil»\n«Anvarga telefon qil»\n«Dilshodni chaqir»\nIsm bir nechta bo\'lsa, ro\'yxat chiqadi: «birinchisi», «2», «oxirgisi» deb tanlang. Qo\'ng\'iroqdan oldin «Ha» yoki «Yo\'q» deb tasdiqlaysiz.';
+
+  @override
+  String get helpSmsTitle => 'SMS yuborish';
+
+  @override
+  String get helpSmsBody =>
+      '«Muhammadjonga ketyapman deb sms yoz»\nYoki bosqichma-bosqich: «Sms yoz» → kimga → nima deb → «Ha».\nYuborishdan oldin har doim tasdiq so\'raydi.';
+
+  @override
+  String get helpReadTitle => 'Xabarlarni o\'qish';
+
+  @override
+  String get helpReadBody =>
+      '«Oxirgi sms ni o\'qi»\n«Telegramdan kelgan xabarni o\'qi»\nBuning uchun bildirishnomalarga ruxsat kerak. Faqat ruxsatdan keyin kelgan xabarlar o\'qiladi.';
+
+  @override
+  String get helpAppsTitle => 'Ilovalar va kamera';
+
+  @override
+  String get helpAppsBody =>
+      '«Telegramni och»\n«Sozlamalarni och»\n«Kamerani och»\n«Rasmga ol» yoki «Videoga ol» — kamera tayyor holda ochiladi, tugmani o\'zingiz bosasiz.';
+
+  @override
+  String get helpPhoneTitle => 'Telefon boshqaruvi';
+
+  @override
+  String get helpPhoneBody =>
+      '«Fonarni yoq» / «Fonarni o\'chir»\n«Wi-Fi ni yoq», «Bluetoothni o\'chir», «Faol nuqtani yoq» — Android o\'zi yoqishga ruxsat bermaydi, shuning uchun kerakli oyna ochiladi.\n«Telefonni qulfla» — ekranni qulflaydi (faqat to\'liq versiyada).';
+
+  @override
+  String get helpInfoTitle => 'Vaqt va sana';
+
+  @override
+  String get helpInfoBody =>
+      '«Soat nechi?»\n«Bugun sana qaysi?»\n«Bugun qaysi kun?»';
+
+  @override
+  String get helpNicknamesTitle => 'Taxalluslar';
+
+  @override
+  String get helpNicknamesBody =>
+      '«Akam», «onam», «dadam» kabi so\'zlarni kontaktga bog\'lash uchun «Taxalluslar» sahifasidan foydalaning.';
+
+  @override
+  String get helpTipsTitle => 'Maslahatlar';
+
+  @override
+  String get helpTipsBody =>
+      '• Aniq va ravon gapiring, telefonni og\'zingizga yaqinroq tuting.\n• Shovqinli joyda 1–2 soniya kuting.\n• Fonda ishlashni yoqing va batareya cheklovini o\'chiring — shunda ilova yopiq bo\'lsa ham eshitadi.\n• Telefon qayta yoqilgandan keyin bildirishnomadagi «Yoqish» tugmasini bosing.';
+
+  @override
+  String get helpPrivacyTitle => 'Maxfiylik';
+
+  @override
+  String get helpPrivacyBody =>
+      'Hamma narsa telefoningizda bajariladi: nutqni tanish ham, ovozli javob ham internetsiz. Ilovada internetga ulanish ruxsati umuman yo\'q. Ovoz yozib olinmaydi va hech qayerga yuborilmaydi.';
+
+  @override
+  String get introNext => 'Keyingi';
+
+  @override
+  String get introStart => 'Boshlash';
+
+  @override
+  String get introSkip => 'O\'tkazib yuborish';
+
+  @override
+  String get intro1Title => 'Yordamchiga salom';
+
+  @override
+  String get intro1Body =>
+      'O\'zbekcha ovozli yordamchi. Internetsiz, faqat telefoningizda ishlaydi.';
+
+  @override
+  String get intro2Title => '«Hey Jimi» deng';
+
+  @override
+  String get intro2Body =>
+      'Ilova yopiq bo\'lsa ham eshitadi. «Hey Jimi» deng, keyin buyruq bering — qo\'ng\'iroq, SMS, ilova ochish, chiroq va boshqalar.';
+
+  @override
+  String get intro3Title => 'Nima deyish mumkin';
+
+  @override
+  String get intro3Body =>
+      '«Akamga qo\'ng\'iroq qil»\n«Telegramni och»\n«Soat nechi?»\n«Oxirgi smsni o\'qi»';
+
+  @override
+  String get intro4Title => 'Ruxsatlar';
+
+  @override
+  String get intro4Body =>
+      'Keyingi oynada kerakli ruxsatlarni so\'raymiz. Hammasi faqat sizning buyruqlaringizni bajarish uchun.';
+
+  @override
+  String get helpOpen => 'Yordam';
 }

@@ -139,7 +139,11 @@ class AssistantController extends Notifier<AssistantState> {
   // ---- spoken answers ----------------------------------------------------
   Future<void>? _speaking;
 
-  VoiceResponder get _voice => ref.read(voiceProvider);
+  VoiceResponder get _voice {
+    final v = ref.read(voiceProvider);
+    v.speed = ref.read(settingsProvider).value?.voiceSpeed ?? 1.0;
+    return v;
+  }
 
   bool get _voiceOn => ref.read(settingsProvider).value?.voiceEnabled ?? true;
 
@@ -845,6 +849,10 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   Future<void> _lockScreen() async {
+    if (!(await ref.read(featuresProvider.future)).lockScreen) {
+      _prompt(CallPromptKind.lockUnavailable);
+      return;
+    }
     final controls = ref.read(systemControlsProvider);
     switch (await controls.lock()) {
       case LockResult.done:
@@ -887,6 +895,15 @@ class AssistantController extends Notifier<AssistantState> {
     final number = contact.contact.phoneNumber;
     if (number == null || body.isEmpty) {
       _prompt(CallPromptKind.smsFailed, [contact], body);
+      return;
+    }
+    final features = await ref.read(featuresProvider.future);
+    if (!features.autoSms) {
+      // No SEND_SMS in this build: the SMS app opens with everything filled in.
+      final ok = await ref.read(smsSenderProvider).compose(number, body);
+      _prompt(ok ? CallPromptKind.smsComposeOpened : CallPromptKind.smsFailed, [
+        contact,
+      ], body);
       return;
     }
     var sms = await _permissions.status(AppPermission.sms);

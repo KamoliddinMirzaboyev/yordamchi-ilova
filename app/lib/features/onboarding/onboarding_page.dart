@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_features.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../help/intro_page.dart';
 import '../settings/settings_controller.dart';
 
 /// One thing the app needs: how to see if it is granted and how to ask for it.
@@ -32,7 +34,7 @@ Future<void> _runtimeAsk(WidgetRef ref, AppPermission p) async {
   }
 }
 
-List<_Item> _items(AppLocalizations l) => [
+List<_Item> _items(AppLocalizations l, AppFeatures f) => [
   _Item(
     'mic',
     l.onbMic,
@@ -54,13 +56,14 @@ List<_Item> _items(AppLocalizations l) => [
     (ref) => _runtimeGranted(ref, AppPermission.phone),
     (ref) => _runtimeAsk(ref, AppPermission.phone),
   ),
-  _Item(
-    'sms',
-    l.onbSms,
-    l.onbSmsWhy,
-    (ref) => _runtimeGranted(ref, AppPermission.sms),
-    (ref) => _runtimeAsk(ref, AppPermission.sms),
-  ),
+  if (f.autoSms)
+    _Item(
+      'sms',
+      l.onbSms,
+      l.onbSmsWhy,
+      (ref) => _runtimeGranted(ref, AppPermission.sms),
+      (ref) => _runtimeAsk(ref, AppPermission.sms),
+    ),
   _Item(
     'notifications',
     l.onbNotifications,
@@ -89,13 +92,14 @@ List<_Item> _items(AppLocalizations l) => [
     (ref) => ref.read(messageReaderProvider).isEnabled(),
     (ref) => ref.read(messageReaderProvider).openSettings(),
   ),
-  _Item(
-    'admin',
-    l.onbAdmin,
-    l.onbAdminWhy,
-    (ref) => ref.read(systemControlsProvider).isAdminActive(),
-    (ref) => ref.read(systemControlsProvider).requestAdmin(),
-  ),
+  if (f.lockScreen)
+    _Item(
+      'admin',
+      l.onbAdmin,
+      l.onbAdminWhy,
+      (ref) => ref.read(systemControlsProvider).isAdminActive(),
+      (ref) => ref.read(systemControlsProvider).requestAdmin(),
+    ),
 ];
 
 /// First-run screen (also reachable from Settings): asks for everything the assistant can use,
@@ -114,6 +118,7 @@ class OnboardingPage extends ConsumerStatefulWidget {
 class _OnboardingPageState extends ConsumerState<OnboardingPage>
     with WidgetsBindingObserver {
   final Map<String, bool> _granted = {};
+  AppFeatures _features = AppFeatures.full;
   bool _running = false;
   Completer<void>? _resumed;
 
@@ -121,7 +126,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    unawaited(_refresh());
+    unawaited(_loadFeatures());
+  }
+
+  Future<void> _loadFeatures() async {
+    final f = await ref.read(featuresProvider.future);
+    if (mounted) {
+      setState(() => _features = f);
+    }
+    await _refresh();
   }
 
   @override
@@ -143,7 +156,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
 
   Future<void> _refresh() async {
     final l10n = lookupAppLocalizations(const Locale('uz'));
-    for (final item in _items(l10n)) {
+    for (final item in _items(l10n, _features)) {
       final ok = await item.granted(ref);
       if (!mounted) {
         return;
@@ -169,7 +182,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     }
     setState(() => _running = true);
     final l10n = lookupAppLocalizations(const Locale('uz'));
-    for (final item in _items(l10n)) {
+    for (final item in _items(l10n, _features)) {
       if (!mounted) {
         return;
       }
@@ -203,7 +216,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final items = _items(l10n);
+    final items = _items(l10n, _features);
     final allDone = items.every((i) => _granted[i.id] ?? false);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.onbTitle)),
@@ -257,7 +270,9 @@ class LaunchGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     return settings.when(
-      data: (s) => s.onboardingDone ? home : const OnboardingPage(),
+      data: (s) => !s.introDone
+          ? const IntroPage()
+          : (s.onboardingDone ? home : const OnboardingPage()),
       loading: () => const Scaffold(body: SizedBox.expand()),
       error: (_, _) => home,
     );

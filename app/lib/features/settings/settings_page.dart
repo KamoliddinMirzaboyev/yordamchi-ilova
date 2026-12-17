@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,7 @@ import '../../core/providers.dart';
 import '../../core/settings_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../background/background_coordinator.dart';
+import '../help/help_page.dart';
 import '../onboarding/onboarding_page.dart';
 import 'settings_controller.dart';
 
@@ -120,11 +123,45 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                 .change((s) => s.copyWith(voiceEnabled: v)),
           ),
           ListTile(
+            enabled: settings.voiceEnabled,
+            title: Text(l10n.settingsVoiceSpeed),
+            subtitle: Slider(
+              min: 0.7,
+              max: 1.4,
+              divisions: 7,
+              label: '${settings.voiceSpeed.toStringAsFixed(1)}x',
+              value: settings.voiceSpeed.clamp(0.7, 1.4),
+              onChanged: settings.voiceEnabled
+                  ? (v) => ref
+                        .read(settingsProvider.notifier)
+                        .change((s) => s.copyWith(voiceSpeed: v))
+                  : null,
+            ),
+            trailing: TextButton(
+              onPressed: settings.voiceEnabled
+                  ? () {
+                      final voice = ref.read(voiceProvider)
+                        ..speed = settings.voiceSpeed;
+                      unawaited(voice.speak(l10n.settingsVoiceSample));
+                    }
+                  : null,
+              child: Text(l10n.settingsVoiceTry),
+            ),
+          ),
+          ListTile(
             enabled: settings.wakeEnabled,
             title: Text(l10n.settingsWakeName),
             subtitle: Text(settings.wakeName),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () => _editWakeName(context, ref, settings.wakeName),
+          ),
+          ListTile(
+            leading: const Icon(Icons.help_outline),
+            title: Text(l10n.helpTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const HelpPage())),
           ),
           ListTile(
             title: Text(l10n.onbTitle),

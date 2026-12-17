@@ -37,6 +37,9 @@ enum CallPromptKind {
   smsFailed,
   needsSms,
 
+  /// Google Play build: the SMS app was opened with the text ready.
+  smsComposeOpened,
+
   /// Apps and camera: which app / opened / unknown app / could not start / camera opened.
   appAsk,
   appOpened,
@@ -54,6 +57,7 @@ enum CallPromptKind {
   locked,
   lockNeedsAdmin,
   lockFailed,
+  lockUnavailable,
 
   /// Reading messages: [CallPrompt.messageText] holds the text to show.
   messagesRead,

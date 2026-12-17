@@ -358,6 +358,9 @@ class FakeVoice implements VoiceResponder {
   final List<String> spoken = [];
 
   @override
+  double speed = 1;
+
+  @override
   Future<void> speak(String text) async => spoken.add(text);
 
   @override
@@ -370,6 +373,14 @@ class FakeVoice implements VoiceResponder {
 class FakeSmsSender implements SmsSender {
   final List<(String, String)> sent = [];
   bool result = true;
+
+  final List<(String, String)> composed = [];
+
+  @override
+  Future<bool> compose(String number, String text) async {
+    composed.add((number, text));
+    return result;
+  }
 
   @override
   Future<bool> send(String number, String text) async {

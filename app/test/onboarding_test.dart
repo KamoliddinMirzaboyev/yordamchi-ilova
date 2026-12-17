@@ -49,7 +49,7 @@ void main() {
     bridge = FakeBridge()..overlayAllowed = false;
     controls = FakeSystemControls()..adminActive = false;
     reader = FakeMessageReader()..enabled = false;
-    store = MemorySettingsStore();
+    store = MemorySettingsStore(const AppSettings(introDone: true));
   });
 
   testWidgets('the first launch shows the permission screen', (tester) async {
@@ -98,9 +98,24 @@ void main() {
   });
 
   testWidgets('it is not shown again once done', (tester) async {
-    store = MemorySettingsStore(const AppSettings(onboardingDone: true));
+    store = MemorySettingsStore(
+      const AppSettings(introDone: true, onboardingDone: true),
+    );
     await show(tester);
     expect(find.text('Hammasiga ruxsat berish'), findsNothing);
     expect(find.byType(AssistantPage), findsOneWidget);
+  });
+
+  testWidgets('a brand-new install starts with the intro tour', (tester) async {
+    store = MemorySettingsStore();
+    final c = await show(tester);
+    expect(find.text('Yordamchiga salom'), findsOneWidget);
+    await tester.tap(find.text('Keyingi'));
+    await tester.pumpAndSettle();
+    expect(find.text('«Hey Jimi» deng'), findsOneWidget);
+    await tester.tap(find.text("O'tkazib yuborish"));
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).value?.introDone, isTrue);
+    expect(find.text('Hammasiga ruxsat berish'), findsOneWidget);
   });
 }

@@ -32,6 +32,10 @@ object EngineHolder {
     const val CHANNEL = "uz.yordamchi/background"
 
     private var engine: FlutterEngine? = null
+
+    /** The visible screen, if any: the device-admin dialog refuses to start as a new task. */
+    @Volatile
+    var foreground: android.app.Activity? = null
     private var channel: MethodChannel? = null
     private lateinit var appContext: Context
     private val main = Handler(Looper.getMainLooper())
@@ -130,15 +134,25 @@ object EngineHolder {
             "openListenerSettings" -> result.success(
                 start(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)),
             )
+            "features" -> result.success(
+                mapOf(
+                    "autoSms" to (BuildConfig.FLAVOR == "full"),
+                    "lockScreen" to (BuildConfig.FLAVOR == "full"),
+                ),
+            )
+            "composeSms" -> result.success(
+                composeSms(call.argument<String>("number") ?: "", call.argument<String>("text") ?: ""),
+            )
             "isIgnoringBattery" -> result.success(
                 appContext.getSystemService(android.os.PowerManager::class.java)
                     .isIgnoringBatteryOptimizations(appContext.packageName),
             )
             "requestIgnoreBattery" -> result.success(
-                start(
+                // The direct dialog needs a permission that Google Play does not allow here.
+                (BuildConfig.FLAVOR == "full" && start(
                     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                         .setData(Uri.parse("package:" + appContext.packageName)),
-                ) || start(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)),
+                )) || start(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)),
             )
             "adminActive" -> result.success(
                 appContext.getSystemService(DevicePolicyManager::class.java).isAdminActive(adminComponent()),
@@ -249,10 +263,18 @@ object EngineHolder {
         return try { dpm.lockNow(); "done" } catch (e: SecurityException) { "failed" }
     }
 
-    private fun requestAdmin(): Boolean = start(
-        Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent()),
-    )
+    private fun requestAdmin(): Boolean {
+        val screen = foreground ?: return false
+        return try {
+            screen.startActivity(
+                Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                    .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent()),
+            )
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     /** Every app with a launcher icon: label and package name. */
     private fun listApps(): List<Map<String, String>> {
@@ -280,6 +302,13 @@ object EngineHolder {
     } catch (e: Exception) {
         false
     }
+
+    /** Opens the SMS app with the number and the text filled in; the user presses "send". */
+    private fun composeSms(number: String, text: String): Boolean =
+        start(
+            Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null))
+                .putExtra("sms_body", text),
+        )
 
     /** Sends a text (split into parts when long); false when SEND_SMS is missing or the number is empty. */
     fun sendSms(context: Context, number: String, text: String): Boolean {

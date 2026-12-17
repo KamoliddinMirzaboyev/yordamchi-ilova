@@ -24,6 +24,16 @@ class PiperVoiceResponder implements VoiceResponder {
 
   /// Short phrases already synthesized (the greeting must not wait for the model).
   final Map<String, _Audio> _cache = {};
+  double _speed = 1;
+
+  @override
+  set speed(double value) {
+    final v = value.clamp(0.6, 1.6);
+    if (v != _speed) {
+      _speed = v;
+      _cache.clear(); // the saved sounds were made at the old speed
+    }
+  }
 
   /// Loads the model ahead of the first sentence and prepares [phrases].
   @override
@@ -35,7 +45,7 @@ class PiperVoiceResponder implements VoiceResponder {
         if (clean.isEmpty || _cache.containsKey(clean)) {
           continue;
         }
-        final audio = await synth.say(clean);
+        final audio = await synth.say(clean, _speed);
         if (audio != null) {
           _cache[clean] = audio;
         }
@@ -56,7 +66,7 @@ class PiperVoiceResponder implements VoiceResponder {
       var audio = _cache[clean];
       if (audio == null) {
         final synth = await (_synth ??= _Synth.start());
-        audio = await synth.say(clean);
+        audio = await synth.say(clean, _speed);
         if (audio != null && clean.length <= 40) {
           _cache[clean] =
               audio; // short, repeated phrases ("Ha", questions) start at once
@@ -136,10 +146,10 @@ class _Synth {
     completer?.complete(_Audio(bytes, m[2]! as int));
   }
 
-  Future<_Audio?> say(String text) {
+  Future<_Audio?> say(String text, double speed) {
     final id = _next++;
     final c = _pending[id] = Completer<_Audio?>();
-    _port.send([id, text, _replies.sendPort]);
+    _port.send([id, text, _replies.sendPort, speed]);
     return c.future;
   }
 
@@ -211,7 +221,10 @@ class _Synth {
         final msg = m! as List<Object?>;
         final reply = msg[2]! as SendPort;
         try {
-          final audio = tts.generate(text: msg[1]! as String);
+          final audio = tts.generate(
+            text: msg[1]! as String,
+            speed: msg[3]! as double,
+          );
           final pcm = Int16List(audio.samples.length);
           for (var i = 0; i < pcm.length; i++) {
             pcm[i] = (audio.samples[i].clamp(-1.0, 1.0) * 32767).round();

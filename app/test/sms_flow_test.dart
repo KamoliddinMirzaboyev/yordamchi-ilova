@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nlu/nlu.dart';
+import 'package:yordamchi/core/app_features.dart';
 import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/providers.dart';
 import 'package:yordamchi/features/assistant/assistant_controller.dart';
@@ -14,6 +15,7 @@ void main() {
   late FakeSmsSender sms;
   late FakeDialer dialer;
   late List<Contact> contacts;
+  AppFeatures features = AppFeatures.full;
 
   Future<ProviderContainer> start() async {
     final c = ProviderContainer(
@@ -28,6 +30,7 @@ void main() {
         aliasStoreProvider.overrideWithValue(MemoryAliasStore(const [])),
         dialerProvider.overrideWithValue(dialer),
         smsSenderProvider.overrideWithValue(sms),
+        featuresProvider.overrideWith((ref) => features),
       ],
     );
     addTearDown(c.dispose);
@@ -157,4 +160,18 @@ void main() {
     await say(c, 'Bahrom');
     expect(stateOf(c).callPrompt?.kind, CallPromptKind.confirm);
   });
+
+  test(
+    'Play build: the SMS app opens with the text, nothing is sent',
+    () async {
+      features = const AppFeatures(autoSms: false, lockScreen: false);
+      permissions.fixed[AppPermission.sms] = PermissionState.denied;
+      final c = await start();
+      await say(c, 'Bahromga ketyapman deb sms yoz');
+      await say(c, 'ha');
+      expect(sms.sent, isEmpty);
+      expect(sms.composed, [('+998904', 'Ketyapman')]);
+      expect(stateOf(c).callPrompt?.kind, CallPromptKind.smsComposeOpened);
+    },
+  );
 }
