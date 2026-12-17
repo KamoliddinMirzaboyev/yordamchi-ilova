@@ -23,6 +23,8 @@ class IntentParser {
         _choice(text, folded) ??
         _send(text, tokens, folded) ??
         _read(text, folded) ??
+        _capture(text, folded) ??
+        _openApp(text, tokens, folded) ??
         _call(text, tokens, folded) ??
         Intent(IntentType.unknown, confidence: 0, normalizedText: text);
   }
@@ -154,6 +156,49 @@ class IntentParser {
       return Intent(IntentType.readMessages, normalizedText: text);
     }
     return null;
+  }
+
+  // ---- camera and apps -----------------------------------------------------
+
+  /// "rasmga ol", "video yoz": opens the camera in the right mode.
+  Intent? _capture(String text, List<String> folded) {
+    if (!folded.any(captureVerbs.contains)) {
+      return null;
+    }
+    if (folded.any(videoNouns.contains)) {
+      return Intent(IntentType.recordVideo, normalizedText: text);
+    }
+    if (folded.any(photoNouns.contains)) {
+      return Intent(IntentType.takePhoto, normalizedText: text);
+    }
+    return null;
+  }
+
+  /// "APP och": the rest of the words (minus fillers) is the app name.
+  Intent? _openApp(String text, List<String> tokens, List<String> folded) {
+    final verbAt = <int>{};
+    for (var i = 0; i < folded.length; i++) {
+      if (openVerbs.contains(folded[i])) {
+        verbAt.add(i);
+      } else if (i + 1 < folded.length &&
+          (startWordPairs[folded[i]]?.contains(folded[i + 1]) ?? false)) {
+        verbAt
+          ..add(i)
+          ..add(i + 1);
+      }
+    }
+    if (verbAt.isEmpty) {
+      return null;
+    }
+    final name = <String>[
+      for (var i = 0; i < tokens.length; i++)
+        if (!verbAt.contains(i) && !openFillers.contains(folded[i])) tokens[i],
+    ];
+    return Intent(
+      IntentType.openApp,
+      appQuery: name.isEmpty ? null : name.join(' '),
+      normalizedText: text,
+    );
   }
 
   // ---- call ----------------------------------------------------------------

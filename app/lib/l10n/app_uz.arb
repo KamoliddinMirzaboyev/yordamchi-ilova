@@ -139,5 +139,16 @@
   "smsSent": "{name} ga yuborildi: «{text}»",
   "@smsSent": {"placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "smsFailed": "Xabarni yuborib bo'lmadi.",
-  "smsNeedsPermission": "Xabar yuborish uchun ruxsat kerak."
+  "smsNeedsPermission": "Xabar yuborish uchun ruxsat kerak.",
+  "intentOpenApp": "Ilovani ochish",
+  "intentTakePhoto": "Rasmga olish",
+  "intentRecordVideo": "Videoga olish",
+  "appAsk": "Qaysi ilovani ochay?",
+  "appOpened": "{name} ochilmoqda…",
+  "@appOpened": {"placeholders": {"name": {"type": "String"}}},
+  "appNotFound": "«{name}» ilovasini topa olmadim.",
+  "@appNotFound": {"placeholders": {"name": {"type": "String"}}},
+  "appFailed": "Ochib bo'lmadi.",
+  "cameraPhoto": "Kamera ochildi — rasmga oling.",
+  "cameraVideo": "Kamera ochildi — videoni boshlang."
 }

@@ -9,6 +9,15 @@ enum IntentType {
 
   /// "birinchisi", "ikkinchisi", "2": picking one item of a list shown to the user.
   choose,
+
+  /// "Telegramni och", "sozlamalarni och".
+  openApp,
+
+  /// "Rasmga ol": opens the camera ready for a photo.
+  takePhoto,
+
+  /// "Videoga ol": opens the camera ready for a video.
+  recordVideo,
   unknown,
 }
 
@@ -19,6 +28,7 @@ class Intent {
     this.contactQuery,
     this.messageText,
     this.choiceIndex,
+    this.appQuery,
     this.confidence = 1,
     this.normalizedText = '',
   });
@@ -31,6 +41,9 @@ class Intent {
 
   /// Text to send for [IntentType.sendMessage].
   final String? messageText;
+
+  /// For [IntentType.openApp]: the app name as spoken (suffixes may still be attached).
+  final String? appQuery;
 
   /// For [IntentType.choose]: 0-based position in the list, or -1 for "the last one".
   final int? choiceIndex;
@@ -49,6 +62,7 @@ class Intent {
       other.contactQuery == contactQuery &&
       other.messageText == messageText &&
       other.choiceIndex == choiceIndex &&
+      other.appQuery == appQuery &&
       other.confidence == confidence &&
       other.normalizedText == normalizedText;
 
@@ -58,6 +72,7 @@ class Intent {
     contactQuery,
     messageText,
     choiceIndex,
+    appQuery,
     confidence,
     normalizedText,
   );

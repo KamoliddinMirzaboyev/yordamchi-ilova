@@ -13,6 +13,9 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.confirmYes => l10n.intentConfirmYes,
       nlu.IntentType.confirmNo => l10n.intentConfirmNo,
       nlu.IntentType.choose => l10n.intentChoose,
+      nlu.IntentType.openApp => l10n.intentOpenApp,
+      nlu.IntentType.takePhoto => l10n.intentTakePhoto,
+      nlu.IntentType.recordVideo => l10n.intentRecordVideo,
       nlu.IntentType.unknown => l10n.intentUnknown,
     };
 
@@ -56,5 +59,11 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.smsSent => l10n.smsSent(name, prompt.messageText ?? ''),
     CallPromptKind.smsFailed => l10n.smsFailed,
     CallPromptKind.needsSms => l10n.smsNeedsPermission,
+    CallPromptKind.appAsk => l10n.appAsk,
+    CallPromptKind.appOpened => l10n.appOpened(prompt.messageText ?? ''),
+    CallPromptKind.appNotFound => l10n.appNotFound(prompt.messageText ?? ''),
+    CallPromptKind.appFailed => l10n.appFailed,
+    CallPromptKind.cameraPhoto => l10n.cameraPhoto,
+    CallPromptKind.cameraVideo => l10n.cameraVideo,
   };
 }

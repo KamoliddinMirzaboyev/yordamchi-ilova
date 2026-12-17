@@ -36,6 +36,14 @@ enum CallPromptKind {
   smsSent,
   smsFailed,
   needsSms,
+
+  /// Apps and camera: which app / opened / unknown app / could not start / camera opened.
+  appAsk,
+  appOpened,
+  appNotFound,
+  appFailed,
+  cameraPhoto,
+  cameraVideo,
 }
 
 class CallPrompt {

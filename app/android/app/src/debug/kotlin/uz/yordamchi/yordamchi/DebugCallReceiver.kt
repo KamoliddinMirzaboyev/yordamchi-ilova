@@ -12,6 +12,20 @@ import android.util.Log
  */
 class DebugCallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Debug helpers for the app and camera paths:
+        //   --es open org.telegram.messenger   (package to launch)   --es camera photo|video   --es apps list
+        intent.getStringExtra("open")?.let {
+            Log.i("YCALL", "open($it) -> ${EngineHolder.debugOpen(context.applicationContext, it)}")
+            return
+        }
+        intent.getStringExtra("camera")?.let {
+            Log.i("YCALL", "camera($it) -> ${EngineHolder.debugCamera(context.applicationContext, it == "video")}")
+            return
+        }
+        if (intent.getStringExtra("apps") != null) {
+            Log.i("YCALL", "apps -> ${EngineHolder.debugApps(context.applicationContext)}")
+            return
+        }
         val number = intent.getStringExtra("number") ?: return
         val ok = EngineHolder.dial(context.applicationContext, number)
         Log.i("YCALL", "dial($number) -> $ok")

@@ -166,6 +166,93 @@ const readVerbs = <String>{
   'oqiy',
 };
 
+/// "Open" verbs: "Telegramni och", "Telegramga kir", "ishga tushir".
+const openVerbs = <String>{
+  'och',
+  'ochish',
+  'oching',
+  'ochgin',
+  'ochib',
+  'ochsang',
+  'ochsangiz',
+  'ochchi',
+  'kir',
+  'kiring',
+  'kirgin',
+  'kirish',
+  'ishgatushir',
+};
+
+/// "Ishga tushir" is two words; the first one marks it.
+const startWordPairs = <String, Set<String>>{
+  'ishga': {'tushir', 'tushiring', 'tushirgin', 'tushirib'},
+};
+
+/// Words that may surround an app name without being part of it.
+const openFillers = <String>{
+  'ber',
+  'bering',
+  'bergin',
+  'iltimos',
+  'menga',
+  'hozir',
+  'tezroq',
+  'ilova',
+  'ilovani',
+  'ilovasini',
+  'ilovasi',
+  'dastur',
+  'dasturni',
+  'dasturini',
+  'app',
+  'ni',
+};
+
+/// Words for "photo" and "video" (suffixes -ga/-ni included, folded form).
+const photoNouns = <String>{
+  'rasm',
+  'rasmga',
+  'rasmni',
+  'surat',
+  'suratga',
+  'suratni',
+  'foto',
+  'fotoga',
+  'fotoni',
+  'fotosurat',
+  'fotosuratga',
+  'selfi',
+  'selfini',
+  'selfiga',
+};
+const videoNouns = <String>{
+  'video',
+  'videoga',
+  'videoni',
+  'videosini',
+  'videoyozuv',
+};
+
+/// "Take / shoot" verbs after those nouns.
+const captureVerbs = <String>{
+  'ol',
+  'olish',
+  'oling',
+  'olgin',
+  'olib',
+  'tushir',
+  'tushiring',
+  'tushirib',
+  'tushirgin',
+  'yoz',
+  'yozing',
+  'yozib',
+  'yozgin',
+  'boshla',
+  'boshlang',
+  'suratga',
+};
+
 /// Whole-utterance confirmations. Repeated letters are collapsed before lookup.
 const yesWords = <String>{
   'ha',

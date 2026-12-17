@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.net.Uri
+import android.provider.MediaStore
 import android.provider.Settings
 import android.telephony.SmsManager
 import android.telecom.TelecomManager
@@ -109,6 +110,9 @@ object EngineHolder {
                 result.success(null)
             }
             "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))
+            "listApps" -> result.success(listApps())
+            "openApp" -> result.success(openApp(call.argument<String>("package") ?: ""))
+            "openCamera" -> result.success(openCamera(call.argument<Boolean>("video") ?: false))
             "sendSms" -> result.success(
                 sendSms(
                     appContext,
@@ -132,6 +136,49 @@ object EngineHolder {
      * starting an ACTION_CALL activity would be blocked by Android's background-launch rules.
      */
     private fun placeCall(number: String): Boolean = dial(appContext, number)
+
+    // Used by the debug-only receiver (see src/debug).
+    fun debugOpen(context: Context, pkg: String): Boolean {
+        appContext = context.applicationContext
+        return openApp(pkg)
+    }
+
+    fun debugCamera(context: Context, video: Boolean): Boolean {
+        appContext = context.applicationContext
+        return openCamera(video)
+    }
+
+    fun debugApps(context: Context): String {
+        appContext = context.applicationContext
+        return listApps().joinToString { "${it["label"]}=${it["package"]}" }
+    }
+
+    /** Every app with a launcher icon: label and package name. */
+    private fun listApps(): List<Map<String, String>> {
+        val pm = appContext.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return pm.queryIntentActivities(intent, 0)
+            .map { mapOf("label" to it.loadLabel(pm).toString(), "package" to it.activityInfo.packageName) }
+            .distinctBy { it["package"] }
+    }
+
+    private fun openApp(packageName: String): Boolean {
+        val intent = appContext.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        return start(intent)
+    }
+
+    /** The camera app, ready for a photo or a video (the user presses the shutter). */
+    private fun openCamera(video: Boolean): Boolean {
+        val action = if (video) MediaStore.ACTION_VIDEO_CAPTURE else MediaStore.ACTION_IMAGE_CAPTURE
+        return start(Intent(action))
+    }
+
+    private fun start(intent: Intent): Boolean = try {
+        appContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: Exception) {
+        false
+    }
 
     /** Sends a text (split into parts when long); false when SEND_SMS is missing or the number is empty. */
     fun sendSms(context: Context, number: String, text: String): Boolean {

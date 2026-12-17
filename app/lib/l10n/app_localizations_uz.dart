@@ -382,4 +382,35 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get smsNeedsPermission => 'Xabar yuborish uchun ruxsat kerak.';
+
+  @override
+  String get intentOpenApp => 'Ilovani ochish';
+
+  @override
+  String get intentTakePhoto => 'Rasmga olish';
+
+  @override
+  String get intentRecordVideo => 'Videoga olish';
+
+  @override
+  String get appAsk => 'Qaysi ilovani ochay?';
+
+  @override
+  String appOpened(String name) {
+    return '$name ochilmoqda…';
+  }
+
+  @override
+  String appNotFound(String name) {
+    return '«$name» ilovasini topa olmadim.';
+  }
+
+  @override
+  String get appFailed => 'Ochib bo\'lmadi.';
+
+  @override
+  String get cameraPhoto => 'Kamera ochildi — rasmga oling.';
+
+  @override
+  String get cameraVideo => 'Kamera ochildi — videoni boshlang.';
 }

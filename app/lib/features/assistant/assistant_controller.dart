@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart'
     show
+        AppResolver,
         ContactCandidate,
         ContactResolver,
         Intent,
@@ -485,6 +486,12 @@ class AssistantController extends Notifier<AssistantState> {
             ? null
             : displayText(body);
         await _findContact(intent.contactQuery, sms: true);
+      case IntentType.openApp:
+        await _openApp(intent!.appQuery);
+      case IntentType.takePhoto:
+        await _openCamera(video: false);
+      case IntentType.recordVideo:
+        await _openCamera(video: true);
       default:
         break;
     }
@@ -534,6 +541,8 @@ class AssistantController extends Notifier<AssistantState> {
         await _begin(answering: true); // not a valid pick: ask again
       case CallPromptKind.noQuery:
         await _findContact(answerText, sms: false);
+      case CallPromptKind.appAsk:
+        await _openApp(answerText);
       case CallPromptKind.smsAskContact:
         if (no) {
           await dismissCall();
@@ -598,6 +607,39 @@ class AssistantController extends Notifier<AssistantState> {
       case ResolveStatus.notFound:
         _prompt(CallPromptKind.notFound);
     }
+  }
+
+  /// "Telegramni och": no confirmation, opening an app is harmless.
+  Future<void> _openApp(String? query) async {
+    if (query == null || query.trim().isEmpty) {
+      _prompt(CallPromptKind.appAsk);
+      await _begin(answering: true);
+      return;
+    }
+    final launcher = ref.read(appLauncherProvider);
+    final match = AppResolver(await launcher.installedApps()).resolve(query);
+    if (match == null) {
+      _prompt(CallPromptKind.appNotFound, const [], displayText(query));
+      return;
+    }
+    final ok = await launcher.open(match.app.packageName);
+    _prompt(
+      ok ? CallPromptKind.appOpened : CallPromptKind.appFailed,
+      const [],
+      match.app.label,
+    );
+  }
+
+  /// "Rasmga ol": the camera opens ready to shoot; the shutter is the user's.
+  Future<void> _openCamera({required bool video}) async {
+    final ok = await ref.read(appLauncherProvider).openCamera(video: video);
+    _prompt(
+      ok
+          ? (video ? CallPromptKind.cameraVideo : CallPromptKind.cameraPhoto)
+          : CallPromptKind.appFailed,
+      const [],
+      '',
+    );
   }
 
   /// The contact is known: ask for the text if it is missing, then ask to confirm.

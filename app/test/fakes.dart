@@ -6,6 +6,7 @@ import 'package:nlu/nlu.dart';
 import 'package:yordamchi/core/alias_store.dart';
 import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
+import 'package:yordamchi/core/app_launcher.dart';
 import 'package:yordamchi/core/dialer.dart';
 import 'package:yordamchi/core/sms_sender.dart';
 import 'package:yordamchi/core/audio_source.dart';
@@ -259,6 +260,30 @@ class FakeBridge implements BackgroundBridge {
   @override
   Future<void> overlayHide() async {
     overlayHides++;
+  }
+}
+
+class FakeAppLauncher implements AppLauncher {
+  FakeAppLauncher([this.apps = const []]);
+
+  List<AppInfo> apps;
+  final List<String> opened = [];
+  final List<bool> cameras = [];
+  bool result = true;
+
+  @override
+  Future<List<AppInfo>> installedApps() async => apps;
+
+  @override
+  Future<bool> open(String packageName) async {
+    opened.add(packageName);
+    return result;
+  }
+
+  @override
+  Future<bool> openCamera({required bool video}) async {
+    cameras.add(video);
+    return result;
   }
 }
 

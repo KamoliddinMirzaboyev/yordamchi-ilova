@@ -765,6 +765,60 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Xabar yuborish uchun ruxsat kerak.'**
   String get smsNeedsPermission;
+
+  /// No description provided for @intentOpenApp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilovani ochish'**
+  String get intentOpenApp;
+
+  /// No description provided for @intentTakePhoto.
+  ///
+  /// In uz, this message translates to:
+  /// **'Rasmga olish'**
+  String get intentTakePhoto;
+
+  /// No description provided for @intentRecordVideo.
+  ///
+  /// In uz, this message translates to:
+  /// **'Videoga olish'**
+  String get intentRecordVideo;
+
+  /// No description provided for @appAsk.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qaysi ilovani ochay?'**
+  String get appAsk;
+
+  /// No description provided for @appOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} ochilmoqda…'**
+  String appOpened(String name);
+
+  /// No description provided for @appNotFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'«{name}» ilovasini topa olmadim.'**
+  String appNotFound(String name);
+
+  /// No description provided for @appFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ochib bo\'lmadi.'**
+  String get appFailed;
+
+  /// No description provided for @cameraPhoto.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kamera ochildi — rasmga oling.'**
+  String get cameraPhoto;
+
+  /// No description provided for @cameraVideo.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kamera ochildi — videoni boshlang.'**
+  String get cameraVideo;
 }
 
 class _AppLocalizationsDelegate

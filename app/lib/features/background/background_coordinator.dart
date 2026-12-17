@@ -251,6 +251,7 @@ class BackgroundCoordinator {
   static bool _isQuestion(CallPromptKind k) =>
       k == CallPromptKind.confirm ||
       k == CallPromptKind.noQuery ||
+      k == CallPromptKind.appAsk ||
       k == CallPromptKind.smsAskContact ||
       k == CallPromptKind.smsAskBody ||
       k == CallPromptKind.smsConfirm ||
@@ -268,7 +269,11 @@ class BackgroundCoordinator {
         CallPromptKind.smsAskBody ||
         CallPromptKind.smsConfirm ||
         CallPromptKind.smsChoose ||
-        CallPromptKind.smsSent => OverlayMode.result,
+        CallPromptKind.smsSent ||
+        CallPromptKind.appAsk ||
+        CallPromptKind.appOpened ||
+        CallPromptKind.cameraPhoto ||
+        CallPromptKind.cameraVideo => OverlayMode.result,
         _ => OverlayMode.error,
       };
     }
