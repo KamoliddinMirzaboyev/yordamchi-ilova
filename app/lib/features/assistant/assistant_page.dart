@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nlu/nlu.dart' as nlu;
 
+import '../../app.dart' show Brand;
 import '../../core/permissions.dart';
 import '../../l10n/app_localizations.dart';
 import '../aliases/aliases_page.dart';
@@ -40,51 +41,65 @@ class AssistantPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _StatusLine(state: state),
-              const SizedBox(height: 12),
-              if (state.permission != null &&
-                  state.permission != PermissionState.granted)
-                _PermissionCard(
-                  permanentlyDenied:
-                      state.permission == PermissionState.permanentlyDenied,
-                  onGrant: controller.toggle,
-                  onOpenSettings: controller.openSettings,
+      extendBodyBehindAppBar: true,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF111738), Brand.background],
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12 + kToolbarHeight, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _StatusLine(state: state),
+                const SizedBox(height: 12),
+                if (state.permission != null &&
+                    state.permission != PermissionState.granted)
+                  _PermissionCard(
+                    permanentlyDenied:
+                        state.permission == PermissionState.permanentlyDenied,
+                    onGrant: controller.toggle,
+                    onOpenSettings: controller.openSettings,
+                  ),
+                if (state.phase == AssistantPhase.modelError)
+                  _ErrorCard(
+                    message: l10n.modelLoadError(state.error ?? ''),
+                    actionLabel: l10n.retry,
+                    onAction: controller.loadModel,
+                  )
+                else if (state.error != null)
+                  _ErrorCard(message: l10n.recordingError(state.error!)),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      _TranscriptCard(text: state.transcript),
+                      if (state.callPrompt != null) ...[
+                        const SizedBox(height: 12),
+                        _CallCard(prompt: state.callPrompt!),
+                      ],
+                      const SizedBox(height: 12),
+                      _IntentCard(
+                        intent: state.intent,
+                        latencyMs: state.latencyMs,
+                        showDebug:
+                            ref.watch(settingsProvider).value?.showDebugInfo ??
+                            true,
+                      ),
+                    ],
+                  ),
                 ),
-              if (state.phase == AssistantPhase.modelError)
-                _ErrorCard(
-                  message: l10n.modelLoadError(state.error ?? ''),
-                  actionLabel: l10n.retry,
-                  onAction: controller.loadModel,
-                )
-              else if (state.error != null)
-                _ErrorCard(message: l10n.recordingError(state.error!)),
-              Expanded(
-                child: ListView(
-                  children: [
-                    _TranscriptCard(text: state.transcript),
-                    const SizedBox(height: 12),
-                    _IntentCard(
-                      intent: state.intent,
-                      latencyMs: state.latencyMs,
-                      showDebug:
-                          ref.watch(settingsProvider).value?.showDebugInfo ??
-                          true,
-                    ),
-                  ],
+                const SizedBox(height: 16),
+                Center(
+                  child: _MicButton(state: state, onPressed: controller.toggle),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: _MicButton(state: state, onPressed: controller.toggle),
-              ),
-              const SizedBox(height: 12),
-            ],
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         ),
       ),
@@ -127,38 +142,157 @@ class _StatusLine extends StatelessWidget {
   }
 }
 
-class _MicButton extends StatelessWidget {
+class _MicButton extends StatefulWidget {
   const _MicButton({required this.state, required this.onPressed});
 
   final AssistantState state;
   final VoidCallback onPressed;
 
   @override
+  State<_MicButton> createState() => _MicButtonState();
+}
+
+class _MicButtonState extends State<_MicButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  bool get _listening => widget.state.phase == AssistantPhase.listening;
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_MicButton old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    if (_listening && !_pulse.isAnimating) {
+      _pulse.repeat();
+    } else if (!_listening && _pulse.isAnimating) {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final listening = state.phase == AssistantPhase.listening;
-    final enabled = state.phase == AssistantPhase.ready || listening;
+    final listening = _listening;
+    final enabled = widget.state.phase == AssistantPhase.ready || listening;
+    final gradient = listening
+        ? const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFF8A5B), Brand.alert],
+          )
+        : Brand.gradient;
+    final glow = listening ? Brand.alert : Brand.teal;
     return Semantics(
       button: true,
       enabled: enabled,
       label: listening ? l10n.micStop : l10n.micStart,
       hint: l10n.micButtonHint,
       child: SizedBox(
-        width: 180,
-        height: 180,
-        child: FilledButton(
-          onPressed: enabled ? onPressed : null,
-          style: FilledButton.styleFrom(
-            shape: const CircleBorder(),
-            padding: EdgeInsets.zero,
-            backgroundColor: listening ? scheme.error : scheme.primary,
-            foregroundColor: listening ? scheme.onError : scheme.onPrimary,
-          ),
-          child: Icon(
-            listening ? Icons.stop_rounded : Icons.mic_rounded,
-            size: 88,
-          ),
+        width: 240,
+        height: 240,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Expanding rings while listening.
+            AnimatedBuilder(
+              animation: _pulse,
+              builder: (context, _) => Stack(
+                alignment: Alignment.center,
+                children: [
+                  for (final phase in const [0.0, 0.5])
+                    _Ring(
+                      progress: (_pulse.value + phase) % 1,
+                      color: glow,
+                      visible: listening,
+                    ),
+                ],
+              ),
+            ),
+            Opacity(
+              opacity: enabled ? 1 : 0.5,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: gradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: glow.withValues(alpha: 0.45),
+                      blurRadius: 36,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: enabled ? widget.onPressed : null,
+                    child: SizedBox(
+                      width: 168,
+                      height: 168,
+                      child: Icon(
+                        listening ? Icons.stop_rounded : Icons.mic_rounded,
+                        size: 84,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring({
+    required this.progress,
+    required this.color,
+    required this.visible,
+  });
+
+  final double progress;
+  final Color color;
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!visible) {
+      return const SizedBox.shrink();
+    }
+    final size = 168 + 72 * progress;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: color.withValues(alpha: 0.55 * (1 - progress)),
+          width: 3,
         ),
       ),
     );
@@ -301,6 +435,66 @@ class _ErrorCard extends StatelessWidget {
             Text(message),
             if (actionLabel != null)
               TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The question or result of a "call ..." command, with buttons as a fallback to voice.
+class _CallCard extends ConsumerWidget {
+  const _CallCard({required this.prompt});
+
+  final CallPrompt prompt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(assistantControllerProvider.notifier);
+    final name = prompt.first?.contact.displayName ?? '';
+    final text = switch (prompt.kind) {
+      CallPromptKind.confirm => l10n.callConfirm(name),
+      CallPromptKind.choose => l10n.callChoose,
+      CallPromptKind.notFound => l10n.callNotFound,
+      CallPromptKind.noQuery => l10n.callNoQuery,
+      CallPromptKind.noNumber => l10n.callNoNumber(name),
+      CallPromptKind.needsContacts => l10n.callNeedsContacts,
+      CallPromptKind.needsPhone => l10n.callNeedsPhone,
+      CallPromptKind.dialed => l10n.callDialed(name),
+      CallPromptKind.failed => l10n.callFailed,
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text, style: Theme.of(context).textTheme.titleMedium),
+            if (prompt.kind == CallPromptKind.confirm) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  FilledButton(
+                    onPressed: controller.confirmCall,
+                    child: Text(l10n.callYes),
+                  ),
+                  const SizedBox(width: 12),
+                  OutlinedButton(
+                    onPressed: controller.dismissCall,
+                    child: Text(l10n.callNo),
+                  ),
+                ],
+              ),
+            ],
+            if (prompt.kind == CallPromptKind.choose)
+              for (final c in prompt.candidates)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(c.contact.displayName),
+                  subtitle: Text(c.contact.phoneNumber ?? ''),
+                  onTap: () => controller.chooseCandidate(c),
+                ),
           ],
         ),
       ),

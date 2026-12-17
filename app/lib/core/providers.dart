@@ -6,6 +6,7 @@ import 'package:nlu/nlu.dart';
 import 'alias_store.dart';
 import 'audio_source.dart';
 import 'background_bridge.dart';
+import 'dialer.dart';
 import 'contacts_repository.dart';
 import 'permissions.dart';
 import 'settings_store.dart';
@@ -54,3 +55,5 @@ final settingsStoreProvider = Provider<SettingsStore>(
 final backgroundBridgeProvider = Provider<BackgroundBridge>(
   (ref) => MethodChannelBackgroundBridge(),
 );
+
+final dialerProvider = Provider<Dialer>((ref) => MethodChannelDialer());

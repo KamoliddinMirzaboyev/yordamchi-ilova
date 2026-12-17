@@ -117,6 +117,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             label: l10n.permissionContacts,
           ),
           _PermissionTile(
+            permission: AppPermission.phone,
+            label: l10n.permissionPhone,
+          ),
+          _PermissionTile(
             permission: AppPermission.notifications,
             label: l10n.permissionNotifications,
           ),

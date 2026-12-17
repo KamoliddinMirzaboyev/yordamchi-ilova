@@ -6,7 +6,9 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Handler
 import android.os.Looper
+import android.net.Uri
 import android.provider.Settings
+import android.telecom.TelecomManager
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -76,6 +78,7 @@ object EngineHolder {
                 beep(call.argument<String>("kind") ?: "start")
                 result.success(null)
             }
+            "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))
             "openBatterySettings" -> {
                 // The list of apps; no special permission needed (unlike asking for the exemption directly).
                 val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
@@ -84,6 +87,21 @@ object EngineHolder {
                 result.success(null)
             }
             else -> result.notImplemented()
+        }
+    }
+
+    /**
+     * TelecomManager.placeCall works from a foreground service with the screen off, where
+     * starting an ACTION_CALL activity would be blocked by Android's background-launch rules.
+     */
+    private fun placeCall(number: String): Boolean {
+        if (number.isBlank()) return false
+        return try {
+            val uri = Uri.fromParts("tel", number, null)
+            appContext.getSystemService(TelecomManager::class.java).placeCall(uri, null)
+            true
+        } catch (e: SecurityException) {
+            false
         }
     }
 

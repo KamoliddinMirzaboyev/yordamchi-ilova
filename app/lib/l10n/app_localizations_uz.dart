@@ -259,4 +259,46 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get settingsBatteryHelp =>
       'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Yordamchini istisnolar ro\'yxatiga qo\'shing.';
+
+  @override
+  String get permissionPhone => 'Qo\'ng\'iroq qilish';
+
+  @override
+  String callConfirm(String name) {
+    return '$name — qo\'ng\'iroq qilaymi?';
+  }
+
+  @override
+  String get callChoose => 'Qaysi biriga qo\'ng\'iroq qilay?';
+
+  @override
+  String get callNotFound => 'Kontaktlar orasidan topa olmadim.';
+
+  @override
+  String get callNoQuery => 'Kimga qo\'ng\'iroq qilish kerak?';
+
+  @override
+  String callNoNumber(String name) {
+    return '$name uchun raqam yo\'q.';
+  }
+
+  @override
+  String get callNeedsContacts => 'Kontaktlarni o\'qish uchun ruxsat kerak.';
+
+  @override
+  String get callNeedsPhone => 'Qo\'ng\'iroq qilish uchun ruxsat kerak.';
+
+  @override
+  String callDialed(String name) {
+    return '$name ga qo\'ng\'iroq qilinmoqda…';
+  }
+
+  @override
+  String get callFailed => 'Qo\'ng\'iroqni boshlab bo\'lmadi.';
+
+  @override
+  String get callYes => 'Ha';
+
+  @override
+  String get callNo => 'Yo\'q';
 }

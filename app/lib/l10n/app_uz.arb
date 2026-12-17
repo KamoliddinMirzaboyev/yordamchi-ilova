@@ -96,5 +96,20 @@
   "settingsBackgroundHelp": "Doimiy bildirishnoma ko'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Yordamchi\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.",
   "settingsBackgroundNeedsMic": "Fonda ishlash uchun mikrofon ruxsati kerak.",
   "settingsBattery": "Batareya tejash rejimi",
-  "settingsBatteryHelp": "Telefon fondagi ilovalarni to'xtatib qo'ymasligi uchun Yordamchini istisnolar ro'yxatiga qo'shing."
+  "settingsBatteryHelp": "Telefon fondagi ilovalarni to'xtatib qo'ymasligi uchun Yordamchini istisnolar ro'yxatiga qo'shing.",
+  "permissionPhone": "Qo'ng'iroq qilish",
+  "callConfirm": "{name} — qo'ng'iroq qilaymi?",
+  "@callConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "callChoose": "Qaysi biriga qo'ng'iroq qilay?",
+  "callNotFound": "Kontaktlar orasidan topa olmadim.",
+  "callNoQuery": "Kimga qo'ng'iroq qilish kerak?",
+  "callNoNumber": "{name} uchun raqam yo'q.",
+  "@callNoNumber": {"placeholders": {"name": {"type": "String"}}},
+  "callNeedsContacts": "Kontaktlarni o'qish uchun ruxsat kerak.",
+  "callNeedsPhone": "Qo'ng'iroq qilish uchun ruxsat kerak.",
+  "callDialed": "{name} ga qo'ng'iroq qilinmoqda…",
+  "@callDialed": {"placeholders": {"name": {"type": "String"}}},
+  "callFailed": "Qo'ng'iroqni boshlab bo'lmadi.",
+  "callYes": "Ha",
+  "callNo": "Yo'q"
 }

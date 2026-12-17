@@ -4,6 +4,33 @@ import '../../core/permissions.dart';
 
 enum AssistantPhase { loadingModel, modelError, ready, listening, processing }
 
+/// What the call flow shows after a "call ..." command.
+enum CallPromptKind {
+  /// One contact found: waiting for yes/no.
+  confirm,
+
+  /// Several close contacts: the user picks one.
+  choose,
+  notFound,
+  noQuery,
+  noNumber,
+  needsContacts,
+  needsPhone,
+  dialed,
+  failed,
+}
+
+class CallPrompt {
+  const CallPrompt(this.kind, {this.candidates = const []});
+
+  final CallPromptKind kind;
+
+  /// For [CallPromptKind.confirm] exactly one; for [CallPromptKind.choose] up to three.
+  final List<ContactCandidate> candidates;
+
+  ContactCandidate? get first => candidates.isEmpty ? null : candidates.first;
+}
+
 class AssistantState {
   const AssistantState({
     this.phase = AssistantPhase.loadingModel,
@@ -12,6 +39,7 @@ class AssistantState {
     this.permission,
     this.error,
     this.latencyMs,
+    this.callPrompt,
   });
 
   final AssistantPhase phase;
@@ -31,6 +59,9 @@ class AssistantState {
   /// Button release -> final text, in ms (for the debug screen).
   final int? latencyMs;
 
+  /// Open question of the call flow, if any.
+  final CallPrompt? callPrompt;
+
   AssistantState copyWith({
     AssistantPhase? phase,
     String? transcript,
@@ -38,6 +69,8 @@ class AssistantState {
     PermissionState? permission,
     String? error,
     int? latencyMs,
+    CallPrompt? callPrompt,
+    bool clearCallPrompt = false,
     bool clearResult = false,
     bool clearError = false,
   }) {
@@ -48,6 +81,7 @@ class AssistantState {
       permission: permission ?? this.permission,
       error: clearError ? null : (error ?? this.error),
       latencyMs: clearResult ? null : (latencyMs ?? this.latencyMs),
+      callPrompt: clearCallPrompt ? null : (callPrompt ?? this.callPrompt),
     );
   }
 }

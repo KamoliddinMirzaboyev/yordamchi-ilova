@@ -24,6 +24,11 @@ void main() {
         audioSourceProvider.overrideWithValue(audio),
         permissionsProvider.overrideWithValue(permissions),
         settingsStoreProvider.overrideWithValue(settings),
+        contactsRepositoryProvider.overrideWithValue(
+          FakeContactsRepository(const []),
+        ),
+        aliasStoreProvider.overrideWithValue(MemoryAliasStore()),
+        dialerProvider.overrideWithValue(FakeDialer()),
       ],
     );
     addTearDown(container.dispose);

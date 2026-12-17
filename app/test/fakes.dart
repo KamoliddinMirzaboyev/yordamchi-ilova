@@ -6,6 +6,7 @@ import 'package:nlu/nlu.dart';
 import 'package:yordamchi/core/alias_store.dart';
 import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
+import 'package:yordamchi/core/dialer.dart';
 import 'package:yordamchi/core/audio_source.dart';
 import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/settings_store.dart';
@@ -96,17 +97,25 @@ class FakePermissions implements PermissionsGateway {
 
   /// What the system dialog returns; null = unchanged.
   PermissionState? afterRequest;
+
+  /// Permissions whose answer never changes (even after a request).
+  final Map<AppPermission, PermissionState> fixed = {};
   final List<AppPermission> asked = [];
   int requests = 0;
   int settingsOpened = 0;
 
   @override
-  Future<PermissionState> status(AppPermission permission) async => current;
+  Future<PermissionState> status(AppPermission permission) async =>
+      fixed[permission] ?? current;
 
   @override
   Future<PermissionState> request(AppPermission permission) async {
     requests++;
     asked.add(permission);
+    final pinned = fixed[permission];
+    if (pinned != null) {
+      return pinned;
+    }
     return current = afterRequest ?? current;
   }
 
@@ -210,5 +219,16 @@ class FakeBridge implements BackgroundBridge {
   @override
   Future<void> openBatterySettings() async {
     batteryOpened++;
+  }
+}
+
+class FakeDialer implements Dialer {
+  final List<String> calls = [];
+  bool result = true;
+
+  @override
+  Future<bool> call(String number) async {
+    calls.add(number);
+    return result;
   }
 }

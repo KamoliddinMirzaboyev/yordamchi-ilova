@@ -205,7 +205,7 @@ void main() {
 
     testWidgets('a granted permission shows no button', (tester) async {
       await pump(tester);
-      expect(find.text('Berilgan'), findsNWidgets(3));
+      expect(find.text('Berilgan'), findsNWidgets(4));
     });
 
     testWidgets('a denied permission can be requested from here', (

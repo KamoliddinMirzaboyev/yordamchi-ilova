@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:asr/asr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nlu/nlu.dart'
+    show ContactCandidate, ContactResolver, IntentType, ResolveStatus;
 
 import '../../core/audio_source.dart';
 import '../../core/permissions.dart';
@@ -22,6 +24,9 @@ class AssistantController extends Notifier<AssistantState> {
   StreamSubscription<Float32List>? _audioSub;
   Completer<void>? _resultsDone;
   bool _ending = false;
+
+  /// The next utterance is the answer to a yes/no question, not a new command.
+  bool _answering = false;
 
   SpeechRecognizer get _recognizer => ref.read(recognizerProvider);
   AudioSource get _audio => ref.read(audioSourceProvider);
@@ -58,7 +63,7 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> toggle() async {
     switch (state.phase) {
       case AssistantPhase.ready:
-        await _begin();
+        await _begin(answering: false);
       case AssistantPhase.listening:
         await _end();
       case AssistantPhase.loadingModel ||
@@ -70,7 +75,7 @@ class AssistantController extends Notifier<AssistantState> {
 
   Future<void> openSettings() => _permissions.openSettings();
 
-  Future<void> _begin() async {
+  Future<void> _begin({required bool answering}) async {
     var permission = await _permissions.status(AppPermission.microphone);
     if (permission != PermissionState.granted) {
       permission = await _permissions.request(AppPermission.microphone);
@@ -85,11 +90,13 @@ class AssistantController extends Notifier<AssistantState> {
       final results = _recognizer.start(language: settings.asrLanguage);
       final audio = await _audio.start();
       _ending = false;
+      _answering = answering;
       state = state.copyWith(
         phase: AssistantPhase.listening,
         permission: permission,
         clearResult: true,
         clearError: true,
+        clearCallPrompt: !answering,
       );
       final done = _resultsDone = Completer<void>();
       _resultsSub = results.listen(
@@ -151,5 +158,128 @@ class AssistantController extends Notifier<AssistantState> {
       phase: AssistantPhase.ready,
       latencyMs: released.elapsedMilliseconds,
     );
+    await _afterCommand();
+  }
+
+  // ---- call flow -------------------------------------------------------
+
+  Future<void> _afterCommand() async {
+    final type = state.intent?.type;
+    if (_answering) {
+      _answering = false;
+      final prompt = state.callPrompt;
+      if (prompt?.kind != CallPromptKind.confirm) {
+        return;
+      }
+      switch (type) {
+        case IntentType.confirmYes:
+          await _dial(prompt!.first!);
+        case IntentType.confirmNo || IntentType.cancel:
+          await dismissCall();
+        default:
+          // Not understood: leave the Yes/No buttons on the screen.
+          break;
+      }
+      return;
+    }
+    if (type == IntentType.call) {
+      await _startCall(state.intent!.contactQuery);
+    }
+  }
+
+  Future<void> _startCall(String? query) async {
+    if (query == null || query.trim().isEmpty) {
+      _prompt(CallPromptKind.noQuery);
+      return;
+    }
+    var contacts = await _permissions.status(AppPermission.contacts);
+    if (contacts != PermissionState.granted) {
+      contacts = await _permissions.request(AppPermission.contacts);
+    }
+    if (contacts != PermissionState.granted) {
+      _prompt(CallPromptKind.needsContacts);
+      return;
+    }
+    final resolver = ContactResolver(
+      contacts: await ref.read(contactsRepositoryProvider).loadAll(),
+      aliases: await ref.read(aliasStoreProvider).load(),
+    );
+    final result = resolver.resolve(query);
+    switch (result.status) {
+      case ResolveStatus.resolved:
+        final best = result.best!;
+        if (best.contact.phoneNumber == null) {
+          _prompt(CallPromptKind.noNumber, [best]);
+          return;
+        }
+        _prompt(CallPromptKind.confirm, [best]);
+        // Listen for "ha" / "yo'q" without another tap; the buttons stay as a fallback.
+        await _begin(answering: true);
+      case ResolveStatus.ambiguous:
+        _prompt(CallPromptKind.choose, [
+          for (final c in result.candidates)
+            if (c.contact.phoneNumber != null) c,
+        ]);
+      case ResolveStatus.notFound:
+        _prompt(CallPromptKind.notFound);
+    }
+  }
+
+  void _prompt(
+    CallPromptKind kind, [
+    List<ContactCandidate> candidates = const [],
+  ]) {
+    state = state.copyWith(
+      callPrompt: CallPrompt(kind, candidates: candidates),
+    );
+  }
+
+  /// "Yes" button (the voice "ha" ends up here too).
+  Future<void> confirmCall() async {
+    final prompt = state.callPrompt;
+    if (prompt?.kind != CallPromptKind.confirm) {
+      return;
+    }
+    await _stopAnswerListening();
+    await _dial(prompt!.first!);
+  }
+
+  /// Stops the yes/no listening early (a button was pressed instead of speaking).
+  Future<void> _stopAnswerListening() async {
+    if (!_answering || state.phase != AssistantPhase.listening) {
+      return;
+    }
+    _answering = false;
+    await _audioSub?.cancel();
+    _audioSub = null;
+    await _audio.stop();
+    await _recognizer.finish();
+    state = state.copyWith(phase: AssistantPhase.ready);
+  }
+
+  /// The user picked one of several contacts.
+  Future<void> chooseCandidate(ContactCandidate candidate) => _dial(candidate);
+
+  Future<void> dismissCall() async {
+    await _stopAnswerListening();
+    state = state.copyWith(clearCallPrompt: true);
+  }
+
+  Future<void> _dial(ContactCandidate candidate) async {
+    final number = candidate.contact.phoneNumber;
+    if (number == null) {
+      _prompt(CallPromptKind.noNumber, [candidate]);
+      return;
+    }
+    var phone = await _permissions.status(AppPermission.phone);
+    if (phone != PermissionState.granted) {
+      phone = await _permissions.request(AppPermission.phone);
+    }
+    if (phone != PermissionState.granted) {
+      _prompt(CallPromptKind.needsPhone, [candidate]);
+      return;
+    }
+    final ok = await ref.read(dialerProvider).call(number);
+    _prompt(ok ? CallPromptKind.dialed : CallPromptKind.failed, [candidate]);
   }
 }

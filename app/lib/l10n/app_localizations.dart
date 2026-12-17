@@ -555,6 +555,78 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Yordamchini istisnolar ro\'yxatiga qo\'shing.'**
   String get settingsBatteryHelp;
+
+  /// No description provided for @permissionPhone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq qilish'**
+  String get permissionPhone;
+
+  /// No description provided for @callConfirm.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} — qo\'ng\'iroq qilaymi?'**
+  String callConfirm(String name);
+
+  /// No description provided for @callChoose.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qaysi biriga qo\'ng\'iroq qilay?'**
+  String get callChoose;
+
+  /// No description provided for @callNotFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlar orasidan topa olmadim.'**
+  String get callNotFound;
+
+  /// No description provided for @callNoQuery.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kimga qo\'ng\'iroq qilish kerak?'**
+  String get callNoQuery;
+
+  /// No description provided for @callNoNumber.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} uchun raqam yo\'q.'**
+  String callNoNumber(String name);
+
+  /// No description provided for @callNeedsContacts.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kontaktlarni o\'qish uchun ruxsat kerak.'**
+  String get callNeedsContacts;
+
+  /// No description provided for @callNeedsPhone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq qilish uchun ruxsat kerak.'**
+  String get callNeedsPhone;
+
+  /// No description provided for @callDialed.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} ga qo\'ng\'iroq qilinmoqda…'**
+  String callDialed(String name);
+
+  /// No description provided for @callFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroqni boshlab bo\'lmadi.'**
+  String get callFailed;
+
+  /// No description provided for @callYes.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ha'**
+  String get callYes;
+
+  /// No description provided for @callNo.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yo\'q'**
+  String get callNo;
 }
 
 class _AppLocalizationsDelegate

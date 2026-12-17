@@ -11,14 +11,92 @@ final appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   ...GlobalMaterialLocalizations.delegates,
 ];
 
-final appTheme = ThemeData(
-  // Dark, high-contrast theme: the phone is read in a car, often in glare or at night.
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFF1565C0),
-    brightness: Brightness.dark,
-  ),
-  useMaterial3: true,
-);
+/// Brand colours, shared with the launcher icon (indigo -> teal).
+abstract final class Brand {
+  static const indigo = Color(0xFF2B2F8F);
+  static const teal = Color(0xFF0FB5AE);
+  static const tealLight = Color(0xFF5EEAD4);
+  static const background = Color(0xFF0A0E1F);
+  static const surface = Color(0xFF131933);
+  static const outline = Color(0xFF263056);
+  static const alert = Color(0xFFFF6B6B);
+
+  static const gradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [indigo, teal],
+  );
+}
+
+final appTheme = _buildTheme();
+
+ThemeData _buildTheme() {
+  // Dark and high-contrast: the phone is read in a car, often in glare or at night.
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: Brand.teal,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: Brand.tealLight,
+        onPrimary: const Color(0xFF00201E),
+        secondary: const Color(0xFF8C93FF),
+        surface: Brand.background,
+        surfaceContainerHighest: Brand.surface,
+        outlineVariant: Brand.outline,
+        error: Brand.alert,
+        errorContainer: const Color(0xFF4A1F2A),
+        onErrorContainer: const Color(0xFFFFDAD9),
+      );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: Brand.background,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.2,
+        color: Colors.white,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: Brand.surface,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: Brand.outline),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        side: const BorderSide(color: Brand.outline),
+      ),
+    ),
+    dividerTheme: const DividerThemeData(color: Brand.outline),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) =>
+            s.contains(WidgetState.selected) ? const Color(0xFF00201E) : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Brand.tealLight : null,
+      ),
+    ),
+  );
+}
 
 class YordamchiApp extends StatelessWidget {
   const YordamchiApp({super.key, this.home = const AssistantPage()});
@@ -32,6 +110,7 @@ class YordamchiApp extends StatelessWidget {
       locale: const Locale('uz'),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      debugShowCheckedModeBanner: false,
       theme: appTheme,
       home: home,
     );

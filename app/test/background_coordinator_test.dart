@@ -26,6 +26,11 @@ void main() {
         permissionsProvider.overrideWithValue(permissions),
         settingsStoreProvider.overrideWithValue(settings),
         backgroundBridgeProvider.overrideWithValue(bridge),
+        contactsRepositoryProvider.overrideWithValue(
+          FakeContactsRepository(const []),
+        ),
+        aliasStoreProvider.overrideWithValue(MemoryAliasStore()),
+        dialerProvider.overrideWithValue(FakeDialer()),
       ],
     );
     addTearDown(c.dispose);
