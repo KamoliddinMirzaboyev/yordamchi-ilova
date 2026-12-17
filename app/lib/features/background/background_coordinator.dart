@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,9 +29,14 @@ final backgroundCoordinatorProvider = Provider<BackgroundCoordinator>((ref) {
 
 class BackgroundCoordinator {
   BackgroundCoordinator(this._ref) {
-    _triggers = _bridge.triggers.listen(
-      (_) => _ref.read(assistantControllerProvider.notifier).toggle(),
-    );
+    _triggers = _bridge.triggers.listen((source) {
+      if (kDebugMode && source.startsWith('say:')) {
+        // Debug builds: `adb ... DebugCallReceiver --es say "text"` speaks a sentence.
+        unawaited(_ref.read(voiceProvider).speak(source.substring(4)));
+        return;
+      }
+      unawaited(_ref.read(assistantControllerProvider.notifier).toggle());
+    });
     _dismissals = _bridge.dismissals.listen(
       (_) => unawaited(
         _ref.read(assistantControllerProvider.notifier).cancelCommand(),
@@ -212,6 +218,11 @@ class BackgroundCoordinator {
         // The call question arrives a moment after the phase changes: keep updating the card.
         final showing = justFinished || (_overlayTimer?.isActive ?? false);
         final hasResult = next.transcript.isNotEmpty || prompt != null;
+        // The job is done (call placed, app opened...): the card goes away at once.
+        if (prompt != null && _isDone(prompt.kind) && showing) {
+          _hideOverlay();
+          return;
+        }
         if (showing && hasResult) {
           unawaited(
             _bridge.overlayShow(
@@ -246,11 +257,23 @@ class BackgroundCoordinator {
     }
   }
 
+  /// Results after which nothing more is expected from the user.
+  static bool _isDone(CallPromptKind k) =>
+      k == CallPromptKind.dialed ||
+      k == CallPromptKind.appOpened ||
+      k == CallPromptKind.cameraPhoto ||
+      k == CallPromptKind.cameraVideo ||
+      k == CallPromptKind.flashOn ||
+      k == CallPromptKind.flashOff ||
+      k == CallPromptKind.panelOpened ||
+      k == CallPromptKind.locked;
+
   static bool _isChoice(CallPromptKind k) =>
       k == CallPromptKind.choose || k == CallPromptKind.smsChoose;
 
   /// Prompts that wait for a spoken answer.
   static bool _isQuestion(CallPromptKind k) =>
+      expectsAnswer(k) ||
       k == CallPromptKind.confirm ||
       k == CallPromptKind.noQuery ||
       k == CallPromptKind.appAsk ||
@@ -281,7 +304,9 @@ class BackgroundCoordinator {
         CallPromptKind.panelOpened ||
         CallPromptKind.locked ||
         CallPromptKind.lockNeedsAdmin ||
-        CallPromptKind.messagesRead => OverlayMode.result,
+        CallPromptKind.messagesRead ||
+        CallPromptKind.timeIs ||
+        CallPromptKind.dateIs => OverlayMode.result,
         _ => OverlayMode.error,
       };
     }

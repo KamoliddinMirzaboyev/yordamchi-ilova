@@ -22,6 +22,11 @@ class DebugCallReceiver : BroadcastReceiver() {
             Log.i("YCALL", "camera($it) -> ${EngineHolder.debugCamera(context.applicationContext, it == "video")}")
             return
         }
+        intent.getStringExtra("say")?.let {
+            EngineHolder.trigger("say:" + it)
+            Log.i("YCALL", "say($it)")
+            return
+        }
         intent.getStringExtra("flash")?.let {
             Log.i("YCALL", "flash($it) -> ${EngineHolder.debugFlash(context.applicationContext, it == "on")}")
             return

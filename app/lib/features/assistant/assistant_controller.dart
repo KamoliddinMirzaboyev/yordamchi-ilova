@@ -17,16 +17,25 @@ import 'package:nlu/nlu.dart'
         IntentType,
         ResolveStatus,
         WakeWord,
+        dateSpoken,
+        dateText,
+        timeSpoken,
+        timeText,
         extractMessageBody;
 
 import '../../core/audio_source.dart';
 import '../../core/energy_gate.dart';
 import '../../core/permissions.dart';
+
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:voice/voice.dart';
+
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/system_controls.dart';
 import '../settings/settings_controller.dart';
 import 'assistant_state.dart';
-import 'intent_labels.dart' show displayText;
+import 'intent_labels.dart' show callPromptText, displayText;
 
 final assistantControllerProvider =
     NotifierProvider<AssistantController, AssistantState>(
@@ -52,6 +61,10 @@ class AssistantController extends Notifier<AssistantState> {
   ContactCandidate? _smsContact;
   String? _smsBody;
 
+  /// The microphone is ignored while the assistant talks (it would hear itself).
+  bool _muted = false;
+  Timer? _greetTimer;
+
   /// The user cancelled (tapped outside the card): drop whatever was heard.
   bool _cancelled = false;
 
@@ -74,6 +87,9 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   void _onAudio(Float32List chunk) {
+    if (_muted) {
+      return; // our own voice is playing
+    }
     _emitLevel(chunk);
     _recognizer.pushAudio(chunk);
     if (state.phase != AssistantPhase.listening) {
@@ -119,6 +135,38 @@ class AssistantController extends Notifier<AssistantState> {
   final Stopwatch _textStill = Stopwatch();
   String _lastHeard = '';
 
+  // ---- spoken answers ----------------------------------------------------
+  Future<void>? _speaking;
+
+  VoiceResponder get _voice => ref.read(voiceProvider);
+
+  bool get _voiceOn => ref.read(settingsProvider).value?.voiceEnabled ?? true;
+
+  /// Speaks [text]; the microphone stays closed until it is over (it would hear the voice).
+  Future<void> _say(String text) {
+    if (!_voiceOn || text.trim().isEmpty) {
+      return Future.value();
+    }
+    final f = _voice.speak(text).catchError((Object _) {});
+    _speaking = f;
+    return f;
+  }
+
+  /// What is read aloud for a prompt: the question, plus the numbered names of a list.
+  String _spoken(CallPrompt p) {
+    final l10n = lookupAppLocalizations(const Locale('uz'));
+    final base = p.spoken ?? callPromptText(l10n, p);
+    if (p.kind == CallPromptKind.choose || p.kind == CallPromptKind.smsChoose) {
+      return '$base ${[for (final (i, c) in p.candidates.indexed) '${i + 1}. ${c.contact.displayName}'].join('. ')}';
+    }
+    return base;
+  }
+
+  /// Stops talking (a new command, or the card was dismissed).
+  void _hush() {
+    unawaited(_voice.stop());
+  }
+
   SpeechRecognizer get _recognizer => ref.read(recognizerProvider);
   AudioSource get _audio => ref.read(audioSourceProvider);
   PermissionsGateway get _permissions => ref.read(permissionsProvider);
@@ -145,6 +193,13 @@ class AssistantController extends Notifier<AssistantState> {
     try {
       await _recognizer.init();
       state = state.copyWith(phase: AssistantPhase.ready);
+      if (_voiceOn) {
+        unawaited(
+          _voice.warmUp([
+            lookupAppLocalizations(const Locale('uz')).wakeGreeting,
+          ]),
+        );
+      }
       await syncWake();
     } on Object catch (e) {
       state = state.copyWith(
@@ -175,6 +230,14 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> openSettings() => _permissions.openSettings();
 
   Future<void> _begin({required bool answering}) async {
+    if (answering) {
+      final prompt = state.callPrompt;
+      if (prompt != null) {
+        await _say(_spoken(prompt)); // ask first, listen afterwards
+      }
+    } else {
+      _hush();
+    }
     var permission = await _permissions.status(AppPermission.microphone);
     if (permission != PermissionState.granted) {
       permission = await _permissions.request(AppPermission.microphone);
@@ -264,6 +327,7 @@ class AssistantController extends Notifier<AssistantState> {
         (ref.read(settingsProvider).value?.autoStopOnEndOfTurn ?? true);
     if (_wakeMode && text.isNotEmpty) {
       _commandTimer?.cancel();
+      _greetTimer?.cancel(); // the command is already coming: no greeting
     }
     // "Hey Jimi ... (pause) ... akamga qo'ng'iroq qil": do not end on a pause before the command.
     final waitingForCommand = _wakeMode && text.isEmpty;
@@ -297,6 +361,10 @@ class AssistantController extends Notifier<AssistantState> {
     }
     if (_wakeMode && !_wakeHit && _wakeName != settings.wakeName) {
       await _stopWake(); // the name changed: listen for the new one
+    }
+    if (_speaking != null) {
+      await _speaking; // do not listen to our own voice
+      _speaking = null;
     }
     if (!_wakeMode && state.phase == AssistantPhase.ready) {
       await _beginWake(settings.wakeName, settings.asrLanguage);
@@ -388,11 +456,43 @@ class AssistantController extends Notifier<AssistantState> {
         }
       });
       _onResult(r);
+      // Said only "Hey Jimi": answer "Labbay" unless the command follows right away.
+      if (state.transcript.isEmpty) {
+        _greetTimer?.cancel();
+        _greetTimer = Timer(const Duration(milliseconds: 450), _greet);
+      }
       return;
     }
     if (r.endOfTurn || _wakeSession.elapsed > _wakeSessionLimit) {
       unawaited(_restartWakeSession());
     }
+  }
+
+  Future<void> _greet() async {
+    if (state.phase != AssistantPhase.listening ||
+        state.transcript.isNotEmpty ||
+        !_voiceOn) {
+      return;
+    }
+    _commandTimer?.cancel();
+    _muted = true;
+    try {
+      await _say(lookupAppLocalizations(const Locale('uz')).wakeGreeting);
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    } finally {
+      _muted = false;
+    }
+    if (state.phase != AssistantPhase.listening) {
+      return;
+    }
+    _endGate
+      ..reset()
+      ..open();
+    _commandTimer = Timer(_wakeCommandWait, () {
+      if (state.phase == AssistantPhase.listening) {
+        unawaited(_end());
+      }
+    });
   }
 
   /// New recognizer session on the same open microphone.
@@ -444,6 +544,7 @@ class AssistantController extends Notifier<AssistantState> {
     }
     _ending = true;
     _commandTimer?.cancel();
+    _greetTimer?.cancel();
     final released = Stopwatch()..start();
     state = state.copyWith(phase: AssistantPhase.processing);
     await _audioSub?.cancel();
@@ -477,6 +578,7 @@ class AssistantController extends Notifier<AssistantState> {
   /// Stops the current command without acting on it and goes back to waiting for the wake word.
   /// Used when the user taps the card or anywhere outside it.
   Future<void> cancelCommand() async {
+    _hush();
     switch (state.phase) {
       case AssistantPhase.listening:
         _cancelled = true;
@@ -514,6 +616,22 @@ class AssistantController extends Notifier<AssistantState> {
         await _findContact(intent.contactQuery, sms: true);
       case IntentType.openApp:
         await _openApp(intent!.appQuery);
+      case IntentType.tellTime:
+        final now = ref.read(clockProvider)();
+        _prompt(
+          CallPromptKind.timeIs,
+          const [],
+          timeText(now),
+          timeSpoken(now),
+        );
+      case IntentType.tellDate:
+        final now = ref.read(clockProvider)();
+        _prompt(
+          CallPromptKind.dateIs,
+          const [],
+          dateText(now),
+          dateSpoken(now),
+        );
       case IntentType.systemToggle:
         await _systemToggle(intent!.systemTarget!, intent.turnOn ?? true);
       case IntentType.readMessages:
@@ -787,14 +905,18 @@ class AssistantController extends Notifier<AssistantState> {
     CallPromptKind kind, [
     List<ContactCandidate> candidates = const [],
     String? messageText,
+    String? spoken,
   ]) {
-    state = state.copyWith(
-      callPrompt: CallPrompt(
-        kind,
-        candidates: candidates,
-        messageText: messageText,
-      ),
+    final prompt = CallPrompt(
+      kind,
+      candidates: candidates,
+      messageText: messageText,
+      spoken: spoken,
     );
+    state = state.copyWith(callPrompt: prompt);
+    if (!expectsAnswer(kind)) {
+      unawaited(_say(_spoken(prompt))); // results are spoken at once
+    }
   }
 
   /// "Yes" button (the voice "ha" ends up here too).

@@ -13,6 +13,12 @@ enum IntentType {
   /// "Telegramni och", "sozlamalarni och".
   openApp,
 
+  /// "Soat nechi?"
+  tellTime,
+
+  /// "Bugun sana qaysi?", "Bugun qaysi kun?"
+  tellDate,
+
   /// Wi-Fi, Bluetooth, hotspot, flashlight: on or off (see [Intent.systemTarget], [Intent.turnOn]).
   systemToggle,
 

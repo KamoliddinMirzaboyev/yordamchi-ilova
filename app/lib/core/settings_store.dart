@@ -17,6 +17,7 @@ class AppSettings {
     this.backgroundEnabled = false,
     this.wakeEnabled = true,
     this.wakeName = defaultWakeName,
+    this.voiceEnabled = true,
   });
 
   /// One of [asrLanguages].
@@ -34,6 +35,9 @@ class AppSettings {
   /// While [backgroundEnabled], listen for "Hey [wakeName]" and start a command by voice.
   final bool wakeEnabled;
 
+  /// Speak the answers aloud (offline Uzbek voice).
+  final bool voiceEnabled;
+
   /// The name after "Hey" (one word).
   final String wakeName;
 
@@ -44,6 +48,7 @@ class AppSettings {
     bool? backgroundEnabled,
     bool? wakeEnabled,
     String? wakeName,
+    bool? voiceEnabled,
   }) => AppSettings(
     asrLanguage: asrLanguage ?? this.asrLanguage,
     autoStopOnEndOfTurn: autoStopOnEndOfTurn ?? this.autoStopOnEndOfTurn,
@@ -51,6 +56,7 @@ class AppSettings {
     backgroundEnabled: backgroundEnabled ?? this.backgroundEnabled,
     wakeEnabled: wakeEnabled ?? this.wakeEnabled,
     wakeName: wakeName ?? this.wakeName,
+    voiceEnabled: voiceEnabled ?? this.voiceEnabled,
   );
 
   Map<String, Object> toJson() => {
@@ -60,6 +66,7 @@ class AppSettings {
     'backgroundEnabled': backgroundEnabled,
     'wakeEnabled': wakeEnabled,
     'wakeName': wakeName,
+    'voiceEnabled': voiceEnabled,
   };
 
   /// Tolerant: a missing, wrong-typed or unknown value falls back to the default.
@@ -80,6 +87,7 @@ class AppSettings {
       showDebugInfo: flag('showDebugInfo', defaults.showDebugInfo),
       backgroundEnabled: flag('backgroundEnabled', defaults.backgroundEnabled),
       wakeEnabled: flag('wakeEnabled', defaults.wakeEnabled),
+      voiceEnabled: flag('voiceEnabled', defaults.voiceEnabled),
       wakeName: name is String && isValidWakeName(name)
           ? name.trim()
           : defaults.wakeName,
@@ -100,7 +108,8 @@ class AppSettings {
       other.showDebugInfo == showDebugInfo &&
       other.backgroundEnabled == backgroundEnabled &&
       other.wakeEnabled == wakeEnabled &&
-      other.wakeName == wakeName;
+      other.wakeName == wakeName &&
+      other.voiceEnabled == voiceEnabled;
 
   @override
   int get hashCode => Object.hash(
@@ -110,6 +119,7 @@ class AppSettings {
     backgroundEnabled,
     wakeEnabled,
     wakeName,
+    voiceEnabled,
   );
 }
 

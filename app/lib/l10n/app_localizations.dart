@@ -921,6 +921,36 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Xabarlarni o\'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.'**
   String get needsListener;
+
+  /// No description provided for @settingsVoice.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ovozli javob'**
+  String get settingsVoice;
+
+  /// No description provided for @settingsVoiceHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yordamchi javoblarini o\'zbekcha ovozda aytib beradi (internetsiz).'**
+  String get settingsVoiceHelp;
+
+  /// No description provided for @intentTellTime.
+  ///
+  /// In uz, this message translates to:
+  /// **'Soat nechi'**
+  String get intentTellTime;
+
+  /// No description provided for @intentTellDate.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bugungi sana'**
+  String get intentTellDate;
+
+  /// No description provided for @wakeGreeting.
+  ///
+  /// In uz, this message translates to:
+  /// **'Labbay'**
+  String get wakeGreeting;
 }
 
 class _AppLocalizationsDelegate

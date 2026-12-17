@@ -15,3 +15,7 @@ secrets.json
 # Native build outputs (scripts/build_native.sh, scripts/build_host.sh)
 app/android/app/src/main/jniLibs/
 native/build/
+
+# Piper voice files are built by scripts/fetch_tts.sh
+app/assets/tts/*
+!app/assets/tts/.gitkeep

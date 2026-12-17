@@ -23,6 +23,7 @@ class IntentParser {
         _choice(text, folded) ??
         _send(text, tokens, folded) ??
         _read(text, folded) ??
+        _timeDate(text, folded) ??
         _lock(text, folded) ??
         _system(text, folded) ??
         _capture(text, folded) ??
@@ -166,6 +167,68 @@ class IntentParser {
         count: folded.any(readManyWords.contains) ? 3 : 1,
         normalizedText: text,
       );
+    }
+    return null;
+  }
+
+  // ---- time and date -------------------------------------------------------
+
+  static bool _any(List<String> folded, Set<String> words) =>
+      folded.any(words.contains);
+
+  /// "Soat nechi bo'ldi?", "Hozir vaqt qancha?", "Bugun sana qaysi?", "Bugun qaysi kun?".
+  Intent? _timeDate(String text, List<String> folded) {
+    const asks = {
+      'nechi',
+      'nechchi',
+      'necha',
+      'nechada',
+      'qancha',
+      'qaysi',
+      'qanday',
+      'nima',
+      'aytchi',
+      'ayting',
+      'ayt',
+    };
+    if (_any(folded, openVerbs)) {
+      return null; // "soatni och" opens the clock app
+    }
+    final hasSoat = folded.any(
+      (w) => w == 'soat' || w == 'soatni' || w == 'vaqt' || w == 'vaqtni',
+    );
+    if (hasSoat &&
+        (_any(folded, asks) || folded.any((w) => w.startsWith('nech')))) {
+      return Intent(IntentType.tellTime, normalizedText: text);
+    }
+    final hasDate = folded.any(
+      (w) =>
+          w == 'sana' ||
+          w == 'sanani' ||
+          w == 'kun' ||
+          w == 'kuni' ||
+          w == 'bugun' ||
+          w == 'hafta' ||
+          w == 'haftaning' ||
+          w == 'oy' ||
+          w == 'yil',
+    );
+    if (hasDate &&
+        (_any(folded, asks) || folded.any((w) => w.startsWith('nech')))) {
+      // "bugun nima qilaman" style sentences have no date word besides "bugun": need sana/kun.
+      if (folded.any(
+        (w) =>
+            w == 'sana' ||
+            w == 'sanani' ||
+            w == 'kun' ||
+            w == 'kuni' ||
+            w == 'haftaning' ||
+            w.startsWith('nechanchi') ||
+            w == 'oy' ||
+            w == 'yil',
+      )) {
+        return Intent(IntentType.tellDate, normalizedText: text);
+      }
     }
     return null;
   }

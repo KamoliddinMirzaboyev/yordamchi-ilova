@@ -80,8 +80,12 @@ class WakeWord {
     if (candidate == _name) {
       return true;
     }
-    return filler &&
-        candidate.length >= 3 &&
-        editDistance(candidate, _name) <= 1;
+    if (!filler || candidate.length < 3) {
+      return false;
+    }
+    final d = editDistance(candidate, _name);
+    // After "hey" the model often mangles a foreign name ("jim", "jimir", "jemi"):
+    // allow two edits when the first letter still agrees.
+    return d <= 1 || (d <= 2 && candidate[0] == _name[0]);
   }
 }

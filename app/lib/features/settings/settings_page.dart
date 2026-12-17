@@ -110,6 +110,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                 .read(settingsProvider.notifier)
                 .change((s) => s.copyWith(wakeEnabled: v)),
           ),
+          SwitchListTile(
+            title: Text(l10n.settingsVoice),
+            subtitle: Text(l10n.settingsVoiceHelp),
+            value: settings.voiceEnabled,
+            onChanged: (v) => ref
+                .read(settingsProvider.notifier)
+                .change((s) => s.copyWith(voiceEnabled: v)),
+          ),
           ListTile(
             enabled: settings.wakeEnabled,
             title: Text(l10n.settingsWakeName),

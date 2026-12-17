@@ -9,6 +9,10 @@ import 'audio_source.dart';
 import 'background_bridge.dart';
 import 'dialer.dart';
 import 'app_launcher.dart';
+
+import 'package:voice/voice.dart';
+
+import 'piper_voice.dart';
 import 'message_reader.dart';
 import 'sms_sender.dart';
 import 'system_controls.dart';
@@ -62,6 +66,10 @@ final backgroundBridgeProvider = Provider<BackgroundBridge>(
 );
 
 final dialerProvider = Provider<Dialer>((ref) => MethodChannelDialer());
+
+/// The current time; tests replace it.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+final voiceProvider = Provider<VoiceResponder>((ref) => PiperVoiceResponder());
 final appLauncherProvider = Provider<AppLauncher>(
   (ref) => MethodChannelAppLauncher(),
 );

@@ -57,12 +57,35 @@ enum CallPromptKind {
 
   /// Reading messages: [CallPrompt.messageText] holds the text to show.
   messagesRead,
+
+  /// Time and date: [CallPrompt.messageText] is shown, [CallPrompt.spoken] is read aloud.
+  timeIs,
+  dateIs,
   noMessages,
   needsListener,
 }
 
+/// Prompts that wait for a spoken answer.
+bool expectsAnswer(CallPromptKind k) =>
+    k == CallPromptKind.confirm ||
+    k == CallPromptKind.choose ||
+    k == CallPromptKind.noQuery ||
+    k == CallPromptKind.appAsk ||
+    k == CallPromptKind.smsAskContact ||
+    k == CallPromptKind.smsAskBody ||
+    k == CallPromptKind.smsConfirm ||
+    k == CallPromptKind.smsChoose;
+
 class CallPrompt {
-  const CallPrompt(this.kind, {this.candidates = const [], this.messageText});
+  const CallPrompt(
+    this.kind, {
+    this.candidates = const [],
+    this.messageText,
+    this.spoken,
+  });
+
+  /// Text to read aloud when it differs from what is shown.
+  final String? spoken;
 
   /// The SMS text, for the SMS kinds that show it.
   final String? messageText;

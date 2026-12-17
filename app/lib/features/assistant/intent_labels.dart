@@ -18,6 +18,8 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.recordVideo => l10n.intentRecordVideo,
       nlu.IntentType.systemToggle => l10n.intentSystemToggle,
       nlu.IntentType.lockScreen => l10n.intentLockScreen,
+      nlu.IntentType.tellTime => l10n.intentTellTime,
+      nlu.IntentType.tellDate => l10n.intentTellDate,
       nlu.IntentType.unknown => l10n.intentUnknown,
     };
 
@@ -83,6 +85,7 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.lockNeedsAdmin => l10n.lockNeedsAdmin,
     CallPromptKind.lockFailed => l10n.lockFailed,
     CallPromptKind.messagesRead => prompt.messageText ?? '',
+    CallPromptKind.timeIs || CallPromptKind.dateIs => prompt.messageText ?? '',
     CallPromptKind.noMessages => l10n.noMessages,
     CallPromptKind.needsListener => l10n.needsListener,
   };

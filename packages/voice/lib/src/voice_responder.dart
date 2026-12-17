@@ -3,4 +3,7 @@ abstract interface class VoiceResponder {
   Future<void> speak(String text);
 
   Future<void> stop();
+
+  /// Prepares the voice and the given short phrases so that they start without delay.
+  Future<void> warmUp(Iterable<String> phrases);
 }

@@ -115,6 +115,16 @@ object EngineHolder {
                 result.success(null)
             }
             "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))
+            "playPcm" -> {
+                val bytes = call.argument<ByteArray>("pcm")
+                val rate = call.argument<Int>("rate") ?: 22050
+                if (bytes == null) result.success(false)
+                else PcmPlayer.play(bytes, rate) { main.post { result.success(true) } }
+            }
+            "stopPcm" -> {
+                PcmPlayer.stop()
+                result.success(null)
+            }
             "messages" -> result.success(recentMessages())
             "listenerEnabled" -> result.success(listenerEnabled())
             "openListenerSettings" -> result.success(

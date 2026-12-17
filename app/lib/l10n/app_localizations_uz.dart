@@ -468,4 +468,20 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get needsListener =>
       'Xabarlarni o\'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.';
+
+  @override
+  String get settingsVoice => 'Ovozli javob';
+
+  @override
+  String get settingsVoiceHelp =>
+      'Yordamchi javoblarini o\'zbekcha ovozda aytib beradi (internetsiz).';
+
+  @override
+  String get intentTellTime => 'Soat nechi';
+
+  @override
+  String get intentTellDate => 'Bugungi sana';
+
+  @override
+  String get wakeGreeting => 'Labbay';
 }

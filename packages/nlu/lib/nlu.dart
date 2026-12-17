@@ -8,4 +8,5 @@ export 'src/intent_parser.dart';
 export 'src/normalizer.dart';
 export 'src/similarity.dart';
 export 'src/suffix_stripper.dart';
+export 'src/uz_datetime.dart';
 export 'src/wake_word.dart';

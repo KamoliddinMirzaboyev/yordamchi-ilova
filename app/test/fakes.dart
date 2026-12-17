@@ -7,6 +7,7 @@ import 'package:yordamchi/core/alias_store.dart';
 import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/app_launcher.dart';
+import 'package:voice/voice.dart';
 import 'package:yordamchi/core/dialer.dart';
 import 'package:yordamchi/core/message_reader.dart';
 import 'package:yordamchi/core/sms_sender.dart';
@@ -337,6 +338,19 @@ class FakeMessageReader implements MessageReader {
 
   @override
   Future<List<IncomingMessage>> recent() async => messages;
+}
+
+class FakeVoice implements VoiceResponder {
+  final List<String> spoken = [];
+
+  @override
+  Future<void> speak(String text) async => spoken.add(text);
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> warmUp(Iterable<String> phrases) async {}
 }
 
 class FakeSmsSender implements SmsSender {
