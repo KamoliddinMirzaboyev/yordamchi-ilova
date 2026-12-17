@@ -102,7 +102,58 @@ const sendVerbs = <String>{
 };
 
 /// Words for "message" in "xabar yoz".
-const messageNouns = <String>{'xabar', 'habar', 'sms'};
+const messageNouns = <String>{
+  'xabar',
+  'habar',
+  'sms',
+  'esemes',
+  'esmes',
+  'smska',
+  'sms-xabar',
+};
+
+/// Stems of ordinal words and numerals used to pick from a shown list (folded form).
+/// Value: 0-based index, -1 = last. Words may carry suffixes ("ikkinchisini").
+const choiceStems = <String, int>{
+  'birinchi': 0,
+  'ikkinchi': 1,
+  'ikinchi': 1,
+  'uchinchi': 2,
+  'tortinchi': 3,
+  'beshinchi': 4,
+  'oxirgi': -1,
+  'songgi': -1,
+  'bir': 0,
+  'ikki': 1,
+  'uch': 2,
+  'tort': 3,
+  'besh': 4,
+  '1': 0,
+  '2': 1,
+  '3': 2,
+  '4': 3,
+  '5': 4,
+};
+
+/// Words allowed next to a choice ("ikkinchisini tanla").
+const choiceFillers = <String>{
+  'ni',
+  'tanla',
+  'tanlang',
+  'tanlayman',
+  'qil',
+  'qiling',
+  'kerak',
+  'shuni',
+  'shu',
+  'ol',
+  'olaman',
+  'raqam',
+  'raqami',
+  'nomer',
+  'nomeri',
+  'iltimos',
+};
 
 /// "Read" verbs (exact: names like "Oqil" must not trigger it).
 const readVerbs = <String>{

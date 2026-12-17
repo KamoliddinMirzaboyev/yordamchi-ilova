@@ -7,6 +7,7 @@ import 'package:yordamchi/core/alias_store.dart';
 import 'package:yordamchi/core/background_bridge.dart';
 import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/dialer.dart';
+import 'package:yordamchi/core/sms_sender.dart';
 import 'package:yordamchi/core/audio_source.dart';
 import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/settings_store.dart';
@@ -258,6 +259,17 @@ class FakeBridge implements BackgroundBridge {
   @override
   Future<void> overlayHide() async {
     overlayHides++;
+  }
+}
+
+class FakeSmsSender implements SmsSender {
+  final List<(String, String)> sent = [];
+  bool result = true;
+
+  @override
+  Future<bool> send(String number, String text) async {
+    sent.add((number, text));
+    return result;
   }
 }
 

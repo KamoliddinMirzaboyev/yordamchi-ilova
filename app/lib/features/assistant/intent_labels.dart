@@ -12,6 +12,7 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.cancel => l10n.intentCancel,
       nlu.IntentType.confirmYes => l10n.intentConfirmYes,
       nlu.IntentType.confirmNo => l10n.intentConfirmNo,
+      nlu.IntentType.choose => l10n.intentChoose,
       nlu.IntentType.unknown => l10n.intentUnknown,
     };
 
@@ -45,5 +46,15 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.needsPhone => l10n.callNeedsPhone,
     CallPromptKind.dialed => l10n.callDialed(name),
     CallPromptKind.failed => l10n.callFailed,
+    CallPromptKind.smsAskContact => l10n.smsAskContact,
+    CallPromptKind.smsAskBody => l10n.smsAskBody(name),
+    CallPromptKind.smsConfirm => l10n.smsConfirm(
+      name,
+      prompt.messageText ?? '',
+    ),
+    CallPromptKind.smsChoose => l10n.smsChoose,
+    CallPromptKind.smsSent => l10n.smsSent(name, prompt.messageText ?? ''),
+    CallPromptKind.smsFailed => l10n.smsFailed,
+    CallPromptKind.needsSms => l10n.smsNeedsPermission,
   };
 }

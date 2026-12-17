@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <!-- Sending texts by voice. Sending only: the app can not read any message. -->
+    <uses-permission android:name="android.permission.SEND_SMS"/>
     <!-- Background mode: a foreground service of type microphone, with a visible notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>

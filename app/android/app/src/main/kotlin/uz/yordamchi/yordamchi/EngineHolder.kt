@@ -4,10 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.net.Uri
 import android.provider.Settings
+import android.telephony.SmsManager
 import android.telecom.TelecomManager
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
@@ -107,6 +109,13 @@ object EngineHolder {
                 result.success(null)
             }
             "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))
+            "sendSms" -> result.success(
+                sendSms(
+                    appContext,
+                    call.argument<String>("number") ?: "",
+                    call.argument<String>("text") ?: "",
+                ),
+            )
             "openBatterySettings" -> {
                 // The list of apps; no special permission needed (unlike asking for the exemption directly).
                 val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
@@ -123,6 +132,29 @@ object EngineHolder {
      * starting an ACTION_CALL activity would be blocked by Android's background-launch rules.
      */
     private fun placeCall(number: String): Boolean = dial(appContext, number)
+
+    /** Sends a text (split into parts when long); false when SEND_SMS is missing or the number is empty. */
+    fun sendSms(context: Context, number: String, text: String): Boolean {
+        if (number.isBlank() || text.isBlank()) return false
+        return try {
+            val manager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(SmsManager::class.java)
+            } else {
+                @Suppress("DEPRECATION") SmsManager.getDefault()
+            }
+            val parts = manager.divideMessage(text)
+            if (parts.size > 1) {
+                manager.sendMultipartTextMessage(number, null, parts, null, null)
+            } else {
+                manager.sendTextMessage(number, null, text, null, null)
+            }
+            true
+        } catch (e: SecurityException) {
+            false
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
 
     /** Places the call; false if the number is empty or CALL_PHONE is missing. */
     fun dial(context: Context, number: String): Boolean {

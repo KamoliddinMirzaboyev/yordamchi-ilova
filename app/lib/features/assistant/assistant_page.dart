@@ -466,7 +466,8 @@ class _CallCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(text, style: Theme.of(context).textTheme.titleMedium),
-            if (prompt.kind == CallPromptKind.confirm) ...[
+            if (prompt.kind == CallPromptKind.confirm ||
+                prompt.kind == CallPromptKind.smsConfirm) ...[
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -482,10 +483,12 @@ class _CallCard extends ConsumerWidget {
                 ],
               ),
             ],
-            if (prompt.kind == CallPromptKind.choose)
-              for (final c in prompt.candidates)
+            if (prompt.kind == CallPromptKind.choose ||
+                prompt.kind == CallPromptKind.smsChoose)
+              for (final (i, c) in prompt.candidates.indexed)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(radius: 14, child: Text('${i + 1}')),
                   title: Text(c.contact.displayName),
                   subtitle: Text(c.contact.phoneNumber ?? ''),
                   onTap: () => controller.chooseCandidate(c),

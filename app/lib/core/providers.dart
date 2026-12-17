@@ -8,6 +8,7 @@ import 'alias_store.dart';
 import 'audio_source.dart';
 import 'background_bridge.dart';
 import 'dialer.dart';
+import 'sms_sender.dart';
 import 'contacts_repository.dart';
 import 'permissions.dart';
 import 'settings_store.dart';
@@ -58,6 +59,9 @@ final backgroundBridgeProvider = Provider<BackgroundBridge>(
 );
 
 final dialerProvider = Provider<Dialer>((ref) => MethodChannelDialer());
+final smsSenderProvider = Provider<SmsSender>(
+  (ref) => MethodChannelSmsSender(),
+);
 
 /// Whether the app screen is in front of the user. The card over other apps is only needed when it is not.
 /// Overridden in tests (there is no widgets binding in plain unit tests).

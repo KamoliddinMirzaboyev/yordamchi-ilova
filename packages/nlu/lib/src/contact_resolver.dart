@@ -80,7 +80,7 @@ class ResolverConfig {
     this.threshold = 0.9,
     this.margin = 0.04,
     this.minCandidateScore = 0.7,
-    this.maxCandidates = 3,
+    this.maxCandidates = 5,
   });
 
   /// Top score below this is never auto-accepted.

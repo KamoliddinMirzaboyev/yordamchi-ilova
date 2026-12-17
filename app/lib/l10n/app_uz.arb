@@ -128,5 +128,16 @@
   "settingsOverlay": "Boshqa ilovalar ustida ko'rsatish",
   "settingsOverlayHelp": "«Hey Jimi» deganingizda ekranda kichik oyna chiqadi va aytganlaringiz yoziladi.",
   "overlayGranted": "Yoqilgan",
-  "overlayDenied": "O'chiq. Ochish uchun bosing"
+  "overlayDenied": "O'chiq. Ochish uchun bosing",
+  "intentChoose": "Tanlash",
+  "smsAskContact": "Kimga yozay?",
+  "smsAskBody": "{name} ga nima deb yozay?",
+  "@smsAskBody": {"placeholders": {"name": {"type": "String"}}},
+  "smsConfirm": "{name} ga «{text}» deb yuboraymi?",
+  "@smsConfirm": {"placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
+  "smsChoose": "Qaysi biriga yozay?",
+  "smsSent": "{name} ga yuborildi: «{text}»",
+  "@smsSent": {"placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
+  "smsFailed": "Xabarni yuborib bo'lmadi.",
+  "smsNeedsPermission": "Xabar yuborish uchun ruxsat kerak."
 }

@@ -20,6 +20,7 @@ class IntentParser {
     final tokens = text.split(' ');
     final folded = tokens.map(fold).toList();
     return _confirmation(text, folded) ??
+        _choice(text, folded) ??
         _send(text, tokens, folded) ??
         _read(text, folded) ??
         _call(text, tokens, folded) ??
@@ -51,12 +52,54 @@ class IntentParser {
     return null;
   }
 
+  // ---- choosing from a list ------------------------------------------------
+
+  /// "ikkinchisi", "2", "uchinchisini tanla": one choice word plus optional fillers.
+  Intent? _choice(String text, List<String> folded) {
+    int? index;
+    for (final w in folded) {
+      final i = _choiceIndexOf(w);
+      if (i != null && index == null) {
+        index = i;
+      } else if (!choiceFillers.contains(w)) {
+        return null;
+      }
+    }
+    if (index == null) {
+      return null;
+    }
+    return Intent(IntentType.choose, choiceIndex: index, normalizedText: text);
+  }
+
+  static int? _choiceIndexOf(String word) {
+    final exact = choiceStems[word];
+    if (exact != null) {
+      return exact;
+    }
+    for (final e in choiceStems.entries) {
+      // Ordinals carry suffixes ("ikkinchisini"); plain numerals must match exactly.
+      if (e.key.endsWith('chi') || e.key == 'oxirgi' || e.key == 'songgi') {
+        if (word.startsWith(e.key)) {
+          return e.value;
+        }
+      }
+    }
+    return null;
+  }
+
   // ---- send message --------------------------------------------------------
 
   Intent? _send(String text, List<String> tokens, List<String> folded) {
-    // Pattern A: "<contact> <text> deb yoz|jo'nat|yubor"
+    // Pattern A: "<contact> <text> deb [sms|xabar] yoz|jo'nat|yubor"
     for (var i = folded.length - 2; i >= 0; i--) {
-      if (folded[i] == 'deb' && sendVerbs.contains(folded[i + 1])) {
+      if (folded[i] != 'deb') {
+        continue;
+      }
+      var j = i + 1;
+      if (j < folded.length - 1 && messageNouns.contains(folded[j])) {
+        j++;
+      }
+      if (sendVerbs.contains(folded[j])) {
         final (contact, body) = _splitContact(tokens.sublist(0, i));
         return _sendIntent(text, contact, body, 1);
       }
@@ -173,4 +216,25 @@ class IntentParser {
       normalizedText: text,
     );
   }
+}
+
+/// The message text out of an utterance spoken while the assistant asks "what to write?":
+/// "ketyapman" and "ketyapman deb yoz" both give "ketyapman". Apostrophes are kept.
+String extractMessageBody(String raw) {
+  final tokens = normalize(raw).split(' ').where((t) => t.isNotEmpty).toList();
+  final folded = tokens.map(fold).toList();
+  for (var i = folded.length - 1; i >= 0; i--) {
+    if (folded[i] != 'deb') {
+      continue;
+    }
+    var j = i + 1;
+    if (j < folded.length && messageNouns.contains(folded[j])) {
+      j++;
+    }
+    final tail = folded.sublist(j);
+    if (tail.isEmpty || tail.every(sendVerbs.contains) && tail.length <= 2) {
+      return tokens.sublist(0, i).join(' ');
+    }
+  }
+  return tokens.join(' ');
 }

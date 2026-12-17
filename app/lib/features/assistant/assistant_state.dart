@@ -27,10 +27,22 @@ enum CallPromptKind {
   needsPhone,
   dialed,
   failed,
+
+  /// SMS flow: who to write to / what to write / send it? / which contact / result.
+  smsAskContact,
+  smsAskBody,
+  smsConfirm,
+  smsChoose,
+  smsSent,
+  smsFailed,
+  needsSms,
 }
 
 class CallPrompt {
-  const CallPrompt(this.kind, {this.candidates = const []});
+  const CallPrompt(this.kind, {this.candidates = const [], this.messageText});
+
+  /// The SMS text, for the SMS kinds that show it.
+  final String? messageText;
 
   final CallPromptKind kind;
 

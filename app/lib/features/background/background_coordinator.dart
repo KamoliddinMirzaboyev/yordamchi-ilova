@@ -184,11 +184,11 @@ class BackgroundCoordinator {
     switch (next.phase) {
       case AssistantPhase.listening:
         _overlayTimer?.cancel();
-        final asking = prompt?.kind == CallPromptKind.confirm;
+        final asking = prompt != null && _isQuestion(prompt.kind);
         unawaited(
           _bridge.overlayShow(
             status: asking
-                ? callPromptText(l10n, prompt!)
+                ? callPromptText(l10n, prompt)
                 : l10n.statusListening,
             text: next.transcript.isEmpty
                 ? l10n.overlayHint
@@ -220,7 +220,12 @@ class BackgroundCoordinator {
                   : (next.intent == null
                         ? l10n.intentUnknown
                         : intentTitle(l10n, next.intent!.type)),
-              text: tailText(displayText(next.transcript)),
+              text: prompt != null && _isChoice(prompt.kind)
+                  ? [
+                      for (final (i, c) in prompt.candidates.indexed)
+                        '${i + 1}) ${c.contact.displayName}',
+                    ].join('   ')
+                  : tailText(displayText(next.transcript)),
               mode: _resultMode(next),
             ),
           );
@@ -239,6 +244,18 @@ class BackgroundCoordinator {
     }
   }
 
+  static bool _isChoice(CallPromptKind k) =>
+      k == CallPromptKind.choose || k == CallPromptKind.smsChoose;
+
+  /// Prompts that wait for a spoken answer.
+  static bool _isQuestion(CallPromptKind k) =>
+      k == CallPromptKind.confirm ||
+      k == CallPromptKind.noQuery ||
+      k == CallPromptKind.smsAskContact ||
+      k == CallPromptKind.smsAskBody ||
+      k == CallPromptKind.smsConfirm ||
+      _isChoice(k);
+
   /// Green-ish result for a command that was understood, red for one that was not or failed.
   OverlayMode _resultMode(AssistantState s) {
     final prompt = s.callPrompt;
@@ -246,7 +263,12 @@ class BackgroundCoordinator {
       return switch (prompt.kind) {
         CallPromptKind.confirm ||
         CallPromptKind.choose ||
-        CallPromptKind.dialed => OverlayMode.result,
+        CallPromptKind.dialed ||
+        CallPromptKind.smsAskContact ||
+        CallPromptKind.smsAskBody ||
+        CallPromptKind.smsConfirm ||
+        CallPromptKind.smsChoose ||
+        CallPromptKind.smsSent => OverlayMode.result,
         _ => OverlayMode.error,
       };
     }

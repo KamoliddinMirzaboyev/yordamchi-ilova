@@ -717,6 +717,54 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'O\'chiq. Ochish uchun bosing'**
   String get overlayDenied;
+
+  /// No description provided for @intentChoose.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tanlash'**
+  String get intentChoose;
+
+  /// No description provided for @smsAskContact.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kimga yozay?'**
+  String get smsAskContact;
+
+  /// No description provided for @smsAskBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} ga nima deb yozay?'**
+  String smsAskBody(String name);
+
+  /// No description provided for @smsConfirm.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} ga «{text}» deb yuboraymi?'**
+  String smsConfirm(String name, String text);
+
+  /// No description provided for @smsChoose.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qaysi biriga yozay?'**
+  String get smsChoose;
+
+  /// No description provided for @smsSent.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} ga yuborildi: «{text}»'**
+  String smsSent(String name, String text);
+
+  /// No description provided for @smsFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabarni yuborib bo\'lmadi.'**
+  String get smsFailed;
+
+  /// No description provided for @smsNeedsPermission.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xabar yuborish uchun ruxsat kerak.'**
+  String get smsNeedsPermission;
 }
 
 class _AppLocalizationsDelegate

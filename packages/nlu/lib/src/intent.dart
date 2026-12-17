@@ -6,6 +6,9 @@ enum IntentType {
   cancel,
   confirmYes,
   confirmNo,
+
+  /// "birinchisi", "ikkinchisi", "2": picking one item of a list shown to the user.
+  choose,
   unknown,
 }
 
@@ -15,6 +18,7 @@ class Intent {
     this.type, {
     this.contactQuery,
     this.messageText,
+    this.choiceIndex,
     this.confidence = 1,
     this.normalizedText = '',
   });
@@ -27,6 +31,9 @@ class Intent {
 
   /// Text to send for [IntentType.sendMessage].
   final String? messageText;
+
+  /// For [IntentType.choose]: 0-based position in the list, or -1 for "the last one".
+  final int? choiceIndex;
 
   /// How sure the parser is about the command keywords, 0..1.
   /// 1 = exact keywords; lower when ASR typos had to be tolerated.
@@ -41,15 +48,22 @@ class Intent {
       other.type == type &&
       other.contactQuery == contactQuery &&
       other.messageText == messageText &&
+      other.choiceIndex == choiceIndex &&
       other.confidence == confidence &&
       other.normalizedText == normalizedText;
 
   @override
-  int get hashCode =>
-      Object.hash(type, contactQuery, messageText, confidence, normalizedText);
+  int get hashCode => Object.hash(
+    type,
+    contactQuery,
+    messageText,
+    choiceIndex,
+    confidence,
+    normalizedText,
+  );
 
   @override
   String toString() =>
-      'Intent($type, contact: $contactQuery, text: $messageText, '
+      'Intent($type, contact: $contactQuery, text: $messageText, choice: $choiceIndex, '
       'confidence: ${confidence.toStringAsFixed(2)})';
 }

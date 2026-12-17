@@ -6,7 +6,14 @@ import 'package:asr/asr.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart'
-    show ContactCandidate, ContactResolver, IntentType, ResolveStatus, WakeWord;
+    show
+        ContactCandidate,
+        ContactResolver,
+        Intent,
+        IntentType,
+        ResolveStatus,
+        WakeWord,
+        extractMessageBody;
 
 import '../../core/audio_source.dart';
 import '../../core/energy_gate.dart';
@@ -14,6 +21,7 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../settings/settings_controller.dart';
 import 'assistant_state.dart';
+import 'intent_labels.dart' show displayText;
 
 final assistantControllerProvider =
     NotifierProvider<AssistantController, AssistantState>(
@@ -30,6 +38,14 @@ class AssistantController extends Notifier<AssistantState> {
 
   /// The next utterance is the answer to a yes/no question, not a new command.
   bool _answering = false;
+
+  /// What was heard while [_answering]; empty when the user said nothing.
+  String _answerText = '';
+
+  /// The open question belongs to the SMS flow (a picked contact gets a message, not a call).
+  bool _smsFlow = false;
+  ContactCandidate? _smsContact;
+  String? _smsBody;
 
   /// The user cancelled (tapped outside the card): drop whatever was heard.
   bool _cancelled = false;
@@ -75,6 +91,7 @@ class AssistantController extends Notifier<AssistantState> {
   // [_wakeSessionLimit]) so memory and CPU stay flat.
   static const _wakeSessionLimit = Duration(seconds: 15);
   static const _wakeCommandWait = Duration(seconds: 7);
+  static const _answerWait = Duration(seconds: 8);
   bool _wakeMode = false;
   bool _wakeHit = false;
   bool _restarting = false;
@@ -161,6 +178,16 @@ class AssistantController extends Notifier<AssistantState> {
       _ending = false;
       _endGate.reset();
       _answering = answering;
+      _answerText = '';
+      _commandTimer?.cancel();
+      if (answering) {
+        // Nobody answered: stop listening, the question and its buttons stay.
+        _commandTimer = Timer(_answerWait, () {
+          if (state.phase == AssistantPhase.listening) {
+            unawaited(_end());
+          }
+        });
+      }
       state = state.copyWith(
         phase: AssistantPhase.listening,
         permission: permission,
@@ -199,6 +226,12 @@ class AssistantController extends Notifier<AssistantState> {
     final text = _wakeMode
         ? (_wake?.match(r.text)?.remainder ?? r.text)
         : r.text;
+    if (_answering) {
+      _answerText = text;
+      if (text.isNotEmpty) {
+        _commandTimer?.cancel();
+      }
+    }
     state = state.copyWith(
       transcript: text,
       intent: ref.read(intentParserProvider).parse(text),
@@ -436,32 +469,91 @@ class AssistantController extends Notifier<AssistantState> {
   // ---- call flow -------------------------------------------------------
 
   Future<void> _afterCommand() async {
-    final type = state.intent?.type;
     if (_answering) {
       _answering = false;
-      final prompt = state.callPrompt;
-      if (prompt?.kind != CallPromptKind.confirm) {
-        return;
-      }
-      switch (type) {
-        case IntentType.confirmYes:
-          await _dial(prompt!.first!);
-        case IntentType.confirmNo || IntentType.cancel:
-          await dismissCall();
-        default:
-          // Not understood: leave the Yes/No buttons on the screen.
-          break;
-      }
+      await _handleAnswer(_answerText);
       return;
     }
-    if (type == IntentType.call) {
-      await _startCall(state.intent!.contactQuery);
+    final intent = state.intent;
+    switch (intent?.type) {
+      case IntentType.call:
+        await _findContact(intent!.contactQuery, sms: false);
+      case IntentType.sendMessage:
+        _smsContact = null;
+        final body = intent!.messageText;
+        _smsBody = body == null || body.trim().isEmpty
+            ? null
+            : displayText(body);
+        await _findContact(intent.contactQuery, sms: true);
+      default:
+        break;
     }
   }
 
-  Future<void> _startCall(String? query) async {
+  /// The user answered the open question by voice.
+  Future<void> _handleAnswer(String answerText) async {
+    final prompt = state.callPrompt;
+    if (prompt == null || answerText.trim().isEmpty) {
+      return; // silence: the question and its buttons stay on the screen
+    }
+    final Intent answer = ref.read(intentParserProvider).parse(answerText);
+    if (answer.type == IntentType.cancel) {
+      await dismissCall();
+      return;
+    }
+    final no = answer.type == IntentType.confirmNo;
+    switch (prompt.kind) {
+      case CallPromptKind.confirm:
+        if (answer.type == IntentType.confirmYes) {
+          await _dial(prompt.first!);
+        } else if (no) {
+          await dismissCall();
+        }
+      case CallPromptKind.smsConfirm:
+        if (answer.type == IntentType.confirmYes) {
+          await _sendSms(prompt);
+        } else if (no) {
+          await dismissCall();
+        }
+      case CallPromptKind.choose || CallPromptKind.smsChoose:
+        if (no) {
+          await dismissCall();
+          return;
+        }
+        if (answer.type == IntentType.choose) {
+          final list = prompt.candidates;
+          var index = answer.choiceIndex ?? 0;
+          if (index < 0) {
+            index = list.length - 1;
+          }
+          if (index < list.length) {
+            await chooseCandidate(list[index]);
+            return;
+          }
+        }
+        await _begin(answering: true); // not a valid pick: ask again
+      case CallPromptKind.noQuery:
+        await _findContact(answerText, sms: false);
+      case CallPromptKind.smsAskContact:
+        if (no) {
+          await dismissCall();
+        } else {
+          await _findContact(answerText, sms: true);
+        }
+      case CallPromptKind.smsAskBody:
+        _smsBody = displayText(extractMessageBody(answerText));
+        await _continueSms();
+      default:
+        break;
+    }
+  }
+
+  /// Resolves who the user means; asks when nobody was named or several fit.
+  Future<void> _findContact(String? query, {required bool sms}) async {
+    _smsFlow = sms;
     if (query == null || query.trim().isEmpty) {
-      _prompt(CallPromptKind.noQuery);
+      _prompt(sms ? CallPromptKind.smsAskContact : CallPromptKind.noQuery);
+      await _begin(answering: true);
       return;
     }
     var contacts = await _permissions.status(AppPermission.contacts);
@@ -484,36 +576,91 @@ class AssistantController extends Notifier<AssistantState> {
           _prompt(CallPromptKind.noNumber, [best]);
           return;
         }
-        _prompt(CallPromptKind.confirm, [best]);
-        // Listen for "ha" / "yo'q" without another tap; the buttons stay as a fallback.
-        await _begin(answering: true);
+        if (sms) {
+          _smsContact = best;
+          await _continueSms();
+        } else {
+          _prompt(CallPromptKind.confirm, [best]);
+          // Listen for "ha" / "yo'q" without another tap; the buttons stay as a fallback.
+          await _begin(answering: true);
+        }
       case ResolveStatus.ambiguous:
-        _prompt(CallPromptKind.choose, [
+        final list = [
           for (final c in result.candidates)
             if (c.contact.phoneNumber != null) c,
-        ]);
+        ];
+        if (list.isEmpty) {
+          _prompt(CallPromptKind.notFound);
+          return;
+        }
+        _prompt(sms ? CallPromptKind.smsChoose : CallPromptKind.choose, list);
+        await _begin(answering: true); // "birinchisi", "2"...
       case ResolveStatus.notFound:
         _prompt(CallPromptKind.notFound);
     }
   }
 
+  /// The contact is known: ask for the text if it is missing, then ask to confirm.
+  Future<void> _continueSms() async {
+    final contact = _smsContact!;
+    final body = _smsBody;
+    if (body == null || body.trim().isEmpty) {
+      _prompt(CallPromptKind.smsAskBody, [contact]);
+    } else {
+      _prompt(CallPromptKind.smsConfirm, [contact], body);
+    }
+    await _begin(answering: true);
+  }
+
+  Future<void> _sendSms(CallPrompt prompt) async {
+    final contact = prompt.first!;
+    final body = prompt.messageText ?? '';
+    final number = contact.contact.phoneNumber;
+    if (number == null || body.isEmpty) {
+      _prompt(CallPromptKind.smsFailed, [contact], body);
+      return;
+    }
+    var sms = await _permissions.status(AppPermission.sms);
+    if (sms != PermissionState.granted) {
+      sms = await _permissions.request(AppPermission.sms);
+    }
+    if (sms != PermissionState.granted) {
+      _prompt(CallPromptKind.needsSms, [contact], body);
+      return;
+    }
+    final ok = await ref.read(smsSenderProvider).send(number, body);
+    _prompt(ok ? CallPromptKind.smsSent : CallPromptKind.smsFailed, [
+      contact,
+    ], body);
+  }
+
   void _prompt(
     CallPromptKind kind, [
     List<ContactCandidate> candidates = const [],
+    String? messageText,
   ]) {
     state = state.copyWith(
-      callPrompt: CallPrompt(kind, candidates: candidates),
+      callPrompt: CallPrompt(
+        kind,
+        candidates: candidates,
+        messageText: messageText,
+      ),
     );
   }
 
   /// "Yes" button (the voice "ha" ends up here too).
   Future<void> confirmCall() async {
     final prompt = state.callPrompt;
-    if (prompt?.kind != CallPromptKind.confirm) {
+    if (prompt?.kind != CallPromptKind.confirm &&
+        prompt?.kind != CallPromptKind.smsConfirm) {
       return;
     }
     await _stopAnswerListening();
-    await _dial(prompt!.first!);
+    if (prompt!.kind == CallPromptKind.smsConfirm) {
+      await _sendSms(prompt);
+    } else {
+      await _dial(prompt.first!);
+    }
     await syncWake();
   }
 
@@ -532,6 +679,12 @@ class AssistantController extends Notifier<AssistantState> {
 
   /// The user picked one of several contacts.
   Future<void> chooseCandidate(ContactCandidate candidate) async {
+    await _stopAnswerListening();
+    if (_smsFlow) {
+      _smsContact = candidate;
+      await _continueSms();
+      return;
+    }
     await _dial(candidate);
     await syncWake();
   }

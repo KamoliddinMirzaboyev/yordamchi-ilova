@@ -352,4 +352,34 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get overlayDenied => 'O\'chiq. Ochish uchun bosing';
+
+  @override
+  String get intentChoose => 'Tanlash';
+
+  @override
+  String get smsAskContact => 'Kimga yozay?';
+
+  @override
+  String smsAskBody(String name) {
+    return '$name ga nima deb yozay?';
+  }
+
+  @override
+  String smsConfirm(String name, String text) {
+    return '$name ga «$text» deb yuboraymi?';
+  }
+
+  @override
+  String get smsChoose => 'Qaysi biriga yozay?';
+
+  @override
+  String smsSent(String name, String text) {
+    return '$name ga yuborildi: «$text»';
+  }
+
+  @override
+  String get smsFailed => 'Xabarni yuborib bo\'lmadi.';
+
+  @override
+  String get smsNeedsPermission => 'Xabar yuborish uchun ruxsat kerak.';
 }
