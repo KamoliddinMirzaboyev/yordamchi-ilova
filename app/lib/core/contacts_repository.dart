@@ -6,6 +6,25 @@ abstract interface class ContactsRepository {
   Future<List<Contact>> loadAll();
 }
 
+/// The number to call: the contact's primary one, else a mobile one, else the first.
+/// (A landline or fax listed first must not win over the mobile phone.)
+String? bestNumber(List<fc.Phone> phones) {
+  if (phones.isEmpty) {
+    return null;
+  }
+  for (final p in phones) {
+    if (p.isPrimary ?? false) {
+      return p.number;
+    }
+  }
+  for (final p in phones) {
+    if (p.label.label == fc.PhoneLabel.mobile) {
+      return p.number;
+    }
+  }
+  return phones.first.number;
+}
+
 class DeviceContactsRepository implements ContactsRepository {
   @override
   Future<List<Contact>> loadAll() async {
@@ -18,7 +37,7 @@ class DeviceContactsRepository implements ContactsRepository {
           Contact(
             id: c.id!,
             displayName: c.displayName!.trim(),
-            phoneNumber: c.phones.isEmpty ? null : c.phones.first.number,
+            phoneNumber: bestNumber(c.phones),
           ),
     ];
     contacts.sort(

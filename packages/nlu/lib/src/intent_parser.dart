@@ -34,13 +34,15 @@ class IntentParser {
   static final _yes = yesWords.map(_collapse).toSet();
   static final _noStrong = noStrongWords.map(_collapse).toSet();
   static final _noAll = noWeakWords.map(_collapse).toSet();
+  static final _yesFillers = yesFillers.map(_collapse).toSet();
 
   Intent? _confirmation(String text, List<String> folded) {
     if (cancelPhrases.contains(folded.join(' '))) {
       return Intent(IntentType.cancel, normalizedText: text);
     }
     final c = folded.map(_collapse).toList();
-    if (c.every(_yes.contains)) {
+    if (c.every((w) => _yes.contains(w) || _yesFillers.contains(w)) &&
+        c.any(_yes.contains)) {
       return Intent(IntentType.confirmYes, normalizedText: text);
     }
     if (c.every(_noAll.contains) && c.any(_noStrong.contains)) {
@@ -141,6 +143,20 @@ class IntentParser {
         if (callVerbs.contains(folded[i])) {
           used.add(i);
           worst = 0;
+        }
+      }
+    }
+    if (used.isEmpty) {
+      // "Anvar bilan gaplashmoqchiman"
+      for (var i = 0; i < folded.length; i++) {
+        if (talkVerbPrefixes.any(folded[i].startsWith)) {
+          used.add(i);
+          worst = 0;
+          for (var j = 0; j < folded.length; j++) {
+            if (folded[j] == 'bilan') {
+              used.add(j);
+            }
+          }
         }
       }
     }

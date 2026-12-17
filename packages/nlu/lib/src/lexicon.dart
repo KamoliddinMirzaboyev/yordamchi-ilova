@@ -19,6 +19,11 @@ const callVerbs = <String>{
   'chaqirib',
   'chaqiring',
   'chaqirgin',
+  'chaqirsang',
+  'chaqirsangiz',
+  'chaqiray',
+  'chaqirchi',
+  'chaqirish',
   'ter',
   'terib',
   'tering',
@@ -34,13 +39,51 @@ const callFillers = <String>{
   'qilsang',
   'qilvor',
   'qilay',
+  'qilish',
+  'qilishni',
+  'qilsangiz',
+  'qilsam',
+  'qilsak',
+  'qilmoqchiman',
+  'qilaylik',
+  'qilolasizmi',
+  'qilasizmi',
+  'qilasanmi',
+  'kilib',
+  'kil',
   'ber',
   'bering',
+  'bergin',
+  'berchi',
+  'beringchi',
   'iltimos',
   'menga',
   'hozir',
   'tezroq',
+  'darrov',
+  'boladimi',
+  'boladi',
+  'bormi',
+  'mumkinmi',
+  'olib',
+  'ol',
+  'raqam',
+  'raqami',
+  'raqamini',
+  'raqamiga',
+  'nomer',
+  'nomerini',
+  'nomeriga',
+  'ursang',
+  'ursangiz',
+  'ur',
+  'urib',
+  'uring',
+  'chi',
 };
+
+/// "Talk to X" verbs: "Anvar bilan gaplashmoqchiman". Matched by prefix.
+const talkVerbPrefixes = <String>['gaplash', 'suhbatlash'];
 
 /// "Write" verbs that may follow "deb" or "xabar".
 const sendVerbs = <String>{
@@ -86,6 +129,26 @@ const yesWords = <String>{
   'togri',
   'aynan',
   'shunday',
+  'xuop',
+  'hop',
+  'boladi',
+  'bolsin',
+};
+
+/// Words that may accompany a "yes" ("ha, qil", "ha, qo'ng'iroq qil") but never mean it alone.
+const yesFillers = <String>{
+  'qil',
+  'qiling',
+  'qilsin',
+  'qilaver',
+  'qilgin',
+  'qongiroq',
+  'telefon',
+  'chaqir',
+  'chaqiring',
+  'tez',
+  'tezroq',
+  'iltimos',
 };
 
 /// Words that, together with filler, make a "no".
@@ -96,6 +159,10 @@ const noStrongWords = <String>{
   'bekor',
   'qilma',
   'qilmang',
+  'net',
+  'nyet',
+  'xohlamayman',
+  'kerakmas',
 };
 const noWeakWords = <String>{
   'qil',
@@ -106,6 +173,16 @@ const noWeakWords = <String>{
   'qilma',
   'qilmang',
   'yoqyoq',
+  'kerak',
+  'hozir',
+  'shart',
+  'shartmas',
+  'net',
+  'nyet',
+  'xohlamayman',
+  'kerakmas',
+  'telefon',
+  'qongiroq',
 };
 
 /// Phrases that stop the whole interaction.

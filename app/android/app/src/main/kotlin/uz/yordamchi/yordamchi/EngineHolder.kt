@@ -122,11 +122,14 @@ object EngineHolder {
      * TelecomManager.placeCall works from a foreground service with the screen off, where
      * starting an ACTION_CALL activity would be blocked by Android's background-launch rules.
      */
-    private fun placeCall(number: String): Boolean {
+    private fun placeCall(number: String): Boolean = dial(appContext, number)
+
+    /** Places the call; false if the number is empty or CALL_PHONE is missing. */
+    fun dial(context: Context, number: String): Boolean {
         if (number.isBlank()) return false
         return try {
             val uri = Uri.fromParts("tel", number, null)
-            appContext.getSystemService(TelecomManager::class.java).placeCall(uri, null)
+            context.getSystemService(TelecomManager::class.java).placeCall(uri, null)
             true
         } catch (e: SecurityException) {
             false
