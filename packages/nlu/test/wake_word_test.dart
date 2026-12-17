@@ -58,6 +58,27 @@ void main() {
     });
   });
 
+  group('in the middle of other speech', () {
+    test('the phrase is found after other words', () {
+      final m = wake.match('bugun havo yaxshi hey jimi akamga telefon qil');
+      expect(m, isNotNull);
+      expect(m!.remainder, 'akamga telefon qil');
+    });
+
+    test('Cyrillic video speech followed by the phrase', () {
+      final m = wake.match('50-январга ҳам тайёр экан. Хей жими, телефон қил');
+      expect(m!.remainder, 'telefon qil');
+    });
+
+    test('the bare name in the middle is ignored', () {
+      expect(wake.match('men jimi bilan gaplashdim'), isNull);
+    });
+
+    test('"hey" without the name is ignored', () {
+      expect(wake.match('bugun hey akam qalaysan'), isNull);
+    });
+  });
+
   test('a one-letter slip is tolerated only after "hey"', () {
     expect(wake.match('hey jimo'), isNotNull);
     expect(wake.match('jimo'), isNull);

@@ -51,27 +51,27 @@ class WakeWord {
     if (tokens.isEmpty || _name.isEmpty) {
       return null;
     }
-    var i = 0;
-    var filler = false;
-    if (_fillers.contains(tokens[0])) {
-      filler = true;
-      i = 1;
-    } else {
+    // The name alone counts only as the very first word. "Hey <name>" counts anywhere: while
+    // a video or a conversation is going on, the phrase arrives in the middle of a long text.
+    if (_same(_canon(tokens[0]), filler: false)) {
+      return WakeMatch(original.sublist(1).join(' '));
+    }
+    for (var i = 0; i < tokens.length; i++) {
+      if (_fillers.contains(tokens[i])) {
+        if (i + 1 < tokens.length &&
+            _same(_canon(tokens[i + 1]), filler: true)) {
+          return WakeMatch(original.sublist(i + 2).join(' '));
+        }
+        continue;
+      }
       // "heyjimi" written as one word.
       for (final f in _fillers) {
-        if (tokens[0].startsWith(f) && tokens[0].length > f.length) {
-          final rest = _canon(tokens[0].substring(f.length));
-          if (_same(rest, filler: true)) {
-            return WakeMatch(original.sublist(1).join(' '));
+        if (tokens[i].length > f.length && tokens[i].startsWith(f)) {
+          if (_same(_canon(tokens[i].substring(f.length)), filler: true)) {
+            return WakeMatch(original.sublist(i + 1).join(' '));
           }
         }
       }
-    }
-    if (i >= tokens.length) {
-      return null;
-    }
-    if (_same(_canon(tokens[i]), filler: filler)) {
-      return WakeMatch(original.sublist(i + 1).join(' '));
     }
     return null;
   }
