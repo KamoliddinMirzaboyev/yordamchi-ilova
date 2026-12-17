@@ -819,6 +819,96 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Kamera ochildi — videoni boshlang.'**
   String get cameraVideo;
+
+  /// No description provided for @intentSystemToggle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefon sozlamasi'**
+  String get intentSystemToggle;
+
+  /// No description provided for @intentLockScreen.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefonni qulflash'**
+  String get intentLockScreen;
+
+  /// No description provided for @flashOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiroq yoqildi.'**
+  String get flashOn;
+
+  /// No description provided for @flashOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiroq o\'chirildi.'**
+  String get flashOff;
+
+  /// No description provided for @flashFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiroqni yoqib bo\'lmadi.'**
+  String get flashFailed;
+
+  /// No description provided for @panelWifiOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Wi-Fi ni yoqing — panel ochildi.'**
+  String get panelWifiOn;
+
+  /// No description provided for @panelWifiOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Wi-Fi ni o\'chiring — panel ochildi.'**
+  String get panelWifiOff;
+
+  /// No description provided for @panelBluetoothOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bluetooth ni yoqing — sozlamalar ochildi.'**
+  String get panelBluetoothOn;
+
+  /// No description provided for @panelBluetoothOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bluetooth ni o\'chiring — sozlamalar ochildi.'**
+  String get panelBluetoothOff;
+
+  /// No description provided for @panelHotspotOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Faol nuqtani yoqing — sozlamalar ochildi.'**
+  String get panelHotspotOn;
+
+  /// No description provided for @panelHotspotOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Faol nuqtani o\'chiring — sozlamalar ochildi.'**
+  String get panelHotspotOff;
+
+  /// No description provided for @panelFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Sozlamalarni ochib bo\'lmadi.'**
+  String get panelFailed;
+
+  /// No description provided for @locked.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefon qulflandi.'**
+  String get locked;
+
+  /// No description provided for @lockNeedsAdmin.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qulflash uchun bir marta ruxsat bering: ochilgan oynada «Yoqish» ni bosing.'**
+  String get lockNeedsAdmin;
+
+  /// No description provided for @lockFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefonni qulflab bo\'lmadi.'**
+  String get lockFailed;
 }
 
 class _AppLocalizationsDelegate

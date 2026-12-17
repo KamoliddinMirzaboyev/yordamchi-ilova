@@ -16,6 +16,8 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.openApp => l10n.intentOpenApp,
       nlu.IntentType.takePhoto => l10n.intentTakePhoto,
       nlu.IntentType.recordVideo => l10n.intentRecordVideo,
+      nlu.IntentType.systemToggle => l10n.intentSystemToggle,
+      nlu.IntentType.lockScreen => l10n.intentLockScreen,
       nlu.IntentType.unknown => l10n.intentUnknown,
     };
 
@@ -65,5 +67,20 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.appFailed => l10n.appFailed,
     CallPromptKind.cameraPhoto => l10n.cameraPhoto,
     CallPromptKind.cameraVideo => l10n.cameraVideo,
+    CallPromptKind.flashOn => l10n.flashOn,
+    CallPromptKind.flashOff => l10n.flashOff,
+    CallPromptKind.flashFailed => l10n.flashFailed,
+    CallPromptKind.panelOpened => switch (prompt.messageText) {
+      'wifi:1' => l10n.panelWifiOn,
+      'wifi:0' => l10n.panelWifiOff,
+      'bluetooth:1' => l10n.panelBluetoothOn,
+      'bluetooth:0' => l10n.panelBluetoothOff,
+      'hotspot:1' => l10n.panelHotspotOn,
+      _ => l10n.panelHotspotOff,
+    },
+    CallPromptKind.panelFailed => l10n.panelFailed,
+    CallPromptKind.locked => l10n.locked,
+    CallPromptKind.lockNeedsAdmin => l10n.lockNeedsAdmin,
+    CallPromptKind.lockFailed => l10n.lockFailed,
   };
 }

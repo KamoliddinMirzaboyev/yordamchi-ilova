@@ -44,6 +44,16 @@ enum CallPromptKind {
   appFailed,
   cameraPhoto,
   cameraVideo,
+
+  /// Phone controls. [CallPrompt.messageText] holds the thing's name.
+  flashOn,
+  flashOff,
+  flashFailed,
+  panelOpened,
+  panelFailed,
+  locked,
+  lockNeedsAdmin,
+  lockFailed,
 }
 
 class CallPrompt {

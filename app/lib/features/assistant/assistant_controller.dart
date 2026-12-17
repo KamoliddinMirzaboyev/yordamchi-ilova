@@ -11,6 +11,7 @@ import 'package:nlu/nlu.dart'
         ContactCandidate,
         ContactResolver,
         Intent,
+        SystemTarget,
         IntentType,
         ResolveStatus,
         WakeWord,
@@ -20,6 +21,7 @@ import '../../core/audio_source.dart';
 import '../../core/energy_gate.dart';
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
+import '../../core/system_controls.dart';
 import '../settings/settings_controller.dart';
 import 'assistant_state.dart';
 import 'intent_labels.dart' show displayText;
@@ -510,6 +512,10 @@ class AssistantController extends Notifier<AssistantState> {
         await _findContact(intent.contactQuery, sms: true);
       case IntentType.openApp:
         await _openApp(intent!.appQuery);
+      case IntentType.systemToggle:
+        await _systemToggle(intent!.systemTarget!, intent.turnOn ?? true);
+      case IntentType.lockScreen:
+        await _lockScreen();
       case IntentType.takePhoto:
         await _openCamera(video: false);
       case IntentType.recordVideo:
@@ -650,6 +656,39 @@ class AssistantController extends Notifier<AssistantState> {
       const [],
       match.app.label,
     );
+  }
+
+  Future<void> _systemToggle(SystemTarget target, bool on) async {
+    final controls = ref.read(systemControlsProvider);
+    if (target == SystemTarget.flashlight) {
+      final ok = await controls.flashlight(on: on);
+      _prompt(
+        ok
+            ? (on ? CallPromptKind.flashOn : CallPromptKind.flashOff)
+            : CallPromptKind.flashFailed,
+      );
+      return;
+    }
+    // Wi-Fi, Bluetooth, hotspot: Android only lets the user flip these.
+    final ok = await controls.openPanel(target);
+    _prompt(
+      ok ? CallPromptKind.panelOpened : CallPromptKind.panelFailed,
+      const [],
+      '${target.name}:${on ? 1 : 0}',
+    );
+  }
+
+  Future<void> _lockScreen() async {
+    final controls = ref.read(systemControlsProvider);
+    switch (await controls.lock()) {
+      case LockResult.done:
+        _prompt(CallPromptKind.locked);
+      case LockResult.needsAdmin:
+        _prompt(CallPromptKind.lockNeedsAdmin);
+        await controls.requestAdmin();
+      case LockResult.failed:
+        _prompt(CallPromptKind.lockFailed);
+    }
   }
 
   /// "Rasmga ol": the camera opens ready to shoot; the shutter is the user's.

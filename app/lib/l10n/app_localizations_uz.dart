@@ -413,4 +413,51 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get cameraVideo => 'Kamera ochildi — videoni boshlang.';
+
+  @override
+  String get intentSystemToggle => 'Telefon sozlamasi';
+
+  @override
+  String get intentLockScreen => 'Telefonni qulflash';
+
+  @override
+  String get flashOn => 'Chiroq yoqildi.';
+
+  @override
+  String get flashOff => 'Chiroq o\'chirildi.';
+
+  @override
+  String get flashFailed => 'Chiroqni yoqib bo\'lmadi.';
+
+  @override
+  String get panelWifiOn => 'Wi-Fi ni yoqing — panel ochildi.';
+
+  @override
+  String get panelWifiOff => 'Wi-Fi ni o\'chiring — panel ochildi.';
+
+  @override
+  String get panelBluetoothOn => 'Bluetooth ni yoqing — sozlamalar ochildi.';
+
+  @override
+  String get panelBluetoothOff =>
+      'Bluetooth ni o\'chiring — sozlamalar ochildi.';
+
+  @override
+  String get panelHotspotOn => 'Faol nuqtani yoqing — sozlamalar ochildi.';
+
+  @override
+  String get panelHotspotOff => 'Faol nuqtani o\'chiring — sozlamalar ochildi.';
+
+  @override
+  String get panelFailed => 'Sozlamalarni ochib bo\'lmadi.';
+
+  @override
+  String get locked => 'Telefon qulflandi.';
+
+  @override
+  String get lockNeedsAdmin =>
+      'Qulflash uchun bir marta ruxsat bering: ochilgan oynada «Yoqish» ni bosing.';
+
+  @override
+  String get lockFailed => 'Telefonni qulflab bo\'lmadi.';
 }

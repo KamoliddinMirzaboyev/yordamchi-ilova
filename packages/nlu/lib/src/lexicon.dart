@@ -253,6 +253,53 @@ const captureVerbs = <String>{
   'suratga',
 };
 
+/// "Switch on" / "switch off" verbs (folded). "yoq" alone also means "no": the parser needs a
+/// target word next to it.
+const onVerbPrefixes = <String>[
+  'yoq',
+  'yoqing',
+  'yoqib',
+  'yoqgin',
+  'yoqish',
+  'yondir',
+  'ulang',
+  'ula',
+];
+const offVerbPrefixes = <String>[
+  'ochir',
+  'ochiring',
+  'ochirib',
+  'ochirgin',
+  'ochirish',
+  'uzing',
+  'uz',
+  'toxtat',
+];
+
+/// Word starts that name a switchable thing.
+const wifiStarts = <String>[
+  'wifi',
+  'vayfay',
+  'vayfai',
+  'vaifai',
+  'vaifay',
+  'vifi',
+  'vayfa',
+];
+const bluetoothStarts = <String>['bluet', 'blyut', 'blut', 'bluto', 'blyuto'];
+const hotspotStarts = <String>['hotspot', 'xotspot', 'hotsp', 'modem'];
+const flashlightStarts = <String>[
+  'fonar',
+  'flesh',
+  'torch',
+  'chiroq',
+  'flashlight',
+  'fanar',
+];
+
+/// "Telefonni qulfla".
+const lockStarts = <String>['qulfla', 'blokla', 'blokirovka', 'qulf'];
+
 /// Whole-utterance confirmations. Repeated letters are collapsed before lookup.
 const yesWords = <String>{
   'ha',

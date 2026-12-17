@@ -10,6 +10,7 @@ import 'background_bridge.dart';
 import 'dialer.dart';
 import 'app_launcher.dart';
 import 'sms_sender.dart';
+import 'system_controls.dart';
 import 'contacts_repository.dart';
 import 'permissions.dart';
 import 'settings_store.dart';
@@ -62,6 +63,9 @@ final backgroundBridgeProvider = Provider<BackgroundBridge>(
 final dialerProvider = Provider<Dialer>((ref) => MethodChannelDialer());
 final appLauncherProvider = Provider<AppLauncher>(
   (ref) => MethodChannelAppLauncher(),
+);
+final systemControlsProvider = Provider<SystemControls>(
+  (ref) => MethodChannelSystemControls(),
 );
 final smsSenderProvider = Provider<SmsSender>(
   (ref) => MethodChannelSmsSender(),

@@ -273,7 +273,12 @@ class BackgroundCoordinator {
         CallPromptKind.appAsk ||
         CallPromptKind.appOpened ||
         CallPromptKind.cameraPhoto ||
-        CallPromptKind.cameraVideo => OverlayMode.result,
+        CallPromptKind.cameraVideo ||
+        CallPromptKind.flashOn ||
+        CallPromptKind.flashOff ||
+        CallPromptKind.panelOpened ||
+        CallPromptKind.locked ||
+        CallPromptKind.lockNeedsAdmin => OverlayMode.result,
         _ => OverlayMode.error,
       };
     }

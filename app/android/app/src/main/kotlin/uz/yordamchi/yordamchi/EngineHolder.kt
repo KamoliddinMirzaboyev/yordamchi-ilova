@@ -1,6 +1,10 @@
 package uz.yordamchi.yordamchi
 
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.content.Intent
 import android.media.AudioManager
 import android.media.ToneGenerator
@@ -110,6 +114,10 @@ object EngineHolder {
                 result.success(null)
             }
             "call" -> result.success(placeCall(call.argument<String>("number") ?: ""))
+            "flashlight" -> result.success(flashlight(call.argument<Boolean>("on") ?: true))
+            "openPanel" -> result.success(openPanel(call.argument<String>("kind") ?: ""))
+            "lock" -> result.success(lock())
+            "requestAdmin" -> result.success(requestAdmin())
             "listApps" -> result.success(listApps())
             "openApp" -> result.success(openApp(call.argument<String>("package") ?: ""))
             "openCamera" -> result.success(openCamera(call.argument<Boolean>("video") ?: false))
@@ -152,6 +160,55 @@ object EngineHolder {
         appContext = context.applicationContext
         return listApps().joinToString { "${it["label"]}=${it["package"]}" }
     }
+
+    /** Torch on/off; no permission needed. */
+    fun debugFlash(context: Context, on: Boolean): Boolean {
+        appContext = context.applicationContext
+        return flashlight(on)
+    }
+
+    fun debugPanel(context: Context, kind: String): Boolean {
+        appContext = context.applicationContext
+        return openPanel(kind)
+    }
+
+    private fun flashlight(on: Boolean): Boolean = try {
+        val cm = appContext.getSystemService(CameraManager::class.java)
+        val id = cm.cameraIdList.firstOrNull {
+            val c = cm.getCameraCharacteristics(it)
+            c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
+                c.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+        }
+        if (id == null) false else { cm.setTorchMode(id, on); true }
+    } catch (e: Exception) {
+        false
+    }
+
+    /** Android does not let ordinary apps switch these: open the system panel instead. */
+    private fun openPanel(kind: String): Boolean {
+        val intent = when (kind) {
+            "wifi" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Intent(Settings.Panel.ACTION_WIFI)
+                      else Intent(Settings.ACTION_WIFI_SETTINGS)
+            "bluetooth" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+            "hotspot" -> Intent("com.android.settings.TETHER_SETTINGS")
+            else -> return false
+        }
+        return start(intent) || (kind == "hotspot" && start(Intent(Settings.ACTION_WIRELESS_SETTINGS)))
+    }
+
+    private fun adminComponent() = ComponentName(appContext, LockAdminReceiver::class.java)
+
+    /** "done", "needsAdmin" or "failed". */
+    private fun lock(): String {
+        val dpm = appContext.getSystemService(DevicePolicyManager::class.java)
+        if (!dpm.isAdminActive(adminComponent())) return "needsAdmin"
+        return try { dpm.lockNow(); "done" } catch (e: SecurityException) { "failed" }
+    }
+
+    private fun requestAdmin(): Boolean = start(
+        Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent()),
+    )
 
     /** Every app with a launcher icon: label and package name. */
     private fun listApps(): List<Map<String, String>> {

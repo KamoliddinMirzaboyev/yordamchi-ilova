@@ -9,6 +9,7 @@ import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/app_launcher.dart';
 import 'package:yordamchi/core/dialer.dart';
 import 'package:yordamchi/core/sms_sender.dart';
+import 'package:yordamchi/core/system_controls.dart';
 import 'package:yordamchi/core/audio_source.dart';
 import 'package:yordamchi/core/permissions.dart';
 import 'package:yordamchi/core/settings_store.dart';
@@ -284,6 +285,39 @@ class FakeAppLauncher implements AppLauncher {
   Future<bool> openCamera({required bool video}) async {
     cameras.add(video);
     return result;
+  }
+}
+
+class FakeSystemControls implements SystemControls {
+  final List<bool> flashes = [];
+  final List<SystemTarget> panels = [];
+  LockResult lockResult = LockResult.done;
+  int locks = 0;
+  int adminRequests = 0;
+  bool ok = true;
+
+  @override
+  Future<bool> flashlight({required bool on}) async {
+    flashes.add(on);
+    return ok;
+  }
+
+  @override
+  Future<bool> openPanel(SystemTarget target) async {
+    panels.add(target);
+    return ok;
+  }
+
+  @override
+  Future<LockResult> lock() async {
+    locks++;
+    return lockResult;
+  }
+
+  @override
+  Future<bool> requestAdmin() async {
+    adminRequests++;
+    return true;
   }
 }
 

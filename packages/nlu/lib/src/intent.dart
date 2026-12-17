@@ -13,6 +13,12 @@ enum IntentType {
   /// "Telegramni och", "sozlamalarni och".
   openApp,
 
+  /// Wi-Fi, Bluetooth, hotspot, flashlight: on or off (see [Intent.systemTarget], [Intent.turnOn]).
+  systemToggle,
+
+  /// "Telefonni qulfla".
+  lockScreen,
+
   /// "Rasmga ol": opens the camera ready for a photo.
   takePhoto,
 
@@ -20,6 +26,9 @@ enum IntentType {
   recordVideo,
   unknown,
 }
+
+/// Things the phone can switch on or off.
+enum SystemTarget { wifi, bluetooth, hotspot, flashlight }
 
 /// Result of parsing one utterance.
 class Intent {
@@ -29,6 +38,8 @@ class Intent {
     this.messageText,
     this.choiceIndex,
     this.appQuery,
+    this.systemTarget,
+    this.turnOn,
     this.confidence = 1,
     this.normalizedText = '',
   });
@@ -44,6 +55,11 @@ class Intent {
 
   /// For [IntentType.openApp]: the app name as spoken (suffixes may still be attached).
   final String? appQuery;
+
+  final SystemTarget? systemTarget;
+
+  /// For [IntentType.systemToggle]: true = on, false = off, null = not said.
+  final bool? turnOn;
 
   /// For [IntentType.choose]: 0-based position in the list, or -1 for "the last one".
   final int? choiceIndex;
@@ -63,6 +79,8 @@ class Intent {
       other.messageText == messageText &&
       other.choiceIndex == choiceIndex &&
       other.appQuery == appQuery &&
+      other.systemTarget == systemTarget &&
+      other.turnOn == turnOn &&
       other.confidence == confidence &&
       other.normalizedText == normalizedText;
 
@@ -73,6 +91,8 @@ class Intent {
     messageText,
     choiceIndex,
     appQuery,
+    systemTarget,
+    turnOn,
     confidence,
     normalizedText,
   );

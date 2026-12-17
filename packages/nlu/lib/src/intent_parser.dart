@@ -23,6 +23,8 @@ class IntentParser {
         _choice(text, folded) ??
         _send(text, tokens, folded) ??
         _read(text, folded) ??
+        _lock(text, folded) ??
+        _system(text, folded) ??
         _capture(text, folded) ??
         _openApp(text, tokens, folded) ??
         _call(text, tokens, folded) ??
@@ -156,6 +158,65 @@ class IntentParser {
       return Intent(IntentType.readMessages, normalizedText: text);
     }
     return null;
+  }
+
+  // ---- phone controls ------------------------------------------------------
+
+  static bool _starts(String w, List<String> prefixes) =>
+      prefixes.any((p) => w.startsWith(p));
+
+  static bool? _direction(List<String> folded) {
+    // Exact verb forms first: "ochir" must not be read from "ochgin" etc.
+    if (folded.any((w) => _starts(w, offVerbPrefixes))) {
+      return false;
+    }
+    if (folded.any((w) => w == 'yoq' || _starts(w, onVerbPrefixes))) {
+      return true;
+    }
+    return null;
+  }
+
+  Intent? _lock(String text, List<String> folded) {
+    if (folded.any((w) => _starts(w, lockStarts))) {
+      return Intent(IntentType.lockScreen, normalizedText: text);
+    }
+    // "Ekranni o'chir" turns the screen off = lock it.
+    if (folded.any((w) => w.startsWith('ekran')) &&
+        _direction(folded) == false) {
+      return Intent(IntentType.lockScreen, normalizedText: text);
+    }
+    return null;
+  }
+
+  Intent? _system(String text, List<String> folded) {
+    SystemTarget? target;
+    for (var i = 0; i < folded.length; i++) {
+      final w = folded[i];
+      if (_starts(w, wifiStarts) ||
+          (w == 'wi' &&
+              i + 1 < folded.length &&
+              folded[i + 1].startsWith('fi'))) {
+        target = SystemTarget.wifi;
+      } else if (_starts(w, bluetoothStarts)) {
+        target = SystemTarget.bluetooth;
+      } else if (_starts(w, hotspotStarts) ||
+          (w.startsWith('faol') &&
+              folded.skip(i).any((x) => x.startsWith('nuqta')))) {
+        target = SystemTarget.hotspot;
+      } else if (_starts(w, flashlightStarts)) {
+        target = SystemTarget.flashlight;
+      }
+    }
+    final on = _direction(folded);
+    if (target == null || on == null) {
+      return null;
+    }
+    return Intent(
+      IntentType.systemToggle,
+      systemTarget: target,
+      turnOn: on,
+      normalizedText: text,
+    );
   }
 
   // ---- camera and apps -----------------------------------------------------

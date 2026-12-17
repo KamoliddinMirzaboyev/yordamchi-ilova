@@ -150,5 +150,20 @@
   "@appNotFound": {"placeholders": {"name": {"type": "String"}}},
   "appFailed": "Ochib bo'lmadi.",
   "cameraPhoto": "Kamera ochildi — rasmga oling.",
-  "cameraVideo": "Kamera ochildi — videoni boshlang."
+  "cameraVideo": "Kamera ochildi — videoni boshlang.",
+  "intentSystemToggle": "Telefon sozlamasi",
+  "intentLockScreen": "Telefonni qulflash",
+  "flashOn": "Chiroq yoqildi.",
+  "flashOff": "Chiroq o'chirildi.",
+  "flashFailed": "Chiroqni yoqib bo'lmadi.",
+  "panelWifiOn": "Wi-Fi ni yoqing — panel ochildi.",
+  "panelWifiOff": "Wi-Fi ni o'chiring — panel ochildi.",
+  "panelBluetoothOn": "Bluetooth ni yoqing — sozlamalar ochildi.",
+  "panelBluetoothOff": "Bluetooth ni o'chiring — sozlamalar ochildi.",
+  "panelHotspotOn": "Faol nuqtani yoqing — sozlamalar ochildi.",
+  "panelHotspotOff": "Faol nuqtani o'chiring — sozlamalar ochildi.",
+  "panelFailed": "Sozlamalarni ochib bo'lmadi.",
+  "locked": "Telefon qulflandi.",
+  "lockNeedsAdmin": "Qulflash uchun bir marta ruxsat bering: ochilgan oynada «Yoqish» ni bosing.",
+  "lockFailed": "Telefonni qulflab bo'lmadi."
 }
