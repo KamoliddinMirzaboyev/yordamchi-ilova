@@ -106,6 +106,14 @@ class EnergyGate {
     return GateOutput([chunk]);
   }
 
+  /// Treat the gate as already open (speech is known to be going on): it closes after the
+  /// usual hang-over of silence.
+  void open() {
+    _open = true;
+    _hangoverLeft = _samples(hangover);
+    _openSamples = 0;
+  }
+
   void reset() {
     _open = false;
     _hangoverLeft = 0;

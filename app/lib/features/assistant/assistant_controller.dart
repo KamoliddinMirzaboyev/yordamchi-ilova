@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:asr/asr.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart'
     show ContactCandidate, ContactResolver, IntentType, ResolveStatus, WakeWord;
@@ -54,6 +55,19 @@ class AssistantController extends Notifier<AssistantState> {
   void _onAudio(Float32List chunk) {
     _emitLevel(chunk);
     _recognizer.pushAudio(chunk);
+    if (state.phase != AssistantPhase.listening) {
+      return;
+    }
+    // A second of quiet after speech ends the command, without waiting for the engine's own
+    // end-of-turn decision (which can take longer) or a tap on the button.
+    final out = _endGate.process(chunk);
+    final autoStop =
+        _wakeMode ||
+        _answering ||
+        (ref.read(settingsProvider).value?.autoStopOnEndOfTurn ?? true);
+    if (out.closed && autoStop && state.transcript.isNotEmpty) {
+      unawaited(_end());
+    }
   }
 
   // ---- wake-word mode: the recognizer runs on the open microphone and the text is
@@ -69,6 +83,10 @@ class AssistantController extends Notifier<AssistantState> {
   String _wakeLanguage = 'uz-Cyrl';
   final Stopwatch _wakeSession = Stopwatch();
   final EnergyGate _gate = EnergyGate();
+
+  /// Ends the command after this much silence once something was said ("say it, pause, done").
+  static const _endSilence = Duration(seconds: 1);
+  final EnergyGate _endGate = EnergyGate(hangover: _endSilence);
   Timer? _commandTimer;
 
   SpeechRecognizer get _recognizer => ref.read(recognizerProvider);
@@ -141,6 +159,7 @@ class AssistantController extends Notifier<AssistantState> {
       final results = _recognizer.start(language: settings.asrLanguage);
       final audio = await _audio.start();
       _ending = false;
+      _endGate.reset();
       _answering = answering;
       state = state.copyWith(
         phase: AssistantPhase.listening,
@@ -257,6 +276,9 @@ class AssistantController extends Notifier<AssistantState> {
     }
     final out = _gate.process(chunk);
     out.forward.forEach(_recognizer.pushAudio);
+    if (kDebugMode && (out.forward.isNotEmpty && !_gate.isOpen || out.closed)) {
+      debugPrint('YWAKE gate closed (utterance ended)');
+    }
     if (out.closed) {
       // The utterance is over and held no wake word: start over with a clean session.
       unawaited(_restartWakeSession());
@@ -281,8 +303,17 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   void _onWakeResult(AsrResult r) {
+    if (kDebugMode) {
+      debugPrint(
+        'YWAKE heard "${r.text}" eou=${r.endOfTurn} final=${r.isFinal} '
+        'match=${_wake?.match(r.text) != null}',
+      );
+    }
     if (_wake?.match(r.text) != null) {
       _wakeHit = true;
+      _endGate
+        ..reset()
+        ..open(); // the phrase was just spoken: count the silence from now
       _wakeSession.stop();
       state = state.copyWith(
         phase: AssistantPhase.listening,
