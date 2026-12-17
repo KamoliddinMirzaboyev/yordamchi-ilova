@@ -72,6 +72,21 @@ void main() {
     );
   });
 
+  test('constant loud noise: no new words for a second ends it', () async {
+    final c = await start();
+    await c.read(assistantControllerProvider.notifier).toggle();
+    await pumpEventQueue();
+    recognizer.emit('Akamga telefon qil');
+    audio.emit(sound(0.2));
+    await Future<void>.delayed(const Duration(milliseconds: 1300));
+    audio.emit(sound(0.2)); // the noise never stops
+    await pumpEventQueue();
+    expect(
+      c.read(assistantControllerProvider).callPrompt?.kind,
+      CallPromptKind.confirm,
+    );
+  });
+
   test('a short pause does not cut the sentence', () async {
     final c = await start();
     await c.read(assistantControllerProvider.notifier).toggle();

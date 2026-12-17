@@ -68,6 +68,10 @@ class OverlayController(
             it.setTextColor(accent)
         }
         textView?.text = text
+        // A list (one name per line) is shown smaller so that all of it fits.
+        val isList = text.contains('\n')
+        textView?.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isList) 15f else 22f)
+        textView?.maxLines = if (isList) 14 else 4
         textView?.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         pulseView?.mode = mode
     }

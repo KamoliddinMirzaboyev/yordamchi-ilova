@@ -487,6 +487,8 @@ class _CallCard extends ConsumerWidget {
                 prompt.kind == CallPromptKind.smsChoose)
               for (final (i, c) in prompt.candidates.indexed)
                 ListTile(
+                  dense: true,
+                  visualDensity: VisualDensity.compact,
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(radius: 14, child: Text('${i + 1}')),
                   title: Text(c.contact.displayName),

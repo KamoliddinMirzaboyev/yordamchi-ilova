@@ -224,7 +224,7 @@ class BackgroundCoordinator {
                   ? [
                       for (final (i, c) in prompt.candidates.indexed)
                         '${i + 1}) ${c.contact.displayName}',
-                    ].join('   ')
+                    ].join('\n')
                   : tailText(displayText(next.transcript)),
               mode: _resultMode(next),
             ),

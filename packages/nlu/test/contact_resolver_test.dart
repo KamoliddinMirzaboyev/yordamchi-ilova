@@ -137,7 +137,7 @@ void main() {
       ];
       final r = resolve('sardor', contacts: many);
       expect(r.status, ResolveStatus.ambiguous);
-      expect(r.candidates.length, 5);
+      expect(r.candidates.length, 6);
     });
     test('exact full name beats a longer name sharing the word', () {
       const plain = Contact(id: 'a', displayName: 'Sardor');

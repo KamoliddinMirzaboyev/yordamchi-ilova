@@ -82,7 +82,12 @@ class AssistantController extends Notifier<AssistantState> {
         _wakeMode ||
         _answering ||
         (ref.read(settingsProvider).value?.autoStopOnEndOfTurn ?? true);
-    if (out.closed && autoStop && state.transcript.isNotEmpty) {
+    final heard = _answering ? _answerText : state.transcript;
+    // Also end when the text has not changed for a second: in a noisy place the loudness never
+    // drops below the gate, but the recognizer simply stops producing new words.
+    final textStill =
+        heard.isNotEmpty && _textStill.elapsed >= _endSilence + _stillMargin;
+    if ((out.closed || textStill) && autoStop && heard.isNotEmpty) {
       unawaited(_end());
     }
   }
@@ -106,6 +111,9 @@ class AssistantController extends Notifier<AssistantState> {
   static const _endSilence = Duration(seconds: 1);
   final EnergyGate _endGate = EnergyGate(hangover: _endSilence);
   Timer? _commandTimer;
+  static const _stillMargin = Duration(milliseconds: 150);
+  final Stopwatch _textStill = Stopwatch();
+  String _lastHeard = '';
 
   SpeechRecognizer get _recognizer => ref.read(recognizerProvider);
   AudioSource get _audio => ref.read(audioSourceProvider);
@@ -180,6 +188,10 @@ class AssistantController extends Notifier<AssistantState> {
       _endGate.reset();
       _answering = answering;
       _answerText = '';
+      _lastHeard = '';
+      _textStill
+        ..reset()
+        ..stop();
       _commandTimer?.cancel();
       if (answering) {
         // Nobody answered: stop listening, the question and its buttons stay.
@@ -227,6 +239,12 @@ class AssistantController extends Notifier<AssistantState> {
     final text = _wakeMode
         ? (_wake?.match(r.text)?.remainder ?? r.text)
         : r.text;
+    if (text != _lastHeard) {
+      _lastHeard = text;
+      _textStill
+        ..reset()
+        ..start();
+    }
     if (_answering) {
       _answerText = text;
       if (text.isNotEmpty) {
@@ -345,6 +363,10 @@ class AssistantController extends Notifier<AssistantState> {
     }
     if (_wake?.match(r.text) != null) {
       _wakeHit = true;
+      _lastHeard = '';
+      _textStill
+        ..reset()
+        ..stop();
       _endGate
         ..reset()
         ..open(); // the phrase was just spoken: count the silence from now
