@@ -24,6 +24,9 @@ jobs:
       - name: Build (TinyASR dll + Flutter)
         shell: pwsh
         run: scripts/build_windows.ps1
+      - name: Where is the build
+        shell: pwsh
+        run: Get-ChildItem -Recurse -Filter yordamchi.exe app | Select-Object -ExpandProperty FullName
       - name: Installer
         shell: pwsh
         run: |
