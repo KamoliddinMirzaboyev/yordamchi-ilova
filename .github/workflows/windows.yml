@@ -13,14 +13,14 @@ jobs:
           channel: stable
           cache: true
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - name: Models (speech recognition and voice)
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           scripts/fetch_models.sh
-          scripts/fetch_tts.sh
+          # The voice is no longer hosted upstream: it comes from this repository's release.
+          gh release download tts-assets-v1 --dir app/assets/tts --clobber
       - name: Build (TinyASR dll + Flutter)
         shell: pwsh
         run: scripts/build_windows.ps1
