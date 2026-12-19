@@ -24,6 +24,10 @@ abstract interface class AppLauncher {
   /// Stops the other apps; returns how many were asked to stop.
   Future<int> closeAllApps();
 
+  /// Laptop: quits the app [packageName] (as listed by [installedApps]). false when it was not
+  /// running or cannot be closed (always false on the phone).
+  Future<bool> closeApp(String packageName);
+
   /// A notification with [text] at [when] (the planner); survives a restart.
   Future<bool> scheduleReminder(DateTime when, String text);
 
@@ -96,6 +100,9 @@ class MethodChannelAppLauncher implements AppLauncher {
 
   @override
   Future<bool> takeScreenshot() => _bool('screenshot', {});
+
+  @override
+  Future<bool> closeApp(String packageName) async => false;
 
   @override
   Future<int> closeAllApps() async {

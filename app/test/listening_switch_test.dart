@@ -22,6 +22,9 @@ class FakeOverlayWindow implements OverlayWindow {
   Stream<bool> get focusChanges => const Stream.empty();
 
   @override
+  Future<bool> isInFront() async => true;
+
+  @override
   Future<void> showCard() async => shown++;
 
   @override

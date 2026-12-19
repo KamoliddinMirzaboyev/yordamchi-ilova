@@ -28,6 +28,7 @@ class IntentParser {
         _alarm(text, folded) ??
         _reminder(text, tokens, folded) ??
         _closeApps(text, folded) ??
+        _closeApp(text, tokens, folded) ??
         _currency(text, folded) ??
         _weather(text, folded) ??
         _prayer(text, folded) ??
@@ -36,6 +37,7 @@ class IntentParser {
         _playVideo(text, tokens, folded) ??
         _read(text, folded) ??
         _timeDate(text, folded) ??
+        _silent(text, folded) ??
         _screenshot(text, folded) ??
         _lock(text, folded) ??
         _system(text, folded) ??
@@ -190,7 +192,18 @@ class IntentParser {
     'budilnig',
     'uygotkich',
     'uygotgich',
+    'uygot',
+    'butunlik',
+    'budunlik',
+    'budulnik',
+    'budilnk',
+    'alarm',
   ];
+
+  /// "budilnik" and what the recognizer makes of it ("butunlik", "budilnek").
+  static bool _isAlarmWord(String w) =>
+      _starts(w, _alarmStarts) ||
+      (w.length >= 7 && editDistance(w, 'budilnik') <= 2);
   static const _numberWords = <String, int>{
     'bir': 1,
     'ikki': 2,
@@ -207,6 +220,15 @@ class IntentParser {
     'qirq': 40,
     'ellik': 50,
     'nol': 0,
+    // spoken or misheard variants
+    'bech': 5,
+    'pesh': 5,
+    'yeti': 7,
+    'sakiz': 8,
+    'toqiz': 9,
+    'iki': 2,
+    'alti': 6,
+    'tuqqiz': 9,
   };
 
   /// The number a word stands for ("6", "olti", "oltiga", "yigirma"), or null.
@@ -216,7 +238,8 @@ class IntentParser {
       return int.parse(digits[1]!);
     }
     var base = w;
-    for (final s in const ['gacha', 'dan', 'ga', 'da', 'ta']) {
+    // "yettiyu", "sakkizu": the particle "-yu"/"-u" ("yettiyu besh" = 7:05).
+    for (final s in const ['gacha', 'yu', 'dan', 'ga', 'da', 'ta', 'u']) {
       if (base.length > s.length + 1 &&
           base.endsWith(s) &&
           _numberWords.containsKey(base.substring(0, base.length - s.length))) {
@@ -249,7 +272,7 @@ class IntentParser {
   }
 
   Intent? _alarm(String text, List<String> folded) {
-    if (!folded.any((w) => _starts(w, _alarmStarts))) {
+    if (!folded.any(_isAlarmWord)) {
       return null;
     }
     // "10 minutdan keyin": a delay, not a clock time.
@@ -281,10 +304,21 @@ class IntentParser {
         normalizedText: text,
       ); // time missing: asked later
     }
-    final hour = nums.first;
+    var hour = nums.first;
     var minute = nums.length > 1 ? nums[1] : 0;
+    final quarter = folded.any((w) => w.startsWith('chorak'));
+    final before = folded.any(
+      (w) => w == 'kam' || w.startsWith('qol') || w.startsWith('qoldi'),
+    );
     if (folded.any((w) => w.startsWith('yarim'))) {
       minute = 30;
+    } else if (quarter) {
+      minute = 15;
+    }
+    if (before && (nums.length > 1 || quarter)) {
+      // "yettiga yigirma minut qoldi", "yetti chorak kam": the time before the hour.
+      minute = quarter && nums.length < 2 ? 45 : 60 - minute;
+      hour = hour == 0 ? 23 : hour - 1;
     }
     if (hour > 24 || minute > 59) {
       return Intent(IntentType.setAlarm, normalizedText: text);
@@ -297,6 +331,7 @@ class IntentParser {
     } else if (folded.any(
       (w) =>
           w.startsWith('kechqurun') ||
+          w.startsWith('kechki') ||
           w.startsWith('kechasi') ||
           w == 'kech' ||
           w.startsWith('tunda') ||
@@ -310,6 +345,10 @@ class IntentParser {
       hour: hour,
       minute: minute,
       dayPeriod: period,
+      dayOffset:
+          folded.any((w) => w.startsWith('ertaga') || w.startsWith('ertang'))
+          ? 1
+          : 0,
       normalizedText: text,
     );
   }
@@ -352,8 +391,36 @@ class IntentParser {
           end++;
         }
       }
+      // "soat 8 38 da", "soat yettiyu besh da": minutes follow the hour.
+      var mins = 0;
+      var minEnd = end;
+      if (end < folded.length) {
+        final m1 = _numberOf(folded[end]);
+        if (m1 != null) {
+          mins = m1;
+          minEnd = end + 1;
+          if (m1 >= 10 && m1 % 10 == 0 && minEnd < folded.length) {
+            final m2 = _numberOf(folded[minEnd]);
+            if (m2 != null && m2 >= 1 && m2 <= 9) {
+              mins = m1 + m2;
+              minEnd++;
+            }
+          }
+          if (mins > 59 || (minEnd < folded.length && folded[minEnd] == 'ta')) {
+            mins = 0;
+            minEnd = end;
+          }
+        }
+      }
+      if (minEnd > end) {
+        end = minEnd;
+      }
+      final attached =
+          RegExp(r'(ga|da)$').hasMatch(folded[end - 1]) &&
+          _numberOf(folded[end - 1]) != null;
       final marked =
-          end < folded.length && (folded[end] == 'da' || folded[end] == 'ga');
+          attached ||
+          (end < folded.length && (folded[end] == 'da' || folded[end] == 'ga'));
       if (!isSoat && !marked) {
         continue; // a bare number is not a time ("3 ta non")
       }
@@ -361,8 +428,9 @@ class IntentParser {
         continue;
       }
       hour = value;
+      minute = mins;
       used.addAll([for (var k = i; k < end; k++) k]);
-      if (marked) {
+      if (marked && !attached) {
         used.add(end);
         end++;
       }
@@ -383,6 +451,7 @@ class IntentParser {
     } else if (folded.any(
       (w) =>
           w.startsWith('kechqurun') ||
+          w.startsWith('kechki') ||
           w.startsWith('kechasi') ||
           w == 'kech' ||
           w.startsWith('tunda') ||
@@ -664,6 +733,24 @@ class IntentParser {
     return null;
   }
 
+  /// "Google Chrome ni yop", "telegramni va fayllarni yop": the words around the verb name the
+  /// app(s); "va" between them is kept for the caller to split on.
+  Intent? _closeApp(String text, List<String> tokens, List<String> folded) {
+    const verbs = {'yop', 'yoping', 'yopib', 'yopgin', 'yopsin'};
+    final at = folded.indexWhere(verbs.contains);
+    if (at < 0) return null;
+    final name = <String>[
+      for (var i = 0; i < tokens.length; i++)
+        if (i != at && !openFillers.contains(folded[i])) tokens[i],
+    ];
+    if (name.isEmpty) return null;
+    return Intent(
+      IntentType.closeApp,
+      appQuery: name.join(' '),
+      normalizedText: text,
+    );
+  }
+
   static const _youtubeStarts = [
     'youtube',
     'yutub',
@@ -935,6 +1022,36 @@ class IntentParser {
       return true;
     }
     return null;
+  }
+
+  /// "Telefonni ovozsiz rejimga o'tkaz", "bezzvuk qil", "bezzvukdan chiqar", "ovozli rejimga o'tkaz".
+  Intent? _silent(String text, List<String> folded) {
+    bool isSilentWord(String w) =>
+        w.startsWith('bezzvuk') ||
+        w.startsWith('bezvuk') ||
+        w.startsWith('bezzvuq') ||
+        w.startsWith('ovozsiz') ||
+        w.startsWith('bezovoz') ||
+        w.startsWith('tinchrejim');
+    final silent = folded.any(isSilentWord);
+    final loud =
+        folded.any((w) => w.startsWith('ovozli')) &&
+        folded.any((w) => w.startsWith('rejim'));
+    if (!silent && !loud) {
+      return null;
+    }
+    // "bezzvukdan chiqar", "bezzvukni o'chir", "ovozsiz rejimdan chiqar", "ovozli rejimga o'tkaz".
+    final leave =
+        loud ||
+        folded.any(
+          (w) =>
+              w.startsWith('chiq') ||
+              w.startsWith('ochir') ||
+              w.startsWith('bekor') ||
+              (isSilentWord(w) && w.endsWith('dan')) ||
+              w == 'rejimdan',
+        );
+    return Intent(IntentType.silentMode, turnOn: !leave, normalizedText: text);
   }
 
   /// "Skrinshot ol", "screenshot olib qo'y", "ekran rasmini ol".

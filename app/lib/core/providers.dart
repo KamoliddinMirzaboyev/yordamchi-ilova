@@ -1,3 +1,5 @@
+import 'desktop/desktop_autostart.dart';
+
 import 'dart:io' show File, Platform;
 
 import 'package:asr/asr.dart';
@@ -109,6 +111,15 @@ final desktopOverlayProvider = Provider<DesktopOverlay>((ref) {
   return overlay;
 });
 
+/// Start at login (hidden in the tray). Desktop only.
+final desktopAutostartProvider = Provider<DesktopAutostart>(
+  (ref) => switch (ref.watch(hostPlatformProvider)) {
+    HostPlatform.linux => LinuxAutostart(),
+    HostPlatform.windows => WindowsAutostart(),
+    HostPlatform.android => const NoAutostart(),
+  },
+);
+
 final backgroundBridgeProvider = Provider<BackgroundBridge>((ref) {
   if (ref.watch(hostPlatformProvider).isDesktop) {
     final bridge = DesktopCardBridge(ref.watch(desktopOverlayProvider));
@@ -132,6 +143,14 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final featuresProvider = FutureProvider<AppFeatures>(
   (ref) => AppFeatures.load(desktop: ref.watch(hostPlatformProvider).isDesktop),
 );
+
+/// The short "ting" played when the wake word is caught (the laptop plays its own, see main.dart).
+final chimeProvider = Provider<PcmPlayer?>(
+  (ref) => ref.watch(hostPlatformProvider) == HostPlatform.android
+      ? MethodChannelPcmPlayer()
+      : null,
+);
+
 final voiceProvider = Provider<VoiceResponder>(
   (ref) => PiperVoiceResponder(
     player: switch (ref.watch(hostPlatformProvider)) {

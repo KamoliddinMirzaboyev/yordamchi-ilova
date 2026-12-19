@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nlu/nlu.dart';
 import 'package:yordamchi/core/app_launcher.dart' show webSearchUri;
 import 'package:yordamchi/core/desktop/command_runner.dart';
+import 'package:yordamchi/core/speech_text.dart';
 import 'package:yordamchi/core/desktop/desktop_app_launcher.dart';
 import 'package:yordamchi/core/desktop/desktop_audio.dart';
 import 'package:yordamchi/core/desktop/folder_finder.dart';
@@ -47,6 +48,7 @@ class FakeRunner implements CommandRunner {
 }
 
 void main() {
+  closeAppTests();
   late FakeRunner runner;
   setUp(() => runner = FakeRunner());
 
@@ -565,5 +567,35 @@ Name=Quit
       expect(p?.kind, CallPromptKind.videoOpened);
       expect(runner.launched.single.first, 'xdg-open');
     });
+  });
+}
+
+void closeAppTests() {
+  test('English names are respelled for the voice', () {
+    expect(prepareSpeech('Bluetooth yoqildi'), 'Blutuz yoqildi');
+    expect(prepareSpeech('Wi-Fi ni yoqdim'), 'Vay fay ni yoqdim');
+    expect(prepareSpeech('Bluetoothni'), 'Blutuzni');
+  });
+  test('closing an app signals its process by name', () async {
+    final tmp = Directory.systemTemp.createTempSync('apps');
+    addTearDown(() => tmp.deleteSync(recursive: true));
+    File('${tmp.path}/telegram.desktop').writeAsStringSync(
+      '[Desktop Entry]\nType=Application\nName=Telegram\nExec=telegram-desktop -- %u\n',
+    );
+    final runner = FakeRunner();
+    final l = LinuxAppLauncher(runner: runner, directories: [tmp.path]);
+    expect(await l.closeApp('telegram.desktop'), isTrue);
+    expect(runner.ran.first, ['pkill', '-xi', 'telegram-deskto']);
+    runner.results['pkill'] = const CommandResult(1);
+    expect(await l.closeApp('telegram.desktop'), isFalse);
+  });
+  test('"telegramni va fayllarni yop" parses as closeApp', () {
+    final i = IntentParser().parse('telegramni va fayllarni yop');
+    expect(i.type, IntentType.closeApp);
+    expect(i.appQuery, 'telegramni va fayllarni');
+    expect(
+      IntentParser().parse('google chrome ni yop').appQuery,
+      'google chrome',
+    );
   });
 }

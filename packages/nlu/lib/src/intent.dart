@@ -39,6 +39,12 @@ enum IntentType {
   /// "Barcha ilovalarni yop".
   closeApps,
 
+  /// "Ovozsiz rejimga o'tkaz" / "bezzvukdan chiqar": [Intent.turnOn] = silent on.
+  silentMode,
+
+  /// "Chrome'ni yop": quit the named app(s) (a laptop; [Intent.appQuery] may hold several).
+  closeApp,
+
   /// "Skrinshot olib qo'y": the screen is saved as a picture.
   screenshot,
 

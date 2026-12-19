@@ -377,6 +377,14 @@ class FakeAppLauncher implements AppLauncher {
     return result;
   }
 
+  final closedApps = <String>[];
+
+  @override
+  Future<bool> closeApp(String packageName) async {
+    closedApps.add(packageName);
+    return true;
+  }
+
   @override
   Future<int> closeAllApps() async {
     closed++;

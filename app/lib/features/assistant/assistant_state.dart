@@ -66,6 +66,10 @@ enum CallPromptKind {
 
   /// "Close all apps" done (messageText = how many).
   appsClosed,
+
+  /// One or more named apps were quit (messageText = their names) / none of them was open.
+  appClosedNamed,
+  appNotRunning,
   reminderSet,
   reminderFailed,
   screenshotDone,

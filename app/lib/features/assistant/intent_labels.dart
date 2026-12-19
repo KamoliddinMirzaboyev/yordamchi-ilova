@@ -22,6 +22,7 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.tellDate => l10n.intentTellDate,
       nlu.IntentType.setAlarm => l10n.intentSetAlarm,
       nlu.IntentType.closeApps => l10n.intentCloseApps,
+      nlu.IntentType.closeApp => l10n.intentCloseApp,
       nlu.IntentType.playVideo => l10n.intentPlayVideo,
       nlu.IntentType.openWebsite => l10n.intentOpenWebsite,
       nlu.IntentType.openFolder => l10n.intentOpenFolder,
@@ -84,6 +85,12 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.alarmSet => l10n.alarmSet(prompt.messageText ?? ''),
     CallPromptKind.alarmFailed => l10n.alarmFailed,
     CallPromptKind.appsClosed => l10n.appsClosed,
+    CallPromptKind.appClosedNamed => l10n.appClosedNamed(
+      prompt.messageText ?? '',
+    ),
+    CallPromptKind.appNotRunning => l10n.appNotRunning(
+      prompt.messageText ?? '',
+    ),
     CallPromptKind.reminderSet => l10n.reminderSet(prompt.messageText ?? ''),
     CallPromptKind.reminderFailed => l10n.reminderFailed,
     CallPromptKind.screenshotDone => l10n.screenshotDone,

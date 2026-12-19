@@ -19,3 +19,4 @@ native/build/
 # Piper voice files are built by scripts/fetch_tts.sh
 app/assets/tts/*
 !app/assets/tts/.gitkeep
+dist/

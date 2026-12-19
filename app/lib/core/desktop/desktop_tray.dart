@@ -6,6 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:tray_manager/legacy.dart';
 import 'package:window_manager/legacy.dart';
 
+/// What the tray icon says about the assistant: always visible, so the user can tell at a glance
+/// whether it is listening, has heard "Hey Jimi" or is working on a command.
+enum TrayState { off, armed, heard, busy }
+
 /// Texts of the tray menu (Uzbek).
 class TrayTexts {
   const TrayTexts({
@@ -13,7 +17,11 @@ class TrayTexts {
     required this.open,
     required this.listening,
     required this.quit,
+    required this.states,
   });
+
+  /// Tooltip per [TrayState].
+  final Map<TrayState, String> states;
 
   final String tooltip;
   final String open;
@@ -37,6 +45,28 @@ class DesktopTray with TrayListener, WindowListener {
   final Future<void> Function(bool on) setListening;
 
   bool _trayOk = false;
+  TrayState? _state;
+
+  bool get available => _trayOk;
+
+  static String iconFor(TrayState s) => switch (s) {
+    TrayState.off => 'assets/desktop/tray_off.png',
+    TrayState.armed => 'assets/desktop/tray_armed.png',
+    TrayState.heard => 'assets/desktop/tray_heard.png',
+    TrayState.busy => 'assets/desktop/tray_busy.png',
+  };
+
+  /// Changes the colour of the icon and its tooltip.
+  Future<void> setState(TrayState s) async {
+    if (!_trayOk || s == _state) return;
+    _state = s;
+    try {
+      await trayManager.setIcon(iconFor(s));
+      await trayManager.setToolTip(texts.states[s] ?? texts.tooltip);
+    } on Object catch (e) {
+      debugPrint('tray state: $e');
+    }
+  }
 
   Future<void> init({required String iconPath}) async {
     windowManager.addListener(this);
@@ -44,6 +74,7 @@ class DesktopTray with TrayListener, WindowListener {
     try {
       trayManager.addListener(this);
       await trayManager.setIcon(iconPath);
+      _state = null;
       await trayManager.setToolTip(texts.tooltip);
       _trayOk = true;
       await refresh();

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../audio_source.dart';
@@ -271,4 +272,28 @@ class FileAudioSource implements AudioSource {
 
   @override
   Future<void> dispose() => stop();
+}
+
+/// A short, soft two-note "ding" (16-bit mono PCM) that says "I heard you": played when the wake
+/// word is caught, so the user knows the assistant is listening to the command.
+Uint8List chimePcm({int rate = 22050, double gain = 1}) {
+  const notes = [
+    (880.0, 0.0, 0.12),
+    (1318.5, 0.09, 0.22),
+  ]; // (Hz, start s, length s)
+  final total = (rate * 0.36).round();
+  final out = ByteData(total * 2);
+  for (var i = 0; i < total; i++) {
+    final t = i / rate;
+    var v = 0.0;
+    for (final (hz, start, len) in notes) {
+      final x = t - start;
+      if (x < 0 || x > len) continue;
+      // Quick attack, smooth decay.
+      final env = math.min(1.0, x / 0.008) * math.pow(1 - x / len, 2);
+      v += math.sin(2 * math.pi * hz * x) * env * 0.22 * gain;
+    }
+    out.setInt16(i * 2, (v.clamp(-1.0, 1.0) * 32767).round(), Endian.little);
+  }
+  return out.buffer.asUint8List();
 }

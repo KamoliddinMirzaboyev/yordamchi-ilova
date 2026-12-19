@@ -1402,6 +1402,24 @@ abstract class AppLocalizations {
   /// **'Ilovalar yopildi.'**
   String get appsClosed;
 
+  /// No description provided for @appClosedNamed.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} yopildi.'**
+  String appClosedNamed(String name);
+
+  /// No description provided for @appNotRunning.
+  ///
+  /// In uz, this message translates to:
+  /// **'{name} ochiq emas.'**
+  String appNotRunning(String name);
+
+  /// No description provided for @intentCloseApp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ilovani yopish'**
+  String get intentCloseApp;
+
   /// No description provided for @videoAsk.
   ///
   /// In uz, this message translates to:
@@ -1513,7 +1531,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneOnly.
   ///
   /// In uz, this message translates to:
-  /// **'Bu buyruq faqat telefonda ishlaydi. Kompyuterda: ilovani ochish, YouTube, soat va sana, ekranni qulflash, Wi-Fi va Bluetooth.'**
+  /// **'Bu buyruq faqat telefonda ishlaydi.'**
   String get phoneOnly;
 
   /// No description provided for @settingsBackgroundDesktop.
@@ -1836,7 +1854,7 @@ abstract class AppLocalizations {
   /// No description provided for @noInternet.
   ///
   /// In uz, this message translates to:
-  /// **'Internetga ulanib bo\'lmadi. Keyinroq urinib ko\'ring.'**
+  /// **'Internetga ulanib bo\'lmadi. Wi-Fi yoki mobil internetni yoqing.'**
   String get noInternet;
 
   /// No description provided for @notUnderstood.
@@ -1970,6 +1988,54 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Ob-havo va namoz vaqtlari turgan joyingiz bo\'yicha aytiladi. Joylashuv ruxsati so\'raladi; faqat ob-havo uchun koordinatalar yuboriladi. O\'chirilsa, pastdagi mintaqa ishlatiladi.'**
   String get settingsLocationHelp;
+
+  /// No description provided for @alarmSetSpoken.
+  ///
+  /// In uz, this message translates to:
+  /// **'Budilnik {day}soat {time}ga qo\'yildi.'**
+  String alarmSetSpoken(String day, String time);
+
+  /// No description provided for @reminderSetSpoken.
+  ///
+  /// In uz, this message translates to:
+  /// **'Eslatma qo\'yildi. {day} soat {time}da. {text}.'**
+  String reminderSetSpoken(String day, String time, String text);
+
+  /// No description provided for @trayStateOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Koma Asist: tinglash o\'chirilgan'**
+  String get trayStateOff;
+
+  /// No description provided for @trayStateArmed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Koma Asist: «Hey Jimi» ni tinglayapti'**
+  String get trayStateArmed;
+
+  /// No description provided for @trayStateHeard.
+  ///
+  /// In uz, this message translates to:
+  /// **'Koma Asist: eshityapti…'**
+  String get trayStateHeard;
+
+  /// No description provided for @trayStateBusy.
+  ///
+  /// In uz, this message translates to:
+  /// **'Koma Asist: ishlayapti…'**
+  String get trayStateBusy;
+
+  /// No description provided for @settingsAutostart.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kompyuter yoqilganda o\'zi ishga tushsin'**
+  String get settingsAutostart;
+
+  /// No description provided for @settingsAutostartHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Oyna ko\'rinmaydi: ilova tray\'da (tepadagi panel) yashirin turib «Hey Jimi» ni tinglaydi. Oynani «Hey Jimi» desangiz yoki tray belgisini bossangiz ko\'rasiz.'**
+  String get settingsAutostartHelp;
 }
 
 class _AppLocalizationsDelegate

@@ -33,6 +33,9 @@ abstract interface class OverlayWindow {
 
   /// The main window gained (true) or lost (false) the keyboard focus.
   Stream<bool> get focusChanges;
+
+  /// The window is on screen, not minimized and has the focus: the user is looking at it.
+  Future<bool> isInFront();
 }
 
 class NoOverlayWindow implements OverlayWindow {
@@ -46,6 +49,9 @@ class NoOverlayWindow implements OverlayWindow {
 
   @override
   Stream<bool> get focusChanges => const Stream.empty();
+
+  @override
+  Future<bool> isInFront() async => true;
 }
 
 /// The card size (logical pixels) and the gap to the screen corner.
@@ -62,9 +68,25 @@ class WindowManagerOverlayWindow with WindowListener implements OverlayWindow {
   Rect? _bounds;
   bool _wasMinimized = false;
   bool _wasMaximized = false;
+  bool _wasHidden = false;
+
+  /// After a card the window goes back to the tray instead of staying on screen.
+  bool returnToTray = false;
 
   @override
   Stream<bool> get focusChanges => _focus.stream;
+
+  @override
+  Future<bool> isInFront() async {
+    try {
+      final w = windowManager;
+      return await w.isVisible() &&
+          !await w.isMinimized() &&
+          await w.isFocused();
+    } on Object {
+      return true;
+    }
+  }
 
   @override
   void onWindowFocus() => _focus.add(true);
@@ -81,8 +103,23 @@ class WindowManagerOverlayWindow with WindowListener implements OverlayWindow {
     return Offset(p.dx - cardMargin, p.dy + cardMargin);
   }
 
+  /// show and hide run one after the other: a new card arriving while the last one is still
+  /// being put away used to leave the window half way (small, or hidden).
+  Future<void> _queue = Future.value();
+
+  Future<void> _serial(Future<void> Function() job) {
+    final next = _queue.then((_) => job()).catchError((Object _) {});
+    _queue = next;
+    return next;
+  }
+
   @override
-  Future<void> showCard() async {
+  Future<void> showCard() => _serial(_showCard);
+
+  @override
+  Future<void> hideCard() => _serial(_hideCard);
+
+  Future<void> _showCard() async {
     if (_card) return;
     _card = true;
     try {
@@ -94,6 +131,7 @@ class WindowManagerOverlayWindow with WindowListener implements OverlayWindow {
       _bounds = await w.getBounds();
       // Change the look while the window is hidden, so the user does not see it jump around.
       final wasVisible = await w.isVisible();
+      _wasHidden = !wasVisible;
       if (wasVisible) await w.hide();
       await w.setMinimumSize(const Size(100, 100));
       await w.setAsFrameless();
@@ -124,8 +162,7 @@ class WindowManagerOverlayWindow with WindowListener implements OverlayWindow {
     }
   }
 
-  @override
-  Future<void> hideCard() async {
+  Future<void> _hideCard() async {
     if (!_card) return;
     _card = false;
     try {
@@ -141,6 +178,8 @@ class WindowManagerOverlayWindow with WindowListener implements OverlayWindow {
       }
       if (_wasMaximized) await w.maximize();
       if (_wasMinimized) await w.minimize();
+      // It came up from the tray for the card only: go back there.
+      if (_wasHidden || returnToTray) await w.hide();
     } on Object catch (e) {
       debugPrint('overlay window: $e');
     }

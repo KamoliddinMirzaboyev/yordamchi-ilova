@@ -738,6 +738,19 @@ class AppLocalizationsUz extends AppLocalizations {
   String get appsClosed => 'Ilovalar yopildi.';
 
   @override
+  String appClosedNamed(String name) {
+    return '$name yopildi.';
+  }
+
+  @override
+  String appNotRunning(String name) {
+    return '$name ochiq emas.';
+  }
+
+  @override
+  String get intentCloseApp => 'Ilovani yopish';
+
+  @override
   String get videoAsk => 'YouTube\'dan nimani qo\'yay?';
 
   @override
@@ -802,8 +815,7 @@ class AppLocalizationsUz extends AppLocalizations {
       '«YouTube\'dan Sherali Jo\'rayevni qo\'yib ber» — YouTube\'da qidiradi, videoni o\'zingiz tanlaysiz.\n«Telegramda Inomjonga salom deb yozib yubor» — Telegram suhbati ochiladi va matn yozilgan bo\'ladi, «Yuborish» tugmasini o\'zingiz bosasiz.\n«Barcha ilovalarni yop» — fondagi ilovalarni to\'xtatadi.';
 
   @override
-  String get phoneOnly =>
-      'Bu buyruq faqat telefonda ishlaydi. Kompyuterda: ilovani ochish, YouTube, soat va sana, ekranni qulflash, Wi-Fi va Bluetooth.';
+  String get phoneOnly => 'Bu buyruq faqat telefonda ishlaydi.';
 
   @override
   String get settingsBackgroundDesktop => '«Hey Jimi» ni tinglasin';
@@ -1003,7 +1015,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get noInternet =>
-      'Internetga ulanib bo\'lmadi. Keyinroq urinib ko\'ring.';
+      'Internetga ulanib bo\'lmadi. Wi-Fi yoki mobil internetni yoqing.';
 
   @override
   String get notUnderstood => 'Qaytadan ayting.';
@@ -1076,4 +1088,33 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get settingsLocationHelp =>
       'Ob-havo va namoz vaqtlari turgan joyingiz bo\'yicha aytiladi. Joylashuv ruxsati so\'raladi; faqat ob-havo uchun koordinatalar yuboriladi. O\'chirilsa, pastdagi mintaqa ishlatiladi.';
+
+  @override
+  String alarmSetSpoken(String day, String time) {
+    return 'Budilnik ${day}soat ${time}ga qo\'yildi.';
+  }
+
+  @override
+  String reminderSetSpoken(String day, String time, String text) {
+    return 'Eslatma qo\'yildi. $day soat ${time}da. $text.';
+  }
+
+  @override
+  String get trayStateOff => 'Koma Asist: tinglash o\'chirilgan';
+
+  @override
+  String get trayStateArmed => 'Koma Asist: «Hey Jimi» ni tinglayapti';
+
+  @override
+  String get trayStateHeard => 'Koma Asist: eshityapti…';
+
+  @override
+  String get trayStateBusy => 'Koma Asist: ishlayapti…';
+
+  @override
+  String get settingsAutostart => 'Kompyuter yoqilganda o\'zi ishga tushsin';
+
+  @override
+  String get settingsAutostartHelp =>
+      'Oyna ko\'rinmaydi: ilova tray\'da (tepadagi panel) yashirin turib «Hey Jimi» ni tinglaydi. Oynani «Hey Jimi» desangiz yoki tray belgisini bossangiz ko\'rasiz.';
 }

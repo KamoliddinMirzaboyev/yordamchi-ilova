@@ -25,10 +25,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 enum class OverlayMode(val accent: String, val from: String, val to: String) {
-    LISTENING("#5EEAD4", "#2B2F8F", "#0FB5AE"),
-    THINKING("#A5B4FC", "#4F46E5", "#2B2F8F"),
-    RESULT("#FFFFFF", "#0FB5AE", "#14B8A6"),
-    ERROR("#FF8A8A", "#FF8A5B", "#FF6B6B");
+    // Midnight and gold (the same palette as the app).
+    LISTENING("#F2C86B", "#B97B14", "#F2C86B"),
+    THINKING("#9DB2E0", "#22314F", "#3A4E7A"),
+    RESULT("#FFFFFF", "#0E8F6E", "#22C08F"),
+    ERROR("#FF9C9C", "#E5523F", "#FF6B6B");
 
     companion object {
         fun parse(name: String?) = entries.firstOrNull { it.name.equals(name, true) } ?: LISTENING
@@ -67,7 +68,15 @@ class OverlayController(
             }
             it.setTextColor(accent)
         }
-        textView?.text = text
+        if (textView?.text?.toString() != text) {
+            // New text rises a little and fades in.
+            textView?.animate()?.cancel()
+            textView?.alpha = 0f
+            textView?.translationY = dp(8).toFloat()
+            textView?.text = text
+            textView?.animate()?.alpha(1f)?.translationY(0f)?.setDuration(260)
+                ?.setInterpolator(DecelerateInterpolator())?.start()
+        }
         // A list (one name per line) is shown smaller so that all of it fits.
         val isList = text.contains('\n')
         textView?.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isList) 15f else 22f)
@@ -147,9 +156,9 @@ class OverlayController(
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(14), dp(20), dp(18))
             background = GradientDrawable().apply {
-                setColor(Color.parseColor("#F2131933"))
+                setColor(Color.parseColor("#F5111826"))
                 cornerRadius = dp(30).toFloat()
-                setStroke(dp(1), Color.parseColor("#4D5EEAD4"))
+                setStroke(dp(1), Color.parseColor("#59F2C86B"))
             }
             elevation = dp(14).toFloat()
             clipChildren = false
@@ -165,7 +174,7 @@ class OverlayController(
         val pulse = PulseView(context)
         header.addView(pulse, LinearLayout.LayoutParams(dp(64), dp(64)))
         val status = TextView(context).apply {
-            setTextColor(Color.parseColor("#5EEAD4"))
+            setTextColor(Color.parseColor("#F2C86B"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             typeface = Typeface.DEFAULT_BOLD
             maxLines = 2
@@ -205,15 +214,18 @@ class OverlayController(
         }
         // Enter: rises from below with a small overshoot.
         card.alpha = 0f
-        card.translationY = dp(60).toFloat()
-        card.scaleX = 0.94f
-        card.scaleY = 0.94f
+        card.translationY = dp(90).toFloat()
+        card.scaleX = 0.9f
+        card.scaleY = 0.9f
         windowManager.addView(card, params)
         card.animate()
             .alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-            .setDuration(320)
-            .setInterpolator(OvershootInterpolator(1.1f))
+            .setDuration(460)
+            .setInterpolator(OvershootInterpolator(1.25f))
             .start()
+        // The header (disc and status) follows a moment later.
+        header.alpha = 0f
+        header.animate().alpha(1f).setStartDelay(120).setDuration(300).start()
 
         root = card
         statusView = status
@@ -233,9 +245,19 @@ class PulseView(context: Context) : View(context) {
             if (field != value) {
                 field = value
                 gradient = null
+                modeSince = SystemClock.uptimeMillis()
             }
         }
     var level = 0f
+
+    private var modeSince = SystemClock.uptimeMillis()
+    private val glyph = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        color = Color.WHITE
+    }
+    private val glyphPath = android.graphics.Path()
 
     private var shown = 0f
     private var gradient: LinearGradient? = null
@@ -289,7 +311,24 @@ class PulseView(context: Context) : View(context) {
             canvas.drawArc(oval, (time * 420f) % 360f, 110f, false, arc)
         }
 
-        micIcon?.let {
+        val since = ((SystemClock.uptimeMillis() - modeSince) / 380f).coerceIn(0f, 1f)
+        if (mode == OverlayMode.RESULT) {
+            // A check mark that draws itself.
+            glyphPath.reset()
+            glyphPath.moveTo(cx - core * 0.42f, cy + core * 0.02f)
+            glyphPath.lineTo(cx - core * 0.10f, cy + core * 0.34f)
+            glyphPath.lineTo(cx + core * 0.46f, cy - core * 0.30f)
+            val measure = android.graphics.PathMeasure(glyphPath, false)
+            val part = android.graphics.Path()
+            measure.getSegment(0f, measure.length * since, part, true)
+            glyph.strokeWidth = core * 0.18f
+            canvas.drawPath(part, glyph)
+        } else if (mode == OverlayMode.ERROR) {
+            glyph.strokeWidth = core * 0.18f
+            val top = cy - core * 0.42f
+            canvas.drawLine(cx, top, cx, top + (core * 0.5f) * since, glyph)
+            if (since > 0.6f) canvas.drawPoint(cx, cy + core * 0.40f, glyph)
+        } else micIcon?.let {
             val half = (core * 0.55f).toInt()
             it.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
             it.draw(canvas)

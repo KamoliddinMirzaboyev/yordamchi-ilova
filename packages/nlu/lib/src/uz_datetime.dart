@@ -94,32 +94,20 @@ String timeSpoken(DateTime t) {
   return 'Soat $h, ${uzNumber(t.minute)} daqiqa.';
 }
 
-/// "Soat yigirmadan to'qqiz daqiqa o'tdi", "Soat yigirmaga o'n daqiqa qoldi", "Soat yigirma bo'ldi".
+/// The exact time, the way it is said: "Soat yigirmayu qirq uch", "Soat yettiyu besh", "Soat sakkiz".
+/// ("-yu" after a vowel, "-u" after a consonant: yetti-yu, besh-u.)
 String timeSpokenNice(DateTime t) {
-  String hour(int h) => h == 0 || h == 24 ? 'nol' : uzNumber(h);
-  final h = t.hour;
-  final m = t.minute;
-  if (m == 0) {
-    return 'Soat ${hour(h)} bo\'ldi.';
+  final h = t.hour == 0 || t.hour == 24 ? 'nol' : uzNumber(t.hour);
+  if (t.minute == 0) {
+    return 'Soat $h.';
   }
-  if (m <= 30) {
-    return 'Soat ${hour(h)}dan ${uzNumber(m)} daqiqa o\'tdi.';
-  }
-  return 'Soat ${hour((h + 1) % 24)}ga ${uzNumber(60 - m)} daqiqa qoldi.';
+  final last = h[h.length - 1];
+  final particle = 'aeiou'.contains(last) ? 'yu' : 'u';
+  return 'Soat $h$particle ${uzNumber(t.minute)}.';
 }
 
-/// The same on screen, in digits: "Soat 20 dan 9 daqiqa o'tdi".
-String timeTextNice(DateTime t) {
-  final h = t.hour;
-  final m = t.minute;
-  if (m == 0) {
-    return 'Soat $h bo\'ldi';
-  }
-  if (m <= 30) {
-    return 'Soat $h dan $m daqiqa o\'tdi';
-  }
-  return 'Soat ${(h + 1) % 24} ga ${60 - m} daqiqa qoldi';
-}
+/// On screen: "Soat 20:43".
+String timeTextNice(DateTime t) => timeText(t);
 
 /// "Payshanba, 17-dekabr, 2026-yil".
 String dateText(DateTime d) =>

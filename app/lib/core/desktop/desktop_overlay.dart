@@ -13,8 +13,16 @@ class DesktopOverlay {
   DesktopOverlay({
     OverlayWindow? window,
     this.linger = const Duration(milliseconds: 1800),
+    bool poll = false,
   }) : window = window ?? const NoOverlayWindow() {
     _focusSub = this.window.focusChanges.listen((f) => _focused = f);
+    // Focus events alone are not enough: a window that appears at login, or comes back from
+    // the tray, may never report one, and the card would then not show. Ask the window.
+    if (poll) {
+      _poll = Timer.periodic(const Duration(milliseconds: 300), (_) async {
+        _focused = await this.window.isInFront();
+      });
+    }
   }
 
   final OverlayWindow window;
@@ -31,6 +39,7 @@ class DesktopOverlay {
   StreamSubscription<bool>? _focusSub;
   bool _focused = true;
   Timer? _hideTimer;
+  Timer? _poll;
 
   /// The main window is in front: the card is not needed and the assistant does not use it.
   bool get mainWindowVisible => _focused && card.value == null && !_alwaysCard;
@@ -67,6 +76,7 @@ class DesktopOverlay {
 
   void dispose() {
     _hideTimer?.cancel();
+    _poll?.cancel();
     unawaited(_focusSub?.cancel());
     card.dispose();
     level.dispose();

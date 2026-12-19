@@ -15,6 +15,7 @@ const _units = <String, int>{
   'sakkiz': 8, 'toqqiz': 9,
   // Operators' prefixes are said "sakkizli", "toqqizli", "yettili": the same digit.
   'sakkizli': 8, 'toqqizli': 9, 'yettili': 7, 'oltili': 6, 'beshli': 5,
+  'sakkizlik': 8, 'toqqizlik': 9, 'yettilik': 7, 'oltilik': 6, 'beshlik': 5,
 };
 const _tens = <String, int>{
   'on': 10,
@@ -87,13 +88,21 @@ class SpokenPhone {
 }
 
 /// Finds a phone number anywhere in [t]; null when there is none.
-SpokenPhone? parseSpokenPhone(List<String> t) {
+SpokenPhone? parseSpokenPhone(List<String> raw) {
+  // "88lik" is "88" (the operator's code, said "sakson sakkizlik").
+  final t = [
+    for (final w in raw) RegExp(r'^(\d+)(?:lik|li)$').firstMatch(w)?[1] ?? w,
+  ];
   for (var s = 0; s < t.length; s++) {
     if (_group(t, s) == null) continue;
     var digits = '';
     var i = s;
     while (true) {
       if (i < t.length && (t[i] == 'plyus' || t[i] == 'plus' || t[i] == '+')) {
+        i++;
+        continue;
+      }
+      if (digits.isNotEmpty && (t[i] == 'lik' || t[i] == 'li')) {
         i++;
         continue;
       }
@@ -104,14 +113,9 @@ SpokenPhone? parseSpokenPhone(List<String> t) {
       if (digits.length >= 12) break;
     }
     digits = digits.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 12 && digits.startsWith('998')) {
+    // A full number (9 or 12 digits) or a short service number ("0611", "103", "1234").
+    if (digits.length >= 3 && digits.length <= 13) {
       return SpokenPhone(digits, s, i);
-    }
-    if (digits.length == 9) {
-      return SpokenPhone(digits, s, i);
-    }
-    if (digits.length > 9 && digits.length < 12 && digits.startsWith('998')) {
-      continue;
     }
   }
   return null;

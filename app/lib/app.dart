@@ -18,18 +18,28 @@ final appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
 
 /// Brand colours, shared with the launcher icon (indigo -> teal).
 abstract final class Brand {
-  static const indigo = Color(0xFF2B2F8F);
-  static const teal = Color(0xFF0FB5AE);
-  static const tealLight = Color(0xFF5EEAD4);
-  static const background = Color(0xFF0A0E1F);
-  static const surface = Color(0xFF131933);
-  static const outline = Color(0xFF263056);
+  // "Midnight and gold": a graphite-navy night with a warm gold accent. Serious, calm in a car at
+  // night, and gold stays readable in glare.
+  static const navy = Color(0xFF22314F);
+  static const navyLight = Color(0xFF3A4E7A);
+  static const gold = Color(0xFFD9A02B);
+  static const goldLight = Color(0xFFF2C86B);
+  static const background = Color(0xFF080C14);
+  static const surface = Color(0xFF111826);
+  static const outline = Color(0xFF222C40);
   static const alert = Color(0xFFFF6B6B);
+  static const onGold = Color(0xFF1A1305);
 
+  /// Idle: deep blue steel. Listening: gold (see the microphone button).
   static const gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [indigo, teal],
+    colors: [navyLight, navy],
+  );
+  static const goldGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [goldLight, gold],
   );
 }
 
@@ -39,12 +49,12 @@ ThemeData _buildTheme() {
   // Dark and high-contrast: the phone is read in a car, often in glare or at night.
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: Brand.teal,
+        seedColor: Brand.gold,
         brightness: Brightness.dark,
       ).copyWith(
-        primary: Brand.tealLight,
-        onPrimary: const Color(0xFF00201E),
-        secondary: const Color(0xFF8C93FF),
+        primary: Brand.goldLight,
+        onPrimary: Brand.onGold,
+        secondary: const Color(0xFF9DB2E0),
         surface: Brand.background,
         surfaceContainerHighest: Brand.surface,
         outlineVariant: Brand.outline,
@@ -93,11 +103,10 @@ ThemeData _buildTheme() {
     dividerTheme: const DividerThemeData(color: Brand.outline),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.selected) ? const Color(0xFF00201E) : null,
+        (s) => s.contains(WidgetState.selected) ? Brand.onGold : null,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Brand.tealLight : null,
+        (s) => s.contains(WidgetState.selected) ? Brand.goldLight : null,
       ),
     ),
   );

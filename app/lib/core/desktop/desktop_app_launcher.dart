@@ -250,6 +250,40 @@ class LinuxAppLauncher extends DesktopAppLauncher {
     ];
   }
 
+  /// Names the running program may have: from the Exec line, the file id and the label.
+  /// (`pkill -x` compares the 15-character process name.)
+  List<String> processNames(String packageName) {
+    final e = _entries[packageName];
+    final names = <String>{};
+    if (e != null) {
+      final cmd = e.command
+          .where((a) => !a.contains('=') && a != 'env')
+          .toList();
+      if (cmd.isNotEmpty) names.add(cmd.first.split('/').last);
+      names.add(e.name);
+    }
+    final stem = packageName
+        .replaceAll(RegExp(r'\.desktop$'), '')
+        .split('.')
+        .last;
+    names.add(stem);
+    if (chromes.containsKey(packageName)) names.add('chrome');
+    return [
+      for (final n in names)
+        if (n.trim().isNotEmpty) n.length > 15 ? n.substring(0, 15) : n,
+    ];
+  }
+
+  @override
+  Future<bool> closeApp(String packageName) async {
+    if (_entries.isEmpty) await installedApps();
+    for (final name in processNames(packageName)) {
+      // SIGTERM: the app saves and quits by itself. -i: "Telegram" runs as "telegram-desktop".
+      if ((await runner.run('pkill', ['-xi', name])).ok) return true;
+    }
+    return false;
+  }
+
   @override
   Future<bool> open(String packageName) async {
     if (chromes.containsKey(packageName)) {
@@ -397,6 +431,27 @@ class WindowsAppLauncher extends DesktopAppLauncher {
       }
     }
     return apps.values.toList();
+  }
+
+  @override
+  Future<bool> closeApp(String packageName) async {
+    // The window is asked to close first (unsaved work gets its question); nothing is killed.
+    final apps = await installedApps();
+    final label = apps
+        .where((a) => a.packageName == packageName)
+        .map((a) => a.label)
+        .firstOrNull;
+    if (label == null) return false;
+    final q = label.replaceAll("'", "''");
+    final r = await runner.run('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      "\$p = Get-Process | Where-Object { \$_.MainWindowHandle -ne 0 -and "
+          "(\$_.MainWindowTitle -like '*$q*' -or \$_.ProcessName -like '*$q*') }; "
+          "if (-not \$p) { exit 1 }; \$p | ForEach-Object { \$_.CloseMainWindow() | Out-Null }",
+    ], timeout: const Duration(seconds: 15));
+    return r.ok;
   }
 
   @override

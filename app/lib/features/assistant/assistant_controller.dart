@@ -15,6 +15,7 @@ import 'package:nlu/nlu.dart'
         cityById,
         nearestCity,
         hhmm,
+        uzNumber,
         nextAlarm,
         ContactCandidate,
         ContactResolver,
@@ -33,6 +34,7 @@ import 'package:nlu/nlu.dart'
 
 import '../../core/app_launcher.dart' show webSearchUri;
 import '../../core/audio_source.dart';
+import '../../core/desktop/desktop_audio.dart' show chimePcm;
 import '../../core/energy_gate.dart';
 import '../../core/permissions.dart';
 
@@ -267,6 +269,22 @@ class AssistantController extends Notifier<AssistantState> {
     final v = ref.read(voiceProvider);
     v.speed = ref.read(settingsProvider).value?.voiceSpeed ?? 1.0;
     return v;
+  }
+
+  Uint8List? _chimeData;
+
+  /// A soft two-note "ting": "I heard you, speak now". Not loud, not shrill.
+  Future<void> _chime() async {
+    final player = ref.read(chimeProvider);
+    if (player == null || !_voiceOn) {
+      return;
+    }
+    _chimeData ??= chimePcm(gain: 0.85);
+    try {
+      await player.play(_chimeData!, 22050);
+    } on Object {
+      // A missing sound is not worth a failure.
+    }
   }
 
   bool get _voiceOn => ref.read(settingsProvider).value?.voiceEnabled ?? true;
@@ -636,6 +654,7 @@ class AssistantController extends Notifier<AssistantState> {
       _wakeWords = _words(r.text).length - _words(m.remainder).length;
       _listenStarted = _now();
       _wakeHit = true;
+      unawaited(_chime());
       _lastHeard = '';
       _textStill
         ..reset()
@@ -893,6 +912,8 @@ class AssistantController extends Notifier<AssistantState> {
       case IntentType.closeApps:
         final n = await ref.read(appLauncherProvider).closeAllApps();
         _prompt(CallPromptKind.appsClosed, const [], '$n');
+      case IntentType.closeApp:
+        await _closeApp(intent!.appQuery);
       case IntentType.playVideo:
         await _playVideo(intent!.searchQuery);
       case IntentType.openFolder:
@@ -1073,8 +1094,16 @@ class AssistantController extends Notifier<AssistantState> {
     if (intent.afterMinutes != null) {
       when = now.add(Duration(minutes: intent.afterMinutes!));
     } else if (intent.hour != null) {
+      // "Ertaga 7 ga": counted from the start of tomorrow, not from now.
+      final from = intent.dayOffset == 1
+          ? DateTime(
+              now.year,
+              now.month,
+              now.day + 1,
+            ).subtract(const Duration(seconds: 1))
+          : now;
       when = nextAlarm(
-        now,
+        from,
         intent.hour!,
         intent.minute ?? 0,
         period: intent.dayPeriod,
@@ -1094,6 +1123,9 @@ class AssistantController extends Notifier<AssistantState> {
       ok ? CallPromptKind.alarmSet : CallPromptKind.alarmFailed,
       const [],
       sameDay ? '$hh:$mm' : '$hh:$mm (ertaga)',
+      ok
+          ? _l10n.alarmSetSpoken(sameDay ? '' : 'ertaga ', _clockWords(when))
+          : null,
     );
   }
 
@@ -1201,7 +1233,18 @@ class AssistantController extends Notifier<AssistantState> {
       ok ? CallPromptKind.reminderSet : CallPromptKind.reminderFailed,
       const [],
       '$day ${hhmm(when)} — $text',
+      ok ? _l10n.reminderSetSpoken(day, _clockWords(when), text) : null,
     );
+  }
+
+  /// 20:09 -> "yigirma nol to'qqiz", 8:00 -> "sakkiz": how the voice reads a clock time.
+  String _clockWords(DateTime t) {
+    final h = t.hour == 0 ? 'nol' : uzNumber(t.hour);
+    if (t.minute == 0) {
+      return h;
+    }
+    final m = t.minute < 10 ? 'nol ${uzNumber(t.minute)}' : uzNumber(t.minute);
+    return '$h $m';
   }
 
   Future<void> _screenshot() async {
@@ -1269,9 +1312,42 @@ class AssistantController extends Notifier<AssistantState> {
     }
   }
 
+  /// Runs an online request; when it fails (no connection) and the accessibility helper is on,
+  /// the assistant switches Wi-Fi, then mobile data, on by itself and tries again.
+  Future<T?> _withInternet<T>(Future<T?> Function() fetch) async {
+    final first = await fetch();
+    if (first != null) {
+      return first;
+    }
+    final controls = ref.read(systemControlsProvider);
+    if (ref.read(hostPlatformProvider).isDesktop ||
+        !await controls.canAutomate()) {
+      return null;
+    }
+    for (final target in [SystemTarget.wifi, SystemTarget.mobileData]) {
+      _log('no internet: switching ${target.name} on');
+      if (!await controls.openPanel(target, on: true)) {
+        continue;
+      }
+      await controls.awaitAutomation();
+      // The network needs a few seconds to come up.
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        final r = await fetch();
+        if (r != null) {
+          return r;
+        }
+      }
+    }
+    return null;
+  }
+
   Future<void> _tellWeather(int dayOffset) async {
     await refreshLocation();
-    final w = await ref.read(onlineInfoProvider).weather(_city, dayOffset);
+    final city = _city;
+    final w = await _withInternet(
+      () => ref.read(onlineInfoProvider).weather(city, dayOffset),
+    );
     if (w == null) {
       _prompt(CallPromptKind.noInternet);
       return;
@@ -1302,8 +1378,8 @@ class AssistantController extends Notifier<AssistantState> {
     final from = intent.currency ?? 'USD';
     final to = intent.toCurrency ?? 'UZS';
     final info = ref.read(onlineInfoProvider);
-    final rateFrom = await info.rateToUzs(from);
-    final rateTo = await info.rateToUzs(to);
+    final rateFrom = await _withInternet(() => info.rateToUzs(from));
+    final rateTo = await _withInternet(() => info.rateToUzs(to));
     if (rateFrom == null || rateTo == null) {
       _prompt(CallPromptKind.noInternet);
       return;
@@ -1320,6 +1396,32 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   /// "Telegramni och": no confirmation, opening an app is harmless.
+  /// "Chrome'ni yop", "telegramni va fayllarni yop": quits each named app.
+  Future<void> _closeApp(String? query) async {
+    final launcher = ref.read(appLauncherProvider);
+    final apps = AppResolver(await launcher.installedApps());
+    final closed = <String>[];
+    final missed = <String>[];
+    for (final part in (query ?? '').split(
+      RegExp(r'\s+(?:va|hamda|bilan)\s+|\s*,\s*', caseSensitive: false),
+    )) {
+      if (part.trim().isEmpty) continue;
+      final match = apps.resolve(part);
+      if (match == null) {
+        missed.add(displayText(part));
+      } else if (await launcher.closeApp(match.app.packageName)) {
+        closed.add(match.app.label);
+      } else {
+        missed.add(match.app.label);
+      }
+    }
+    if (closed.isNotEmpty) {
+      _prompt(CallPromptKind.appClosedNamed, const [], closed.join(', '));
+    } else {
+      _prompt(CallPromptKind.appNotRunning, const [], missed.join(', '));
+    }
+  }
+
   Future<void> _openApp(String? query) async {
     if (query == null || query.trim().isEmpty) {
       _prompt(CallPromptKind.appAsk);

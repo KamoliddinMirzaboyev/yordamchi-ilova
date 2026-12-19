@@ -61,7 +61,7 @@ class AssistantPage extends ConsumerWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF111738), Brand.background],
+            colors: [Color(0xFF131C30), Brand.background],
           ),
         ),
         child: SafeArea(
@@ -97,7 +97,13 @@ class AssistantPage extends ConsumerWidget {
                       _TranscriptCard(text: state.transcript),
                       if (state.callPrompt != null) ...[
                         const SizedBox(height: 12),
-                        _CallCard(prompt: state.callPrompt!),
+                        _Pop(
+                          key: ValueKey(
+                            '${state.callPrompt!.kind}'
+                            '${state.callPrompt!.messageText}',
+                          ),
+                          child: _CallCard(prompt: state.callPrompt!),
+                        ),
                       ],
                       const SizedBox(height: 12),
                       _IntentCard(
@@ -274,14 +280,8 @@ class _MicButtonState extends State<_MicButton>
         widget.state.phase == AssistantPhase.ready ||
         widget.state.phase == AssistantPhase.armed ||
         listening;
-    final gradient = listening
-        ? const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFFF8A5B), Brand.alert],
-          )
-        : Brand.gradient;
-    final glow = listening ? Brand.alert : Brand.teal;
+    final gradient = listening ? Brand.goldGradient : Brand.gradient;
+    final glow = listening ? Brand.gold : Brand.navyLight;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -373,6 +373,30 @@ class _Ring extends StatelessWidget {
         border: Border.all(
           color: color.withValues(alpha: 0.55 * (1 - progress)),
           width: 3,
+        ),
+      ),
+    );
+  }
+}
+
+/// A card that rises, fades and settles in when it appears (a new key plays it again).
+class _Pop extends StatelessWidget {
+  const _Pop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, (1 - t) * 24),
+          child: Transform.scale(scale: 0.96 + 0.04 * t, child: child),
         ),
       ),
     );

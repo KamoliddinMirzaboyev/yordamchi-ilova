@@ -125,6 +125,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
           ),
           _Section(l10n.settingsSectionBackground),
           if (desktop) ListTile(title: Text(l10n.desktopPhoneOnlyNote)),
+          if (desktop) const _AutostartSwitch(),
           SwitchListTile(
             title: Text(
               desktop
@@ -375,5 +376,42 @@ Future<void> _editWakeName(
     await ref
         .read(settingsProvider.notifier)
         .change((s) => s.copyWith(wakeName: name));
+  }
+}
+
+/// Desktop: start at login, hidden in the tray.
+class _AutostartSwitch extends ConsumerStatefulWidget {
+  const _AutostartSwitch();
+
+  @override
+  ConsumerState<_AutostartSwitch> createState() => _AutostartSwitchState();
+}
+
+class _AutostartSwitchState extends ConsumerState<_AutostartSwitch> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(desktopAutostartProvider).isEnabled().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SwitchListTile(
+      title: Text(l10n.settingsAutostart),
+      subtitle: Text(l10n.settingsAutostartHelp),
+      value: _on ?? false,
+      onChanged: _on == null
+          ? null
+          : (v) async {
+              await ref.read(desktopAutostartProvider).setEnabled(v);
+              final now = await ref.read(desktopAutostartProvider).isEnabled();
+              if (mounted) setState(() => _on = now);
+            },
+    );
   }
 }

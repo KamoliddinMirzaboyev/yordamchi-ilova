@@ -36,7 +36,7 @@ cd app && flutter build linux --release
 build/linux/x64/full/release/bundle/yordamchi
 ```
 
-`scripts/install_linux.sh` puts it in the application menu and starts it at login (`--uninstall` removes it).
+`scripts/install_linux.sh` puts it in the application menu (add `--autostart`, or use the switch in Settings, to start it hidden at login) (`--uninstall` removes it).
 Microphone: `pw-cat` (PipeWire), else `parec`, else `arecord`. Wi-Fi/hotspot: `nmcli`;
 Bluetooth: `rfkill` + `bluetoothctl`; lock: `loginctl lock-session`; apps: `.desktop` files + `gtk-launch`.
 Testing without speaking: `KOMA_ASIST_AUDIO_FILE=/path/16k-mono-s16.raw` feeds a file as the microphone.

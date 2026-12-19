@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show DebugPrintCallback, debugPrint;
@@ -6,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'core/desktop/desktop_audio.dart'
+    show ProcessPcmPlayer, WindowsPcmPlayer, chimePcm;
 import 'core/desktop/desktop_overlay.dart';
 import 'core/desktop/desktop_tray.dart';
 import 'core/desktop/overlay_window.dart';
@@ -15,17 +18,18 @@ import 'features/settings/settings_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'features/assistant/assistant_controller.dart';
 import 'features/assistant/assistant_page.dart';
+import 'features/assistant/assistant_state.dart' show AssistantPhase;
 import 'features/background/background_coordinator.dart';
 import 'features/onboarding/onboarding_page.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   final platform = HostPlatform.current;
   DesktopOverlay? overlay;
   if (platform.isDesktop) {
     await _logToFile();
     await WindowManagerOverlayWindow.initialize();
-    overlay = DesktopOverlay(window: WindowManagerOverlayWindow());
+    overlay = DesktopOverlay(window: WindowManagerOverlayWindow(), poll: true);
   }
   // The container lives as long as the Flutter engine. On Android the engine is kept alive by
   // the foreground service, so the model and the voice pipeline keep working after the screen
@@ -50,6 +54,12 @@ Future<void> main() async {
         open: l10n.trayOpen,
         listening: l10n.trayListening,
         quit: l10n.trayQuit,
+        states: {
+          TrayState.off: l10n.trayStateOff,
+          TrayState.armed: l10n.trayStateArmed,
+          TrayState.heard: l10n.trayStateHeard,
+          TrayState.busy: l10n.trayStateBusy,
+        },
       ),
       isListening: () =>
           container.read(settingsProvider).value?.backgroundEnabled ?? false,
@@ -58,8 +68,40 @@ Future<void> main() async {
       },
     );
     await tray.init(iconPath: 'assets/desktop/tray.png');
+    if (overlay!.window case final WindowManagerOverlayWindow w) {
+      w.returnToTray = tray.available;
+    }
     // The menu's tick follows the switch in the window.
     container.listen(settingsProvider, (_, _) => tray.refresh());
+    // The icon colour always tells what the assistant is doing; a short chime says "heard you".
+    final chime = switch (platform) {
+      HostPlatform.windows => WindowsPcmPlayer(),
+      _ => ProcessPcmPlayer(),
+    };
+    final chimeData = chimePcm();
+    var lastPhase = AssistantPhase.ready;
+    void syncTray() {
+      final on = container.read(settingsProvider).value?.backgroundEnabled;
+      final phase = container.read(assistantControllerProvider).phase;
+      final s = on != true
+          ? TrayState.off
+          : switch (phase) {
+              AssistantPhase.listening => TrayState.heard,
+              AssistantPhase.processing => TrayState.busy,
+              _ => TrayState.armed,
+            };
+      unawaited(tray.setState(s));
+      if (phase == AssistantPhase.listening &&
+          lastPhase != AssistantPhase.listening &&
+          on == true) {
+        unawaited(chime.play(chimeData, 22050));
+      }
+      lastPhase = phase;
+    }
+
+    container.listen(assistantControllerProvider, (_, _) => syncTray());
+    container.listen(settingsProvider, (_, _) => syncTray());
+    syncTray();
   }
   runApp(
     UncontrolledProviderScope(
