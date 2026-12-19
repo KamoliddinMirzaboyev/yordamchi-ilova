@@ -9,6 +9,7 @@ import 'package:yordamchi/core/contacts_repository.dart';
 import 'package:yordamchi/core/app_launcher.dart';
 import 'package:voice/voice.dart';
 import 'package:yordamchi/core/dialer.dart';
+import 'package:yordamchi/core/online_info.dart';
 import 'package:yordamchi/core/message_reader.dart';
 import 'package:yordamchi/core/sms_sender.dart';
 import 'package:yordamchi/core/system_controls.dart';
@@ -187,13 +188,25 @@ class FakeBridge implements BackgroundBridge {
   /// The user tapped outside the card.
   void dismiss() => _dismissals.add(null);
 
+  final _ticks = StreamController<void>.broadcast();
+  final _stopPressed = StreamController<void>.broadcast();
+
+  /// The service's heartbeat.
+  void tick() => _ticks.add(null);
+  void pressStop() => _stopPressed.add(null);
+
+  @override
+  Stream<void> get ticks => _ticks.stream;
+
+  @override
+  Stream<void> get stopPressed => _stopPressed.stream;
+
   @override
   Stream<void> get dismissals => _dismissals.stream;
   int starts = 0;
   int stops = 0;
   bool startResult = true;
   final List<({String title, String text})> statuses = [];
-  final List<BeepKind> beeps = [];
   int batteryOpened = 0;
   final List<({String status, String text, OverlayMode mode})> overlays = [];
   final List<double> levels = [];
@@ -226,11 +239,6 @@ class FakeBridge implements BackgroundBridge {
     required String text,
   }) async {
     statuses.add((title: title, text: text));
-  }
-
-  @override
-  Future<void> beep(BeepKind kind) async {
-    beeps.add(kind);
   }
 
   @override
@@ -268,6 +276,22 @@ class FakeBridge implements BackgroundBridge {
   Future<void> overlayLevel(double level) async {
     levels.add(level);
   }
+
+  int screenWakes = 0;
+
+  @override
+  Future<void> wakeScreen() async {
+    screenWakes++;
+  }
+
+  bool otherRecording = false;
+  List<double>? location;
+
+  @override
+  Future<List<double>?> lastLocation() async => location;
+
+  @override
+  Future<bool> otherAppRecording() async => otherRecording;
 
   @override
   Future<void> overlayHide() async {
@@ -321,6 +345,38 @@ class FakeAppLauncher implements AppLauncher {
     return result;
   }
 
+  final List<Uri> urls = [];
+
+  @override
+  Future<bool> openUrl(Uri url) async {
+    urls.add(url);
+    return result;
+  }
+
+  final List<String> folders = [];
+  String? folderResult = 'Desktop';
+
+  @override
+  Future<String?> openFolder(String name) async {
+    folders.add(name);
+    return folderResult;
+  }
+
+  final reminders = <(DateTime, String)>[];
+  int screenshots = 0;
+
+  @override
+  Future<bool> scheduleReminder(DateTime when, String text) async {
+    reminders.add((when, text));
+    return result;
+  }
+
+  @override
+  Future<bool> takeScreenshot() async {
+    screenshots++;
+    return result;
+  }
+
   @override
   Future<int> closeAllApps() async {
     closed++;
@@ -342,10 +398,30 @@ class FakeSystemControls implements SystemControls {
     return ok;
   }
 
+  final List<bool> panelStates = [];
+  bool automate = false;
+  int automationOpened = 0;
+
   @override
-  Future<bool> openPanel(SystemTarget target) async {
+  Future<bool> openPanel(SystemTarget target, {bool on = true}) async {
     panels.add(target);
+    panelStates.add(on);
     return ok;
+  }
+
+  @override
+  Future<bool> canAutomate() async => automate;
+
+  /// What the accessibility helper reports after a switch.
+  bool automationDone = true;
+
+  @override
+  Future<bool> awaitAutomation() async => automationDone;
+
+  @override
+  Future<bool> openAutomationSettings() async {
+    automationOpened++;
+    return true;
   }
 
   @override
@@ -427,4 +503,29 @@ class FakeDialer implements Dialer {
     calls.add(number);
     return result;
   }
+}
+
+class FakeOnlineInfo implements OnlineInfo {
+  bool offline = false;
+  WeatherInfo weatherNow = const WeatherInfo(
+    temp: -2,
+    min: -6,
+    max: 3,
+    code: 61,
+    rainChance: 70,
+    windKmh: 12,
+  );
+  final rates = <String, double>{'USD': 12150.0, 'EUR': 13300.0, 'UZS': 1.0};
+  City? askedCity;
+  int? askedDay;
+
+  @override
+  Future<WeatherInfo?> weather(City city, int dayOffset) async {
+    askedCity = city;
+    askedDay = dayOffset;
+    return offline ? null : weatherNow;
+  }
+
+  @override
+  Future<double?> rateToUzs(String code) async => offline ? null : rates[code];
 }

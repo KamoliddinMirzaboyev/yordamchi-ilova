@@ -8,6 +8,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nlu/nlu.dart'
     show
         AppResolver,
+        City,
+        Contact,
+        MatchSource,
+        Prayer,
+        cityById,
+        nearestCity,
+        hhmm,
         nextAlarm,
         ContactCandidate,
         ContactResolver,
@@ -20,10 +27,11 @@ import 'package:nlu/nlu.dart'
         WakeWord,
         dateSpoken,
         dateText,
-        timeSpoken,
-        timeText,
+        timeSpokenNice,
+        timeTextNice,
         extractMessageBody;
 
+import '../../core/app_launcher.dart' show webSearchUri;
 import '../../core/audio_source.dart';
 import '../../core/energy_gate.dart';
 import '../../core/permissions.dart';
@@ -32,6 +40,7 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:voice/voice.dart';
 
 import '../../core/providers.dart';
+import '../info/info_answers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/system_controls.dart';
 import '../settings/settings_controller.dart';
@@ -89,6 +98,7 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   void _onAudio(Float32List chunk) {
+    _lastAudio = _now();
     if (_muted) {
       return; // our own voice is playing
     }
@@ -114,6 +124,114 @@ class AssistantController extends Notifier<AssistantState> {
     }
   }
 
+  // ---- watchdog ------------------------------------------------------------
+  // The assistant must never go deaf. The foreground service calls [checkHealth] every few
+  // seconds; anything stuck (no audio arriving, a command that never ends, waiting for
+  // the wake word without listening) is put right here.
+  DateTime _lastAudio = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Last chunk with any sound in it. A real microphone is never exactly 0; all-zero audio means
+  /// Android silenced us (another app took the microphone, or the system cut us off).
+  DateTime _lastSound = DateTime.fromMillisecondsSinceEpoch(0);
+  static const _silencedMax = Duration(seconds: 6);
+
+  void _noteSound(Float32List chunk) {
+    for (final v in chunk) {
+      if (v != 0) {
+        _lastSound = _now();
+        return;
+      }
+    }
+  }
+
+  DateTime? _listenStarted;
+  DateTime? _notArmedSince;
+  bool _healing = false;
+  static const _audioStall = Duration(seconds: 4);
+  static const _listenMax = Duration(seconds: 25);
+  static const _listenSilentMax = Duration(seconds: 10);
+  static const _notArmedMax = Duration(seconds: 8);
+
+  DateTime _now() => ref.read(clockProvider)();
+
+  static void _log(String m) => debugPrint('YWAKE $m');
+
+  Future<void> checkHealth() async {
+    if (_healing) {
+      return;
+    }
+    _healing = true;
+    try {
+      await _checkHealth();
+    } on Object catch (e) {
+      _log('watchdog error: $e');
+    } finally {
+      _healing = false;
+    }
+  }
+
+  Future<void> _checkHealth() async {
+    final s = ref.read(settingsProvider).value;
+    if (s == null || !s.backgroundEnabled || !s.wakeEnabled) {
+      return;
+    }
+    final now = _now();
+    switch (state.phase) {
+      case AssistantPhase.armed:
+        _notArmedSince = null;
+        if (now.difference(_lastAudio) > _audioStall) {
+          // The microphone stopped delivering (taken away by another app or the system).
+          _log('microphone silent while armed: restarting it');
+          await _stopWake();
+          await syncWake();
+        } else if (now.difference(_lastSound) > _silencedMax) {
+          // Audio arrives but it is digital silence: Android silenced our recording.
+          if (await ref.read(backgroundBridgeProvider).otherAppRecording()) {
+            return; // a call or a voice message has the microphone: never fight it
+          }
+          _log('microphone silenced with nobody else recording: restarting it');
+          await _stopWake();
+          await syncWake();
+        }
+      case AssistantPhase.listening:
+        _notArmedSince = null;
+        final started = _listenStarted ?? now;
+        final heard = _answering ? _answerText : state.transcript;
+        if (now.difference(started) > _listenMax ||
+            (heard.isEmpty && now.difference(started) > _listenSilentMax) ||
+            now.difference(_lastAudio) > _audioStall) {
+          _log('command stuck in listening: ending it');
+          await _end();
+        }
+      case AssistantPhase.ready:
+        if (_beginning || _ending) {
+          _notArmedSince = null;
+          return;
+        }
+        final since = _notArmedSince ??= now;
+        if (now.difference(since) > _notArmedMax) {
+          _log('not listening for the wake word: re-arming');
+          _notArmedSince = null;
+          _speaking = null;
+          if (_wakeMode) {
+            _wakeHit = false;
+            await _stopWake(); // release the old microphone session first
+          }
+          await syncWake();
+        }
+      case AssistantPhase.processing:
+        final since = _notArmedSince ??= now;
+        if (now.difference(since) > const Duration(seconds: 30)) {
+          _log('stuck processing: back to ready');
+          _notArmedSince = null;
+          _ending = false;
+          state = state.copyWith(phase: AssistantPhase.ready);
+        }
+      case AssistantPhase.loadingModel || AssistantPhase.modelError:
+        break;
+    }
+  }
+
   // ---- wake-word mode: the recognizer runs on the open microphone and the text is
   // checked for "Hey <name>". A session is restarted on every pause (or every
   // [_wakeSessionLimit]) so memory and CPU stay flat.
@@ -124,6 +242,10 @@ class AssistantController extends Notifier<AssistantState> {
   bool _wakeMode = false;
   bool _wakeHit = false;
   bool _restarting = false;
+
+  /// Audio heard while the wake session restarts: given to the new session, so a
+  /// "Hey Jimi" said right after other speech is not lost.
+  final List<Float32List> _heldWhileRestarting = [];
   WakeWord? _wake;
   String? _wakeName;
   String _wakeLanguage = 'uz-Cyrl';
@@ -237,6 +359,18 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> openSettings() => _permissions.openSettings();
 
   Future<void> _begin({required bool answering}) async {
+    _beginning = true;
+    try {
+      await _beginInner(answering: answering);
+    } finally {
+      _beginning = false;
+    }
+  }
+
+  /// A command is being started (its question may still be spoken): the watchdog waits.
+  bool _beginning = false;
+
+  Future<void> _beginInner({required bool answering}) async {
     if (answering) {
       final prompt = state.callPrompt;
       if (prompt != null) {
@@ -275,6 +409,8 @@ class AssistantController extends Notifier<AssistantState> {
           }
         });
       }
+      _listenStarted = _now();
+      _lastAudio = _now();
       state = state.copyWith(
         phase: AssistantPhase.listening,
         permission: permission,
@@ -310,9 +446,10 @@ class AssistantController extends Notifier<AssistantState> {
     }
     // After a wake word the command is whatever follows it.
     // (A session restarted after the phrase has no prefix: then the whole text is the command.)
-    final text = _wakeMode
-        ? (_wake?.match(r.text)?.remainder ?? r.text)
-        : r.text;
+    final text = _wakeMode ? _afterWake(r.text) : r.text;
+    if (kDebugMode && _wakeMode) {
+      debugPrint('YWAKE command text "$text" (from "${r.text}")');
+    }
     if (text != _lastHeard) {
       _lastHeard = text;
       _textStill
@@ -350,9 +487,38 @@ class AssistantController extends Notifier<AssistantState> {
 
   // ---- wake word -------------------------------------------------------
 
+  /// Words of the wake phrase at the start of the session that heard it ("Ҳей жима" = 2).
+  /// Later results of that session may spell the name differently ("Ҳей жимаю...") and no
+  /// longer match: the phrase must still not count as the command.
+  int _wakeWords = 0;
+
+  static List<String> _words(String text) =>
+      normalize(text).split(' ').where((w) => w.isNotEmpty).toList();
+
+  String _afterWake(String text) {
+    final m = _wake?.match(text);
+    if (m != null) {
+      return m.remainder;
+    }
+    final words = _words(text);
+    return words.length <= _wakeWords
+        ? ''
+        : words.sublist(_wakeWords).join(' ');
+  }
+
   /// Starts or stops the quiet wake-word listening to match the settings.
   /// Called after loading, after settings change and after every command.
-  Future<void> syncWake() async {
+  Future<void> syncWake() {
+    // One at a time: a settings change (a new wake name) and the watchdog may both call this;
+    // run side by side they would open the microphone or the recognizer twice.
+    final next = _syncing.then((_) => _syncWake());
+    _syncing = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _syncing = Future.value();
+
+  Future<void> _syncWake() async {
     final settings = ref.read(settingsProvider).value;
     final want =
         settings != null &&
@@ -370,7 +536,8 @@ class AssistantController extends Notifier<AssistantState> {
       await _stopWake(); // the name changed: listen for the new one
     }
     if (_speaking != null) {
-      await _speaking; // do not listen to our own voice
+      // Do not listen to our own voice; but never wait forever for it.
+      await _speaking!.timeout(const Duration(seconds: 20), onTimeout: () {});
       _speaking = null;
     }
     if (!_wakeMode && state.phase == AssistantPhase.ready) {
@@ -387,21 +554,40 @@ class AssistantController extends Notifier<AssistantState> {
       _wakeMode = true;
       _wakeHit = false;
       _ending = false;
+      _lastAudio = _now();
+      _lastSound = _now();
+      _log('armed ("Hey $name")');
       state = state.copyWith(phase: AssistantPhase.armed, clearError: true);
       _gate.reset();
       _bindWakeSession();
       _audioSub = audio.listen(_onWakeAudio, onError: _onError);
     } on Object catch (e) {
       _wakeMode = false;
+      _log(
+        'wake start failed: $e',
+      ); // e.g. a call holds the microphone; the watchdog retries
+      try {
+        await _audio.stop();
+      } on Object {
+        // nothing was started
+      }
       state = state.copyWith(phase: AssistantPhase.ready, error: e.toString());
     }
   }
 
   /// While waiting for the wake word the recognizer only hears audio that sounds like speech.
   void _onWakeAudio(Float32List chunk) {
-    if (!_wakeMode || _wakeHit || _restarting) {
+    _lastAudio = _now();
+    _noteSound(chunk);
+    if (!_wakeMode || _wakeHit) {
       if (_wakeHit) {
         _onAudio(chunk);
+      }
+      return;
+    }
+    if (_restarting) {
+      if (_heldWhileRestarting.length < 200) {
+        _heldWhileRestarting.add(chunk);
       }
       return;
     }
@@ -417,6 +603,10 @@ class AssistantController extends Notifier<AssistantState> {
   }
 
   void _bindWakeSession() {
+    if (_wakeHit) {
+      _wakeWords =
+          0; // a session started after the phrase holds only the command
+    }
     final results = _recognizer.start(language: _wakeLanguage);
     _wakeSession
       ..reset()
@@ -441,6 +631,10 @@ class AssistantController extends Notifier<AssistantState> {
       );
     }
     if (_wake?.match(r.text) != null) {
+      _log('wake word: "${r.text}"');
+      final m = _wake!.match(r.text)!;
+      _wakeWords = _words(r.text).length - _words(m.remainder).length;
+      _listenStarted = _now();
       _wakeHit = true;
       _lastHeard = '';
       _textStill
@@ -470,6 +664,9 @@ class AssistantController extends Notifier<AssistantState> {
         _greetTimer = Timer(_greetAfter, _greet);
       }
       return;
+    }
+    if (r.text.trim().isNotEmpty && (r.isFinal || r.endOfTurn)) {
+      _log('heard (no wake word): "${r.text}"');
     }
     if (r.endOfTurn || _wakeSession.elapsed > _wakeSessionLimit) {
       unawaited(_restartWakeSession());
@@ -522,6 +719,9 @@ class AssistantController extends Notifier<AssistantState> {
     } finally {
       _restarting = false;
     }
+    final held = List<Float32List>.of(_heldWhileRestarting);
+    _heldWhileRestarting.clear();
+    held.forEach(_onWakeAudio);
   }
 
   Future<void> _stopWake() async {
@@ -531,6 +731,11 @@ class AssistantController extends Notifier<AssistantState> {
     _wakeMode = false;
     _wakeHit = false;
     _commandTimer?.cancel();
+    // A session restart in progress would bind a new recognizer session after this stop.
+    for (var i = 0; _restarting && i < 30; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    _heldWhileRestarting.clear();
     await _resultsSub?.cancel();
     _resultsSub = null;
     await _audioSub?.cancel();
@@ -551,6 +756,15 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     _ending = true;
+    try {
+      await _endInner();
+    } finally {
+      // Must not stay set: the watchdog waits while it is, and would never re-arm.
+      _ending = false;
+    }
+  }
+
+  Future<void> _endInner() async {
     _commandTimer?.cancel();
     _greetTimer?.cancel();
     final released = Stopwatch()..start();
@@ -612,9 +826,32 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     final intent = state.intent;
+    _log('command "${state.transcript}" -> ${intent?.type.name}');
+    if (intent != null &&
+        _needsPhone(intent) &&
+        !(await ref.read(featuresProvider.future)).phone) {
+      _prompt(CallPromptKind.phoneOnly);
+      return;
+    }
+    await _dispatch(intent);
+  }
+
+  int _misses = 0;
+
+  /// Runs one understood command (also used when the user repeats after "tushunmadim").
+  Future<void> _dispatch(Intent? intent) async {
+    if (intent != null && intent.type != IntentType.unknown) {
+      _misses = 0;
+    }
     switch (intent?.type) {
+      case IntentType.call when intent!.phoneNumber != null:
+        await _dialDictated(intent.phoneNumber!);
       case IntentType.call:
         await _findContact(intent!.contactQuery, sms: false);
+      case IntentType.setReminder:
+        await _setReminder(intent!);
+      case IntentType.screenshot:
+        await _screenshot();
       case IntentType.sendMessage:
         _smsContact = null;
         _viaTelegram = intent!.messageApp == 'telegram';
@@ -630,8 +867,8 @@ class AssistantController extends Notifier<AssistantState> {
         _prompt(
           CallPromptKind.timeIs,
           const [],
-          timeText(now),
-          timeSpoken(now),
+          timeTextNice(now),
+          timeSpokenNice(now),
         );
       case IntentType.tellDate:
         final now = ref.read(clockProvider)();
@@ -658,10 +895,41 @@ class AssistantController extends Notifier<AssistantState> {
         _prompt(CallPromptKind.appsClosed, const [], '$n');
       case IntentType.playVideo:
         await _playVideo(intent!.searchQuery);
+      case IntentType.openFolder:
+        await _openFolder(intent!.searchQuery);
+      case IntentType.openWebsite || IntentType.webSearch:
+        await _openWeb(intent!);
+      case IntentType.tellWeather:
+        await _tellWeather(intent!.dayOffset ?? 0);
+      case IntentType.tellPrayer:
+        await _tellPrayer(intent!.prayer);
+      case IntentType.convertCurrency:
+        await _convertCurrency(intent!);
+      case IntentType.cancel:
+        // "Hayr": the card goes away and the assistant waits for the wake word again.
+        _answering = false;
+        _hush();
+        state = state.copyWith(clearResult: true, clearCallPrompt: true);
+      case IntentType.unknown:
+        await _notUnderstood();
       default:
         break;
     }
   }
+
+  /// Commands a laptop cannot do: calls, SMS and Telegram chats (no phone book), reading
+  /// notifications, the alarm clock, closing apps, the flashlight and mobile data.
+  static bool _needsPhone(Intent intent) => switch (intent.type) {
+    IntentType.call ||
+    IntentType.sendMessage ||
+    IntentType.readMessages ||
+    IntentType.setAlarm ||
+    IntentType.closeApps => true,
+    IntentType.systemToggle =>
+      intent.systemTarget == SystemTarget.flashlight ||
+          intent.systemTarget == SystemTarget.mobileData,
+    _ => false,
+  };
 
   /// The user answered the open question by voice.
   Future<void> _handleAnswer(String answerText) async {
@@ -707,6 +975,17 @@ class AssistantController extends Notifier<AssistantState> {
         await _begin(answering: true); // not a valid pick: ask again
       case CallPromptKind.noQuery:
         await _findContact(answerText, sms: false);
+      case CallPromptKind.notUnderstood:
+        if (no) {
+          await dismissCall();
+          return;
+        }
+        // The user simply said it again: it is a new command.
+        state = state.copyWith(
+          transcript: displayText(answerText),
+          intent: answer,
+        );
+        await _dispatch(answer);
       case CallPromptKind.appAsk:
         await _openApp(answerText);
       case CallPromptKind.alarmAsk:
@@ -825,12 +1104,219 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     final text = displayText(query);
+    // The phone's helper taps the first video; a laptop's browser just shows the results.
+    final auto =
+        !ref.read(hostPlatformProvider).isDesktop &&
+        await ref.read(systemControlsProvider).canAutomate();
     final ok = await ref.read(appLauncherProvider).searchVideo(text);
     _prompt(
-      ok ? CallPromptKind.videoOpened : CallPromptKind.appFailed,
+      ok
+          ? (auto ? CallPromptKind.videoPlaying : CallPromptKind.videoOpened)
+          : CallPromptKind.appFailed,
       const [],
       text,
     );
+  }
+
+  /// "Desktop papkasini och": the file manager opens the folder named.
+  Future<void> _openFolder(String? query) async {
+    final said = displayText(query ?? '');
+    final opened = said.isEmpty
+        ? null
+        : await ref.read(appLauncherProvider).openFolder(query!);
+    _prompt(
+      opened == null
+          ? CallPromptKind.folderNotFound
+          : CallPromptKind.folderOpened,
+      const [],
+      opened ?? said,
+    );
+  }
+
+  /// "kun.uz ni och", "Google'da ob havo qidir": the browser does the rest.
+  Future<void> _openWeb(Intent intent) async {
+    final words = intent.searchQuery?.trim() ?? '';
+    if (words.isEmpty) {
+      _prompt(CallPromptKind.appFailed);
+      return;
+    }
+    final site = intent.type == IntentType.openWebsite;
+    final ok = await ref
+        .read(appLauncherProvider)
+        .openUrl(site ? Uri.parse('https://$words') : webSearchUri(words));
+    _prompt(
+      ok
+          ? (site
+                ? CallPromptKind.websiteOpened
+                : CallPromptKind.webSearchOpened)
+          : CallPromptKind.appFailed,
+      const [],
+      site ? words : displayText(words),
+    );
+  }
+
+  /// "88 957 66 71 ga telefon qil": the dictated number is shown and confirmed like a contact.
+  Future<void> _dialDictated(String digits) async {
+    final full = digits.length == 9 ? '998$digits' : digits;
+    final nice =
+        '+${full.substring(0, 3)} ${full.substring(3, 5)} ${full.substring(5, 8)} '
+        '${full.substring(8, 10)} ${full.substring(10)}';
+    final candidate = ContactCandidate(
+      contact: Contact(
+        id: 'dictated',
+        displayName: nice,
+        phoneNumber: '+$full',
+      ),
+      score: 1,
+      source: MatchSource.alias,
+      exactName: true,
+    );
+    _prompt(CallPromptKind.confirm, [candidate]);
+    await _begin(answering: true);
+  }
+
+  /// "Soat 8 da dars qilishim kerak": a notification at that time.
+  Future<void> _setReminder(Intent intent) async {
+    final now = ref.read(clockProvider)();
+    final from = intent.dayOffset == 1
+        ? DateTime(
+            now.year,
+            now.month,
+            now.day + 1,
+          ).subtract(const Duration(seconds: 1))
+        : now;
+    final when = nextAlarm(
+      from,
+      intent.hour ?? 0,
+      intent.minute ?? 0,
+      period: intent.dayPeriod,
+    );
+    final note = displayText(intent.messageText ?? '');
+    final text = note.isEmpty ? _l10n.reminderDefault : note;
+    final ok = await ref.read(appLauncherProvider).scheduleReminder(when, text);
+    final day = when.day == now.day && when.month == now.month
+        ? _l10n.dayToday
+        : _l10n.dayTomorrow;
+    _prompt(
+      ok ? CallPromptKind.reminderSet : CallPromptKind.reminderFailed,
+      const [],
+      '$day ${hhmm(when)} — $text',
+    );
+  }
+
+  Future<void> _screenshot() async {
+    // The card must not be in the picture.
+    state = state.copyWith(clearCallPrompt: true);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final ok = await ref.read(appLauncherProvider).takeScreenshot();
+    _prompt(
+      ok ? CallPromptKind.screenshotDone : CallPromptKind.screenshotNeedsHelper,
+    );
+  }
+
+  Future<void> _notUnderstood() async {
+    // Only while the assistant is on its own ("Hey Jimi"): a tap on the button just shows the result.
+    final voiceMode =
+        ref.read(settingsProvider).value?.backgroundEnabled ?? false;
+    if (!voiceMode || state.transcript.trim().isEmpty) {
+      return; // silence: nothing to say
+    }
+    _misses++;
+    if (_misses > 1) {
+      _misses = 0;
+      _prompt(CallPromptKind.giveUp);
+      return;
+    }
+    _prompt(CallPromptKind.notUnderstood);
+    await _begin(
+      answering: true,
+    ); // and listen again: no need to say "Hey Jimi" once more
+  }
+
+  AppLocalizations get _l10n => lookupAppLocalizations(const Locale('uz'));
+
+  /// Where the user is: the saved position (nearest city's name) or the city picked in Settings.
+  City get _city {
+    final s = ref.read(settingsProvider).value;
+    if (s != null && s.useLocation && s.lat != null && s.lon != null) {
+      return nearestCity(s.lat!, s.lon!);
+    }
+    return cityById(s?.cityId);
+  }
+
+  /// Keeps the saved position fresh. [ask]: show the permission dialog (only possible on screen).
+  Future<void> refreshLocation({bool ask = false}) async {
+    final s = ref.read(settingsProvider).value;
+    if (s == null || !s.useLocation) {
+      return;
+    }
+    try {
+      var p = await _permissions.status(AppPermission.location);
+      if (p != PermissionState.granted && ask) {
+        p = await _permissions.request(AppPermission.location);
+      }
+      if (p != PermissionState.granted) {
+        return;
+      }
+      final pos = await ref.read(backgroundBridgeProvider).lastLocation();
+      if (pos != null) {
+        await ref
+            .read(settingsProvider.notifier)
+            .change((c) => c.copyWith(lat: pos[0], lon: pos[1]));
+      }
+    } on Object {
+      // No position is not an error: the picked city is used.
+    }
+  }
+
+  Future<void> _tellWeather(int dayOffset) async {
+    await refreshLocation();
+    final w = await ref.read(onlineInfoProvider).weather(_city, dayOffset);
+    if (w == null) {
+      _prompt(CallPromptKind.noInternet);
+      return;
+    }
+    final a = weatherAnswer(_l10n, _city, dayOffset, w);
+    _prompt(CallPromptKind.weatherIs, const [], a.text, a.spoken);
+  }
+
+  Future<void> _tellPrayer(Prayer? prayer) async {
+    await refreshLocation();
+    final intent = state.intent;
+    final whole =
+        intent != null &&
+        prayer == null &&
+        !intent.normalizedText.contains('keyingi') &&
+        !intent.normalizedText.contains('navbatdagi');
+    final a = prayerAnswer(
+      _l10n,
+      _city,
+      ref.read(clockProvider)(),
+      prayer: prayer,
+      all: whole,
+    );
+    _prompt(CallPromptKind.prayerIs, const [], a.text, a.spoken);
+  }
+
+  Future<void> _convertCurrency(Intent intent) async {
+    final from = intent.currency ?? 'USD';
+    final to = intent.toCurrency ?? 'UZS';
+    final info = ref.read(onlineInfoProvider);
+    final rateFrom = await info.rateToUzs(from);
+    final rateTo = await info.rateToUzs(to);
+    if (rateFrom == null || rateTo == null) {
+      _prompt(CallPromptKind.noInternet);
+      return;
+    }
+    final a = currencyAnswer(
+      _l10n,
+      intent.amount ?? 1,
+      from,
+      to,
+      rateFrom,
+      rateTo,
+    );
+    _prompt(CallPromptKind.currencyIs, const [], a.text, a.spoken);
   }
 
   /// "Telegramni och": no confirmation, opening an app is harmless.
@@ -865,12 +1351,20 @@ class AssistantController extends Notifier<AssistantState> {
       );
       return;
     }
-    // Wi-Fi, Bluetooth, hotspot: Android only lets the user flip these.
-    final ok = await controls.openPanel(target);
+    // Wi-Fi, Bluetooth, hotspot, mobile data: Android only lets the user flip these. The
+    // accessibility helper (when on) flips the switch itself; "yoqildi" is said only once it has.
+    final auto = await controls.canAutomate();
+    final ok = await controls.openPanel(target, on: on);
+    final done = ok && auto && await controls.awaitAutomation();
+    if (!ok && ref.read(hostPlatformProvider).isDesktop) {
+      // A laptop switches the radio itself: there is no settings page that failed to open.
+      _prompt(CallPromptKind.switchFailed, const [], target.name);
+      return;
+    }
     _prompt(
       ok ? CallPromptKind.panelOpened : CallPromptKind.panelFailed,
       const [],
-      '${target.name}:${on ? 1 : 0}',
+      '${target.name}:${on ? 1 : 0}${done ? ':auto' : ''}',
     );
   }
 
@@ -966,12 +1460,18 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     if (_viaTelegram) {
-      // Telegram has no "send" call for other apps: the chat opens with the text typed in.
+      // Telegram has no "send" call for other apps: the chat opens with the text typed in,
+      // and the accessibility helper (when on) presses "send".
+      final auto = await ref.read(systemControlsProvider).canAutomate();
       final ok = await ref
           .read(appLauncherProvider)
           .openTelegramChat(number, body);
       _prompt(
-        ok ? CallPromptKind.telegramOpened : CallPromptKind.telegramFailed,
+        ok
+            ? (auto
+                  ? CallPromptKind.telegramSent
+                  : CallPromptKind.telegramOpened)
+            : CallPromptKind.telegramFailed,
         [contact],
         body,
       );

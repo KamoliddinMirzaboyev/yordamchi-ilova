@@ -23,6 +23,14 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.setAlarm => l10n.intentSetAlarm,
       nlu.IntentType.closeApps => l10n.intentCloseApps,
       nlu.IntentType.playVideo => l10n.intentPlayVideo,
+      nlu.IntentType.openWebsite => l10n.intentOpenWebsite,
+      nlu.IntentType.openFolder => l10n.intentOpenFolder,
+      nlu.IntentType.webSearch => l10n.intentWebSearch,
+      nlu.IntentType.setReminder => l10n.intentSetReminder,
+      nlu.IntentType.screenshot => l10n.intentScreenshot,
+      nlu.IntentType.convertCurrency => l10n.intentConvertCurrency,
+      nlu.IntentType.tellWeather => l10n.intentTellWeather,
+      nlu.IntentType.tellPrayer => l10n.intentTellPrayer,
       nlu.IntentType.unknown => l10n.intentUnknown,
     };
 
@@ -76,16 +84,32 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.alarmSet => l10n.alarmSet(prompt.messageText ?? ''),
     CallPromptKind.alarmFailed => l10n.alarmFailed,
     CallPromptKind.appsClosed => l10n.appsClosed,
+    CallPromptKind.reminderSet => l10n.reminderSet(prompt.messageText ?? ''),
+    CallPromptKind.reminderFailed => l10n.reminderFailed,
+    CallPromptKind.screenshotDone => l10n.screenshotDone,
+    CallPromptKind.screenshotNeedsHelper => l10n.screenshotNeedsHelper,
     CallPromptKind.videoAsk => l10n.videoAsk,
     CallPromptKind.videoOpened => l10n.videoOpened(prompt.messageText ?? ''),
     CallPromptKind.telegramOpened => l10n.telegramOpened(name),
     CallPromptKind.telegramFailed => l10n.telegramFailed,
+    CallPromptKind.telegramSent => l10n.telegramSent(name),
+    CallPromptKind.videoPlaying => l10n.videoPlaying(prompt.messageText ?? ''),
     CallPromptKind.cameraPhoto => l10n.cameraPhoto,
     CallPromptKind.cameraVideo => l10n.cameraVideo,
     CallPromptKind.flashOn => l10n.flashOn,
     CallPromptKind.flashOff => l10n.flashOff,
     CallPromptKind.flashFailed => l10n.flashFailed,
     CallPromptKind.panelOpened => switch (prompt.messageText) {
+      'wifi:1:auto' => l10n.autoWifiOn,
+      'wifi:0:auto' => l10n.autoWifiOff,
+      'bluetooth:1:auto' => l10n.autoBluetoothOn,
+      'bluetooth:0:auto' => l10n.autoBluetoothOff,
+      'hotspot:1:auto' => l10n.autoHotspotOn,
+      'hotspot:0:auto' => l10n.autoHotspotOff,
+      'mobileData:1:auto' => l10n.autoDataOn,
+      'mobileData:0:auto' => l10n.autoDataOff,
+      'mobileData:1' => l10n.panelDataOn,
+      'mobileData:0' => l10n.panelDataOff,
       'wifi:1' => l10n.panelWifiOn,
       'wifi:0' => l10n.panelWifiOff,
       'bluetooth:1' => l10n.panelBluetoothOn,
@@ -98,8 +122,27 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.lockNeedsAdmin => l10n.lockNeedsAdmin,
     CallPromptKind.lockFailed => l10n.lockFailed,
     CallPromptKind.messagesRead => prompt.messageText ?? '',
-    CallPromptKind.timeIs || CallPromptKind.dateIs => prompt.messageText ?? '',
+    CallPromptKind.timeIs ||
+    CallPromptKind.dateIs ||
+    CallPromptKind.weatherIs ||
+    CallPromptKind.prayerIs ||
+    CallPromptKind.currencyIs => prompt.messageText ?? '',
+    CallPromptKind.noInternet => l10n.noInternet,
+    CallPromptKind.notUnderstood => l10n.notUnderstood,
+    CallPromptKind.giveUp => l10n.giveUp,
     CallPromptKind.noMessages => l10n.noMessages,
     CallPromptKind.needsListener => l10n.needsListener,
+    CallPromptKind.phoneOnly => l10n.phoneOnly,
+    CallPromptKind.switchFailed => l10n.switchFailed,
+    CallPromptKind.folderOpened => l10n.folderOpened(prompt.messageText ?? ''),
+    CallPromptKind.folderNotFound => l10n.folderNotFound(
+      prompt.messageText ?? '',
+    ),
+    CallPromptKind.websiteOpened => l10n.websiteOpened(
+      prompt.messageText ?? '',
+    ),
+    CallPromptKind.webSearchOpened => l10n.webSearchOpened(
+      prompt.messageText ?? '',
+    ),
   };
 }

@@ -10,7 +10,7 @@ class AppLocalizationsUz extends AppLocalizations {
   AppLocalizationsUz([String locale = 'uz']) : super(locale);
 
   @override
-  String get appTitle => 'Yordamchi';
+  String get appTitle => 'Koma Asist';
 
   @override
   String get statusLoadingModel => 'Model yuklanmoqda…';
@@ -82,7 +82,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get micPermissionBody =>
-      'Buyruqlaringizni eshitish uchun Yordamchi mikrofondan foydalanadi. Ovoz telefondan chiqib ketmaydi.';
+      'Buyruqlaringizni eshitish uchun Koma Asist mikrofondan foydalanadi. Ovoz telefondan chiqib ketmaydi.';
 
   @override
   String get micPermissionDeniedForever =>
@@ -118,7 +118,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get aliasesEmptyBody =>
-      'Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Yordamchi kerakli kontaktni topadi.';
+      'Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Koma Asist kerakli kontaktni topadi.';
 
   @override
   String get aliasAdd => 'Taxallus qo\'shish';
@@ -247,7 +247,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsBackgroundHelp =>
-      'Doimiy bildirishnoma ko\'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Yordamchi\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.';
+      'Doimiy bildirishnoma ko\'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Koma Asist\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.';
 
   @override
   String get settingsBackgroundNeedsMic =>
@@ -258,7 +258,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsBatteryHelp =>
-      'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Yordamchini istisnolar ro\'yxatiga qo\'shing.';
+      'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Koma Asistni istisnolar ro\'yxatiga qo\'shing.';
 
   @override
   String get permissionPhone => 'Qo\'ng\'iroq qilish';
@@ -317,7 +317,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsWakeHelp =>
-      'Fonda ishlash yoqilgan bo\'lsa, Yordamchi doim eshitib turadi va chaqiriq so\'zini kutadi. Bu batareyani ko\'proq sarflaydi.';
+      'Fonda ishlash yoqilgan bo\'lsa, Koma Asist doim eshitib turadi va chaqiriq so\'zini kutadi. Bu batareyani ko\'proq sarflaydi.';
 
   @override
   String get settingsWakeName => 'Chaqiriq nomi';
@@ -449,6 +449,13 @@ class AppLocalizationsUz extends AppLocalizations {
   String get panelHotspotOff => 'Faol nuqtani o\'chiring — sozlamalar ochildi.';
 
   @override
+  String get panelDataOn => 'Mobil internetni yoqing — sozlamalar ochildi.';
+
+  @override
+  String get panelDataOff =>
+      'Mobil internetni o\'chiring — sozlamalar ochildi.';
+
+  @override
   String get panelFailed => 'Sozlamalarni ochib bo\'lmadi.';
 
   @override
@@ -467,14 +474,14 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get needsListener =>
-      'Xabarlarni o\'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.';
+      'Xabarlarni o\'qish uchun «Koma Asist» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.';
 
   @override
   String get settingsVoice => 'Ovozli javob';
 
   @override
   String get settingsVoiceHelp =>
-      'Yordamchi javoblarini o\'zbekcha ovozda aytib beradi (internetsiz).';
+      'Koma Asist javoblarini o\'zbekcha ovozda aytib beradi (internetsiz).';
 
   @override
   String get intentTellTime => 'Soat nechi';
@@ -490,7 +497,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get onbIntro =>
-      'Yordamchi to\'liq ishlashi uchun quyidagi ruxsatlar kerak. Hammasini birdan bering — keyin sozlamalardan o\'zgartirish mumkin.';
+      'Koma Asist to\'liq ishlashi uchun quyidagi ruxsatlar kerak. Hammasini birdan bering — keyin sozlamalardan o\'zgartirish mumkin.';
 
   @override
   String get onbGrantAll => 'Hammasiga ruxsat berish';
@@ -550,7 +557,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get onbBatteryWhy =>
-      'Android ilovani uxlatib qo\'ymasligi uchun. Samsungda: Sozlamalar → Batareya → Fon cheklovlari → «Uxlamaydigan ilovalar» ga ham qo\'shing.';
+      'Android ilovani uxlatib qo\'ymasligi uchun. Ochilgan sahifada: Batareya → «Cheklanmagan» ni tanlang.';
 
   @override
   String get onbListener => 'Xabarlarni o\'qish (bildirishnomalar orqali)';
@@ -564,6 +571,13 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get onbAdminWhy =>
       '«Telefonni qulfla» uchun. Faqat ekranni qulflaydi.';
+
+  @override
+  String get onbAuto => 'Buyruqni oxiriga yetkazish (maxsus imkoniyatlar)';
+
+  @override
+  String get onbAutoWhy =>
+      'Wi-Fi/Bluetoothni o\'zi yoqib-o\'chiradi, Telegramda «Yuborish»ni o\'zi bosadi, YouTube\'da qo\'shiqni o\'zi qo\'yadi. Ro\'yxatdan «Koma Asist»ni tanlab, yoqing.';
 
   @override
   String get smsComposeOpened =>
@@ -581,14 +595,14 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get settingsVoiceSample =>
-      'Salom, men Yordamchiman. Sizni eshityapman.';
+      'Salom, men Koma Asistman. Sizni eshityapman.';
 
   @override
   String get helpTitle => 'Yordam';
 
   @override
   String get helpIntro =>
-      'Yordamchi — internetsiz ishlaydigan o\'zbekcha ovozli yordamchi. «Hey Jimi» deng va buyruq bering.';
+      'Koma Asist — internetsiz ishlaydigan o\'zbekcha ovozli yordamchi. «Hey Jimi» deng va buyruq bering.';
 
   @override
   String get helpHowTitle => 'Qanday ishlatiladi';
@@ -630,7 +644,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get helpPhoneBody =>
-      '«Fonarni yoq» / «Fonarni o\'chir»\n«Wi-Fi ni yoq», «Bluetoothni o\'chir», «Faol nuqtani yoq» — Android o\'zi yoqishga ruxsat bermaydi, shuning uchun kerakli oyna ochiladi.\n«Telefonni qulfla» — ekranni qulflaydi (faqat to\'liq versiyada).';
+      '«Fonarni yoq» / «Fonarni o\'chir»\n«Wi-Fi ni yoq», «Bluetoothni o\'chir», «Mobil faol nuqtani yoq», «Internetni o\'chir» — «Buyruqni oxiriga yetkazish» yoqilgan bo\'lsa, kalitni o\'zi yoqib-o\'chiradi va «yoqildi» deb aytadi; aks holda kerakli oyna ochiladi.\n«Telefonni qulfla» — ekranni qulflaydi (faqat to\'liq versiyada).';
 
   @override
   String get helpInfoTitle => 'Vaqt va sana';
@@ -670,7 +684,7 @@ class AppLocalizationsUz extends AppLocalizations {
   String get introSkip => 'O\'tkazib yuborish';
 
   @override
-  String get intro1Title => 'Yordamchiga salom';
+  String get intro1Title => 'Koma Asistga salom';
 
   @override
   String get intro1Body =>
@@ -740,6 +754,40 @@ class AppLocalizationsUz extends AppLocalizations {
   String get telegramFailed => 'Telegram topilmadi yoki ochilmadi.';
 
   @override
+  String telegramSent(String name) {
+    return 'Telegramda yuborilmoqda: $name.';
+  }
+
+  @override
+  String videoPlaying(String name) {
+    return 'YouTube\'da «$name» qo\'yilmoqda…';
+  }
+
+  @override
+  String get autoWifiOn => 'Wi-Fi yoqildi.';
+
+  @override
+  String get autoWifiOff => 'Wi-Fi o\'chirildi.';
+
+  @override
+  String get autoBluetoothOn => 'Bluetooth yoqildi.';
+
+  @override
+  String get autoBluetoothOff => 'Bluetooth o\'chirildi.';
+
+  @override
+  String get autoHotspotOn => 'Faol nuqta yoqildi.';
+
+  @override
+  String get autoHotspotOff => 'Faol nuqta o\'chirildi.';
+
+  @override
+  String get autoDataOn => 'Mobil internet yoqildi.';
+
+  @override
+  String get autoDataOff => 'Mobil internet o\'chirildi.';
+
+  @override
   String get helpAlarmTitle => 'Budilnik';
 
   @override
@@ -752,4 +800,280 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get helpMediaBody =>
       '«YouTube\'dan Sherali Jo\'rayevni qo\'yib ber» — YouTube\'da qidiradi, videoni o\'zingiz tanlaysiz.\n«Telegramda Inomjonga salom deb yozib yubor» — Telegram suhbati ochiladi va matn yozilgan bo\'ladi, «Yuborish» tugmasini o\'zingiz bosasiz.\n«Barcha ilovalarni yop» — fondagi ilovalarni to\'xtatadi.';
+
+  @override
+  String get phoneOnly =>
+      'Bu buyruq faqat telefonda ishlaydi. Kompyuterda: ilovani ochish, YouTube, soat va sana, ekranni qulflash, Wi-Fi va Bluetooth.';
+
+  @override
+  String get settingsBackgroundDesktop => '«Hey Jimi» ni tinglasin';
+
+  @override
+  String get settingsBackgroundDesktopHelp =>
+      'Oyna ochiq (yoki yig\'ilgan) turganda mikrofon uyg\'otuvchi so\'zni kutadi. Hammasi kompyuterning o\'zida, internetsiz.';
+
+  @override
+  String get desktopPhoneOnlyNote =>
+      'Qo\'ng\'iroq, SMS, kontaktlar, xabarlarni o\'qish, chiroq va budilnik faqat telefonda ishlaydi.';
+
+  @override
+  String get switchFailed =>
+      'Kompyuter buni o\'zgartirmadi: qurilma yo\'q yoki tizim ruxsat bermadi.';
+
+  @override
+  String get intentOpenWebsite => 'Saytni ochish';
+
+  @override
+  String get intentWebSearch => 'Internetda qidirish';
+
+  @override
+  String websiteOpened(String site) {
+    return '$site ochildi.';
+  }
+
+  @override
+  String webSearchOpened(String query) {
+    return '«$query» qidirilyapti.';
+  }
+
+  @override
+  String get intentOpenFolder => 'Papkani ochish';
+
+  @override
+  String folderOpened(String name) {
+    return '«$name» papkasi ochildi.';
+  }
+
+  @override
+  String folderNotFound(String name) {
+    return '«$name» papkasi topilmadi.';
+  }
+
+  @override
+  String get listenSwitch => 'Tinglash';
+
+  @override
+  String get listenOnHint =>
+      '«Hey Jimi» doim tinglanmoqda. O\'chirish uchun bosing.';
+
+  @override
+  String get listenOffHint => 'Tinglash o\'chirilgan. Yoqish uchun bosing.';
+
+  @override
+  String get trayOpen => 'Oynani ochish';
+
+  @override
+  String get trayListening => '«Hey Jimi» ni tinglash';
+
+  @override
+  String get trayQuit => 'Chiqish';
+
+  @override
+  String get dayToday => 'bugun';
+
+  @override
+  String get dayTomorrow => 'ertaga';
+
+  @override
+  String get skyClear => 'havo ochiq';
+
+  @override
+  String get skyPartly => 'qisman bulutli';
+
+  @override
+  String get skyCloudy => 'bulutli';
+
+  @override
+  String get skyFog => 'tumanli';
+
+  @override
+  String get skyDrizzle => 'mayda yomg\'ir';
+
+  @override
+  String get skyRain => 'yomg\'irli';
+
+  @override
+  String get skySnow => 'qor yog\'adi';
+
+  @override
+  String get skyShowers => 'jala yog\'adi';
+
+  @override
+  String get skyThunder => 'momaqaldiroq';
+
+  @override
+  String weatherText(
+    String city,
+    String day,
+    String sky,
+    String temp,
+    String max,
+    String min,
+    String rain,
+    String wind,
+  ) {
+    return '$city, $day: $sky, $temp°\nKunduz $max°, kechasi $min°\nYog\'in ehtimoli $rain%, shamol $wind km/soat';
+  }
+
+  @override
+  String weatherSpoken(
+    String city,
+    String day,
+    String sky,
+    String temp,
+    String max,
+    String min,
+    String rain,
+  ) {
+    return '${city}da $day $sky. Harorat $temp daraja, kunduz $max, kechasi $min. Yog\'in ehtimoli $rain foiz.';
+  }
+
+  @override
+  String get prayerFajr => 'Bomdod';
+
+  @override
+  String get prayerSunrise => 'Quyosh chiqishi';
+
+  @override
+  String get prayerDhuhr => 'Peshin';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Shom';
+
+  @override
+  String get prayerIsha => 'Xufton';
+
+  @override
+  String get prayerPassed => '(o\'tib ketgan)';
+
+  @override
+  String prayerOne(String city, String name, String time, String note) {
+    return '$city: $name — $time';
+  }
+
+  @override
+  String prayerOneSpoken(String city, String name, String time, String note) {
+    return '${city}da $name vaqti soat $time.';
+  }
+
+  @override
+  String prayerAllSpoken(String city, String list) {
+    return '${city}da namoz vaqtlari. $list.';
+  }
+
+  @override
+  String get curUSD => 'dollar';
+
+  @override
+  String get curEUR => 'yevro';
+
+  @override
+  String get curRUB => 'rubl';
+
+  @override
+  String get curKZT => 'tenge';
+
+  @override
+  String get curCNY => 'yuan';
+
+  @override
+  String get curGBP => 'funt';
+
+  @override
+  String get curUZS => 'so\'m';
+
+  @override
+  String currencyText(
+    String amount,
+    String from,
+    String result,
+    String to,
+    String rate,
+  ) {
+    return '$amount $from = $result $to\n$rate (Markaziy bank kursi)';
+  }
+
+  @override
+  String currencySpoken(String amount, String from, String result, String to) {
+    return '$amount $from — $result $to.';
+  }
+
+  @override
+  String get noInternet =>
+      'Internetga ulanib bo\'lmadi. Keyinroq urinib ko\'ring.';
+
+  @override
+  String get notUnderstood => 'Qaytadan ayting.';
+
+  @override
+  String get giveUp => 'Tushunmadim.';
+
+  @override
+  String get intentConvertCurrency => 'Valyuta kursi';
+
+  @override
+  String get intentTellWeather => 'Ob-havo';
+
+  @override
+  String get intentTellPrayer => 'Namoz vaqti';
+
+  @override
+  String get powerOn => 'Tinglash yoqilgan';
+
+  @override
+  String get powerOff => 'Tinglash o\'chirilgan';
+
+  @override
+  String get powerHint => 'Hey Jimi deganda javob beradi';
+
+  @override
+  String get powerOffHint => 'Yoqmaguningizcha eshitmaydi';
+
+  @override
+  String get settingsCity => 'Mintaqa';
+
+  @override
+  String get settingsCityHelp =>
+      'Ob-havo va namoz vaqtlari shu shahar bo\'yicha aytiladi.';
+
+  @override
+  String get helpInfoOnlineTitle => 'Ob-havo, namoz vaqti, valyuta';
+
+  @override
+  String get helpInfoOnlineBody =>
+      '«Ob-havo qanday?», «Ertaga ob-havo qanday bo\'ladi?»\n«Shom namozi qachon?», «Bomdod necha da?», «Keyingi namoz qachon?», «Namoz vaqtlari»\n«24 butun 9 dollar so\'mda qancha?», «Dollar kursi qancha?», «100 yevro necha so\'m?»\nMintaqani Sozlamalardan tanlang. Namoz vaqtlari internetsiz hisoblanadi; ob-havo va valyuta kursi uchun internet kerak.\nTushunmasa «Tushunmadim» deydi va yana tinglaydi. «Hayr» desangiz oyna yopiladi.';
+
+  @override
+  String reminderSet(String text) {
+    return 'Eslatma qo\'yildi: $text';
+  }
+
+  @override
+  String get reminderFailed => 'Eslatmani qo\'yib bo\'lmadi.';
+
+  @override
+  String get reminderDefault => 'Eslatma';
+
+  @override
+  String get screenshotDone => 'Skrinshot olindi.';
+
+  @override
+  String get screenshotNeedsHelper =>
+      'Skrinshot olish uchun Maxsus imkoniyatlarda Koma Asist yordamchisini yoqing.';
+
+  @override
+  String get intentSetReminder => 'Eslatma';
+
+  @override
+  String get intentScreenshot => 'Skrinshot';
+
+  @override
+  String get settingsLocation => 'Joylashuvim bo\'yicha';
+
+  @override
+  String get settingsLocationHelp =>
+      'Ob-havo va namoz vaqtlari turgan joyingiz bo\'yicha aytiladi. Joylashuv ruxsati so\'raladi; faqat ob-havo uchun koordinatalar yuboriladi. O\'chirilsa, pastdagi mintaqa ishlatiladi.';
 }

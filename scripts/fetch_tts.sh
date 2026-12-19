@@ -18,8 +18,9 @@ curl -fsSL -o "$WORK/uz.json" "$BASE/uz_UZ-cv30fd02-medium.onnx.json"
 echo "$SHA  $WORK/uz.onnx" | sha256sum -c -
 
 python3 -m venv "$WORK/venv"
-"$WORK/venv/bin/pip" -q install onnx piper-tts
-"$WORK/venv/bin/python" - "$WORK" "$OUT" <<'PY'
+VBIN="$WORK/venv/bin"; [ -d "$WORK/venv/Scripts" ] && VBIN="$WORK/venv/Scripts" # Windows (Git Bash)
+"$VBIN/python" -m pip -q install onnx piper-tts
+"$VBIN/python" - "$WORK" "$OUT" <<'PY'
 import json, os, sys, zipfile, shutil, onnx, piper_tts
 work, out = sys.argv[1], sys.argv[2]
 cfg = json.load(open(f"{work}/uz.json"))

@@ -23,7 +23,24 @@ abstract interface class AppLauncher {
 
   /// Stops the other apps; returns how many were asked to stop.
   Future<int> closeAllApps();
+
+  /// A notification with [text] at [when] (the planner); survives a restart.
+  Future<bool> scheduleReminder(DateTime when, String text);
+
+  /// The system screenshot (needs the accessibility helper). false when it cannot be taken.
+  Future<bool> takeScreenshot();
+
+  /// Opens [url] in the browser (Chrome when it is installed).
+  Future<bool> openUrl(Uri url);
+
+  /// Laptop: opens the folder the user named in the file manager. Returns its name, or null
+  /// when no such folder was found (always null on the phone).
+  Future<String?> openFolder(String name);
 }
+
+/// Google's results page for [query].
+Uri webSearchUri(String query) =>
+    Uri.https('www.google.com', '/search', {'q': query});
 
 class MethodChannelAppLauncher implements AppLauncher {
   static const _channel = MethodChannel('uz.yordamchi/background');
@@ -64,6 +81,21 @@ class MethodChannelAppLauncher implements AppLauncher {
   @override
   Future<bool> openTelegramChat(String number, String text) =>
       _bool('openTelegramChat', {'number': number, 'text': text});
+
+  @override
+  Future<bool> openUrl(Uri url) => _bool('openUrl', {'url': url.toString()});
+
+  @override
+  Future<String?> openFolder(String name) async => null;
+
+  @override
+  Future<bool> scheduleReminder(DateTime when, String text) => _bool(
+    'scheduleReminder',
+    {'at': when.millisecondsSinceEpoch, 'text': text},
+  );
+
+  @override
+  Future<bool> takeScreenshot() => _bool('screenshot', {});
 
   @override
   Future<int> closeAllApps() async {

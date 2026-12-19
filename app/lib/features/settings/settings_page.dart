@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nlu/nlu.dart' show cities, cityById;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/settings_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../assistant/assistant_controller.dart';
 import '../background/background_coordinator.dart';
 import '../help/help_page.dart';
 import '../onboarding/onboarding_page.dart';
@@ -47,6 +49,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
     final controller = ref.read(settingsProvider.notifier);
+    final desktop = ref.watch(hostPlatformProvider).isDesktop;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -89,10 +92,50 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             onChanged: (v) =>
                 controller.change((s) => s.copyWith(showDebugInfo: v)),
           ),
-          _Section(l10n.settingsSectionBackground),
           SwitchListTile(
-            title: Text(l10n.settingsBackground),
-            subtitle: Text(l10n.settingsBackgroundHelp),
+            secondary: const Icon(Icons.my_location_outlined),
+            title: Text(l10n.settingsLocation),
+            subtitle: Text(l10n.settingsLocationHelp),
+            value: settings.useLocation,
+            onChanged: (v) async {
+              await controller.change((s) => s.copyWith(useLocation: v));
+              if (v) {
+                await ref
+                    .read(assistantControllerProvider.notifier)
+                    .refreshLocation(ask: true);
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.location_city_outlined),
+            title: Text(l10n.settingsCity),
+            subtitle: Text(l10n.settingsCityHelp),
+            trailing: DropdownButton<String>(
+              value: cityById(settings.cityId).id,
+              onChanged: (id) {
+                if (id != null) {
+                  controller.change((s) => s.copyWith(cityId: id));
+                }
+              },
+              items: [
+                for (final c in cities)
+                  DropdownMenuItem(value: c.id, child: Text(c.name)),
+              ],
+            ),
+          ),
+          _Section(l10n.settingsSectionBackground),
+          if (desktop) ListTile(title: Text(l10n.desktopPhoneOnlyNote)),
+          SwitchListTile(
+            title: Text(
+              desktop
+                  ? l10n.settingsBackgroundDesktop
+                  : l10n.settingsBackground,
+            ),
+            subtitle: Text(
+              desktop
+                  ? l10n.settingsBackgroundDesktopHelp
+                  : l10n.settingsBackgroundHelp,
+            ),
             value: settings.backgroundEnabled,
             onChanged: (v) async {
               final ok = await ref
@@ -163,47 +206,49 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
               context,
             ).push(MaterialPageRoute<void>(builder: (_) => const HelpPage())),
           ),
-          ListTile(
-            title: Text(l10n.onbTitle),
-            subtitle: Text(l10n.onbIntro),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const OnboardingPage()),
+          if (!desktop) ...[
+            ListTile(
+              title: Text(l10n.onbTitle),
+              subtitle: Text(l10n.onbIntro),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const OnboardingPage()),
+              ),
             ),
-          ),
-          ListTile(
-            title: Text(l10n.settingsBattery),
-            subtitle: Text(l10n.settingsBatteryHelp),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: ref.read(backgroundBridgeProvider).openBatterySettings,
-          ),
-          ListTile(
-            title: Text(l10n.settingsOverlay),
-            subtitle: Text(
-              (ref.watch(overlayAllowedProvider).value ?? false)
-                  ? l10n.overlayGranted
-                  : l10n.overlayDenied,
+            ListTile(
+              title: Text(l10n.settingsBattery),
+              subtitle: Text(l10n.settingsBatteryHelp),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: ref.read(backgroundBridgeProvider).openBatterySettings,
             ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: ref.read(backgroundBridgeProvider).openOverlaySettings,
-          ),
-          _Section(l10n.settingsSectionPermissions),
-          _PermissionTile(
-            permission: AppPermission.microphone,
-            label: l10n.permissionMicrophone,
-          ),
-          _PermissionTile(
-            permission: AppPermission.contacts,
-            label: l10n.permissionContacts,
-          ),
-          _PermissionTile(
-            permission: AppPermission.phone,
-            label: l10n.permissionPhone,
-          ),
-          _PermissionTile(
-            permission: AppPermission.notifications,
-            label: l10n.permissionNotifications,
-          ),
+            ListTile(
+              title: Text(l10n.settingsOverlay),
+              subtitle: Text(
+                (ref.watch(overlayAllowedProvider).value ?? false)
+                    ? l10n.overlayGranted
+                    : l10n.overlayDenied,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: ref.read(backgroundBridgeProvider).openOverlaySettings,
+            ),
+            _Section(l10n.settingsSectionPermissions),
+            _PermissionTile(
+              permission: AppPermission.microphone,
+              label: l10n.permissionMicrophone,
+            ),
+            _PermissionTile(
+              permission: AppPermission.contacts,
+              label: l10n.permissionContacts,
+            ),
+            _PermissionTile(
+              permission: AppPermission.phone,
+              label: l10n.permissionPhone,
+            ),
+            _PermissionTile(
+              permission: AppPermission.notifications,
+              label: l10n.permissionNotifications,
+            ),
+          ],
           _Section(l10n.settingsSectionAbout),
           ListTile(title: Text(l10n.settingsAboutOffline)),
           ListTile(title: Text(l10n.settingsAboutLicense)),

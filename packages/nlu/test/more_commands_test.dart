@@ -25,8 +25,14 @@ void main() {
       expect(b.afterMinutes, 120);
     });
     test('half of the day', () {
-      expect(p.parse("ertalab 6 ga budilnik qo'y").dayPeriod, DayPeriod.morning);
-      expect(p.parse("kechqurun 9 ga budilnik qo'y").dayPeriod, DayPeriod.evening);
+      expect(
+        p.parse("ertalab 6 ga budilnik qo'y").dayPeriod,
+        DayPeriod.morning,
+      );
+      expect(
+        p.parse("kechqurun 9 ga budilnik qo'y").dayPeriod,
+        DayPeriod.evening,
+      );
     });
     test('no time asks later', () {
       final a = p.parse("budilnik qo'y");
@@ -38,10 +44,14 @@ void main() {
       expect(nextAlarm(at(16, 43), 6, 0), DateTime(2026, 12, 17, 18, 0));
       expect(nextAlarm(at(20, 0), 6, 0), DateTime(2026, 12, 18, 6, 0));
       expect(nextAlarm(at(3, 0), 6, 0), DateTime(2026, 12, 17, 6, 0));
-      expect(nextAlarm(at(16, 43), 6, 0, period: DayPeriod.morning),
-          DateTime(2026, 12, 18, 6, 0));
-      expect(nextAlarm(at(10, 0), 9, 0, period: DayPeriod.evening),
-          DateTime(2026, 12, 17, 21, 0));
+      expect(
+        nextAlarm(at(16, 43), 6, 0, period: DayPeriod.morning),
+        DateTime(2026, 12, 18, 6, 0),
+      );
+      expect(
+        nextAlarm(at(10, 0), 9, 0, period: DayPeriod.evening),
+        DateTime(2026, 12, 17, 21, 0),
+      );
       expect(nextAlarm(at(16, 43), 18, 30), DateTime(2026, 12, 17, 18, 30));
       expect(nextAlarm(at(23, 50), 12, 0), DateTime(2026, 12, 18, 0, 0));
     });

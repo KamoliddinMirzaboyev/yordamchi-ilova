@@ -286,8 +286,92 @@ const wifiStarts = <String>[
   'vifi',
   'vayfa',
 ];
-const bluetoothStarts = <String>['bluet', 'blyut', 'blut', 'bluto', 'blyuto'];
-const hotspotStarts = <String>['hotspot', 'xotspot', 'hotsp', 'modem'];
+const bluetoothStarts = <String>[
+  'bluet',
+  'blyut',
+  'blut',
+  'bluto',
+  'blyuto',
+  'buluts', // "bulutsini yoq" (how the model hears "bluetooth")
+  'bulutuz',
+  'bulutus',
+  'blyutuz',
+];
+
+/// First half of a split "wi-fi" ("wi fayni", "vay fayni").
+const wifiFirstHalves = <String>{'wi', 'vi', 'vay', 'vai', 'uay', 'way'};
+
+/// Web words (laptop): the search engine, the browser, "search" verbs.
+const googleStarts = <String>['google', 'gugl', 'gugil', 'gogl', 'gogul'];
+const browserStarts = <String>[
+  'chrome',
+  'xrom',
+  'krom',
+  'brauzer',
+  'brovzer',
+  'browser',
+  'firefox',
+  'internetda',
+];
+const searchStarts = <String>['qidir', 'izla', 'izlab'];
+
+/// Words around a search or an address that are not part of it.
+const webFillers = <String>{
+  'da',
+  'dan',
+  'ni',
+  'ga',
+  'sayt',
+  'saytini',
+  'saytiga',
+  'saytni',
+  'sayti',
+  'www',
+  'http',
+  'https',
+};
+
+/// The ends of addresses people say ("kun uz", "gmail com").
+const topLevelDomains = <String>{
+  'uz',
+  'com',
+  'ru',
+  'org',
+  'net',
+  'io',
+  'tv',
+  'me',
+};
+
+/// "Desktop papkasini och": the word that says it is a folder.
+const folderStarts = <String>['papka', 'katalog', 'direktoriya', 'folder'];
+
+/// Sites opened by name in the browser.
+const knownSites = <String, String>{
+  'gmail': 'mail.google.com',
+  'pochta': 'mail.google.com',
+  'google': 'google.com',
+  'telegram': 'web.telegram.org',
+  'facebook': 'facebook.com',
+  'instagram': 'instagram.com',
+  'chatgpt': 'chatgpt.com',
+  'github': 'github.com',
+  'kun': 'kun.uz',
+  'wikipedia': 'wikipedia.org',
+  'vikipediya': 'wikipedia.org',
+};
+const hotspotStarts = <String>[
+  'hotspot',
+  'xotspot',
+  'hotsp',
+  'modem',
+  'tochka', // "mobil tochka" (Russian "точка доступа")
+  'tarqat', // "internet tarqatishni yoq"
+];
+
+/// "Internetni o'chir", "mobil internetni yoq", "mobil datani yoq".
+const mobileDataStarts = <String>['internet', 'inernet', 'intirnet'];
+const mobileDataAfterMobil = <String>['data', 'malumot', 'dannie', 'danni'];
 const flashlightStarts = <String>[
   'fonar',
   'flesh',
@@ -420,4 +504,18 @@ const cancelPhrases = <String>{
   'kerak emas',
   'kerakmas',
   'hech narsa kerak emas',
+  // Saying goodbye ends the conversation: the card goes away and the assistant waits again.
+  'hayr',
+  'xayr',
+  'hayr hayr',
+  'xayr xayr',
+  'hayrli kun',
+  'xayrli kun',
+  'xayrlashamiz',
+  'rahmat hayr',
+  'rahmat xayr',
+  'sogbolin',
+  'sog bolin',
+  'bas',
+  'boldi',
 };

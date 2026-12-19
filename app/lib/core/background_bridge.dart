@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-enum BeepKind { start, done, error }
-
 /// Look of the card over other apps.
 enum OverlayMode { listening, thinking, result, error }
 
@@ -16,6 +14,12 @@ abstract interface class BackgroundBridge {
   /// The user tapped the card over other apps or anywhere outside it.
   Stream<void> get dismissals;
 
+  /// A heartbeat from the foreground service every few seconds (the assistant's watchdog).
+  Stream<void> get ticks;
+
+  /// The user pressed "Stop" in the notification: the service is gone and listening must be off.
+  Stream<void> get stopPressed;
+
   /// Starts the foreground service. Needs the microphone permission. Returns false on failure.
   Future<bool> startService();
 
@@ -26,7 +30,16 @@ abstract interface class BackgroundBridge {
   /// Text of the persistent notification (also what the lock screen shows).
   Future<void> updateStatus({required String title, required String text});
 
-  Future<void> beep(BeepKind kind);
+  /// The wake word was heard with the screen off or locked: light the screen and show the
+  /// assistant over the lock screen. Does nothing while the phone is in use.
+  Future<void> wakeScreen();
+
+  /// Another app is recording right now and Android gives it the microphone (a call, a voice
+  /// message, a video). Our microphone then only gets silence: wait instead of taking it back.
+  Future<bool> otherAppRecording();
+
+  /// The phone's last known position `[lat, lon]` (needs the location permission), or null.
+  Future<List<double>?> lastLocation();
 
   /// Opens the system list where the user can exempt the app from battery optimization.
   Future<void> openBatterySettings();
@@ -62,6 +75,10 @@ class MethodChannelBackgroundBridge implements BackgroundBridge {
         _triggers.add(call.arguments as String? ?? 'unknown');
       } else if (call.method == 'overlayDismissed') {
         _dismissals.add(null);
+      } else if (call.method == 'tick') {
+        _ticks.add(null);
+      } else if (call.method == 'stopped') {
+        _stopPressed.add(null);
       }
     });
   }
@@ -69,9 +86,17 @@ class MethodChannelBackgroundBridge implements BackgroundBridge {
   static const _channel = MethodChannel('uz.yordamchi/background');
   final _triggers = StreamController<String>.broadcast();
   final _dismissals = StreamController<void>.broadcast();
+  final _ticks = StreamController<void>.broadcast();
+  final _stopPressed = StreamController<void>.broadcast();
 
   @override
   Stream<String> get triggers => _triggers.stream;
+
+  @override
+  Stream<void> get ticks => _ticks.stream;
+
+  @override
+  Stream<void> get stopPressed => _stopPressed.stream;
 
   @override
   Stream<void> get dismissals => _dismissals.stream;
@@ -104,7 +129,29 @@ class MethodChannelBackgroundBridge implements BackgroundBridge {
       _call<void>('updateStatus', {'title': title, 'text': text});
 
   @override
-  Future<void> beep(BeepKind kind) => _call<void>('beep', {'kind': kind.name});
+  Future<void> wakeScreen() => _call<void>('wakeScreen');
+
+  @override
+  Future<List<double>?> lastLocation() async {
+    try {
+      final r = await _call<List<Object?>>('lastLocation');
+      if (r == null || r.length < 2) {
+        return null;
+      }
+      return [(r[0]! as num).toDouble(), (r[1]! as num).toDouble()];
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> otherAppRecording() async {
+    try {
+      return await _call<bool>('otherAppRecording') ?? false;
+    } on PlatformException {
+      return false;
+    }
+  }
 
   @override
   Future<void> openBatterySettings() => _call<void>('openBatterySettings');

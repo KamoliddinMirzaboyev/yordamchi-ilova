@@ -48,6 +48,15 @@ class RecordAudioSource implements AudioSource {
         encoder: AudioEncoder.pcm16bits,
         sampleRate: 16000,
         numChannels: 1,
+        // Tuned for speech recognition: louder, less processed than the default source,
+        // so a quiet "Hey Jimi" from across the car still gets through.
+        autoGain: true,
+        // Never take audio focus: listening must not pause the driver's music, YouTube or Telegram
+        // (the default asks for focus on every (re)start of the microphone).
+        audioInterruption: AudioInterruptionMode.none,
+        androidConfig: AndroidRecordConfig(
+          audioSource: AndroidAudioSource.voiceRecognition,
+        ),
       ),
     );
     return bytes.map(decoder.convert);

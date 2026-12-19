@@ -1,7 +1,10 @@
 import 'intent.dart';
 import 'lexicon.dart';
 import 'normalizer.dart';
+import 'prayer_times.dart' show Prayer;
 import 'similarity.dart';
+import 'spoken_number.dart';
+import 'spoken_phone.dart';
 import 'suffix_stripper.dart';
 
 /// Rule-based parser: Uzbek utterance -> [Intent]. Pure and deterministic.
@@ -23,10 +26,17 @@ class IntentParser {
         _choice(text, folded) ??
         _send(text, tokens, folded) ??
         _alarm(text, folded) ??
+        _reminder(text, tokens, folded) ??
         _closeApps(text, folded) ??
+        _currency(text, folded) ??
+        _weather(text, folded) ??
+        _prayer(text, folded) ??
+        _folder(text, tokens, folded) ??
+        _web(text, tokens, folded) ??
         _playVideo(text, tokens, folded) ??
         _read(text, folded) ??
         _timeDate(text, folded) ??
+        _screenshot(text, folded) ??
         _lock(text, folded) ??
         _system(text, folded) ??
         _capture(text, folded) ??
@@ -304,6 +314,319 @@ class IntentParser {
     );
   }
 
+  // ---- reminders (planner) ---------------------------------------------------
+
+  /// "Soat 8 da dars qilishim kerak", "bugun soat 12 da Sardorga telefon qilishim kerak",
+  /// "ertaga soat 9 da uchrashuv bor, eslatib qo'y".
+  Intent? _reminder(String text, List<String> tokens, List<String> folded) {
+    final needs = folded.asMap().entries.any(
+      (e) =>
+          e.value.startsWith('eslat') ||
+          e.value.startsWith('rejala') ||
+          (e.value == 'kerak' &&
+              !(e.key + 1 < folded.length && folded[e.key + 1] == 'emas')),
+    );
+    if (!needs) {
+      return null;
+    }
+    // The time: "soat 8", "soat o'n ikki", "8 da".
+    final used = <int>{};
+    int? hour;
+    var minute = 0;
+    for (var i = 0; i < folded.length && hour == null; i++) {
+      final isSoat = folded[i] == 'soat';
+      final start = isSoat ? i + 1 : i;
+      if (start >= folded.length) {
+        continue;
+      }
+      final first = _numberOf(folded[start]);
+      if (first == null) {
+        continue;
+      }
+      var end = start + 1;
+      var value = first;
+      if (first >= 10 && first % 10 == 0 && end < folded.length) {
+        final next = _numberOf(folded[end]);
+        if (next != null && next >= 1 && next <= 9) {
+          value = first + next;
+          end++;
+        }
+      }
+      final marked =
+          end < folded.length && (folded[end] == 'da' || folded[end] == 'ga');
+      if (!isSoat && !marked) {
+        continue; // a bare number is not a time ("3 ta non")
+      }
+      if (value > 24) {
+        continue;
+      }
+      hour = value;
+      used.addAll([for (var k = i; k < end; k++) k]);
+      if (marked) {
+        used.add(end);
+        end++;
+      }
+      // "soat 8 yarim da", "8 dan o'n minut o'tib" are not handled: minutes only as "N yarim".
+      if (end < folded.length && folded[end].startsWith('yarim')) {
+        minute = 30;
+        used.add(end);
+      }
+    }
+    if (hour == null) {
+      return null;
+    }
+    DayPeriod? period;
+    if (folded.any(
+      (w) => w.startsWith('ertalab') || w.startsWith('tong') || w == 'subh',
+    )) {
+      period = DayPeriod.morning;
+    } else if (folded.any(
+      (w) =>
+          w.startsWith('kechqurun') ||
+          w.startsWith('kechasi') ||
+          w == 'kech' ||
+          w.startsWith('tunda') ||
+          w.startsWith('tushdan'),
+    )) {
+      period = DayPeriod.evening;
+    }
+    final tomorrow = folded.any(
+      (w) => w.startsWith('ertaga') || w.startsWith('ertang'),
+    );
+    const drop = [
+      'bugun',
+      'ertaga',
+      'ertang',
+      'ertalab',
+      'kechqurun',
+      'kechasi',
+      'menga',
+      'eslat',
+      'rejala',
+      'iltimos',
+    ];
+    final words = <String>[];
+    for (var i = 0; i < tokens.length; i++) {
+      if (used.contains(i) || drop.any(folded[i].startsWith)) {
+        continue;
+      }
+      words.add(tokens[i]);
+    }
+    final note = words.join(' ').trim();
+    return Intent(
+      IntentType.setReminder,
+      hour: hour,
+      minute: minute,
+      dayPeriod: period,
+      dayOffset: tomorrow ? 1 : 0,
+      messageText: note.isEmpty ? null : note,
+      normalizedText: text,
+    );
+  }
+
+  // ---- currency ------------------------------------------------------------
+
+  static String? _currencyCode(String w) {
+    if (w.startsWith('dollar') ||
+        w.startsWith('dolar') ||
+        w == r'$' ||
+        w == 'usd') {
+      return 'USD';
+    }
+    if (w.startsWith('yevro') ||
+        w.startsWith('evro') ||
+        w.startsWith('euro') ||
+        w == 'eur') {
+      return 'EUR';
+    }
+    if (w.startsWith('rubl') || w == 'rub') {
+      return 'RUB';
+    }
+    if (w.startsWith('tenge') || w == 'kzt') {
+      return 'KZT';
+    }
+    if (w.startsWith('yuan') || w == 'cny') {
+      return 'CNY';
+    }
+    if (w.startsWith('funt') || w == 'gbp') {
+      return 'GBP';
+    }
+    if (w == 'som' ||
+        w.startsWith('somda') ||
+        w.startsWith('somga') ||
+        w.startsWith('somni') ||
+        w == 'uzs') {
+      return 'UZS';
+    }
+    return null;
+  }
+
+  /// "23 u 4 dollar so'mda qancha", "1000000 so'm dollarda qancha", "dollar kursi".
+  Intent? _currency(String text, List<String> folded) {
+    final codes = <int, String>{};
+    for (var i = 0; i < folded.length; i++) {
+      final c = _currencyCode(folded[i]);
+      if (c != null) {
+        codes[i] = c;
+      }
+    }
+    if (codes.isEmpty) {
+      return null;
+    }
+    final asks = folded.any(
+      (w) =>
+          w.startsWith('qancha') ||
+          w.startsWith('necha') ||
+          w.startsWith('kurs') ||
+          w.startsWith('hisobla') ||
+          w.startsWith('bolad') ||
+          w.startsWith('boladi') ||
+          w.startsWith('turadi') ||
+          w.startsWith('tursa') ||
+          w.startsWith('bolyap'),
+    );
+    if (!asks) {
+      return null;
+    }
+    // The first number in the sentence is the amount (none = one unit: "dollar kursi").
+    double? amount;
+    for (var i = 0; i < folded.length && amount == null; i++) {
+      amount = parseNumberAt(folded, i)?.value;
+    }
+    final order = codes.keys.toList()..sort();
+    final from = codes[order.first]!;
+    var to = order.length > 1 ? codes[order[1]]! : 'UZS';
+    if (from == to) {
+      to = from == 'UZS' ? 'USD' : 'UZS';
+    }
+    if (from == 'UZS' && order.length == 1) {
+      return null; // "so'm qancha" alone is not a question we can answer
+    }
+    return Intent(
+      IntentType.convertCurrency,
+      amount: amount ?? 1,
+      currency: from,
+      toCurrency: to,
+      normalizedText: text,
+    );
+  }
+
+  // ---- weather and prayer times -------------------------------------------
+
+  Intent? _weather(String text, List<String> folded) {
+    final has =
+        folded.any(
+          (w) =>
+              w == 'obhavo' || w == 'havo' || w == 'obhavosi' || w == 'havosi',
+        ) ||
+        (folded.contains('ob') && folded.contains('havo'));
+    if (!has) {
+      return null;
+    }
+    // "Googleda ob-havo qidir" is a web search (the laptop's browser), not a weather answer.
+    if (folded.any(
+      (w) =>
+          w.startsWith('qidir') ||
+          w.contains('gugl') ||
+          w.contains('google') ||
+          w.contains('brauzer'),
+    )) {
+      return null;
+    }
+    final strong =
+        folded.any((w) => w == 'obhavo' || w == 'obhavosi') ||
+        (folded.contains('ob') && folded.contains('havo'));
+    const asks = [
+      'qanday',
+      'boladi',
+      'issiq',
+      'sovuq',
+      'yomgir',
+      'harorat',
+      'ayt',
+    ];
+    if (!strong && !folded.any((w) => asks.any(w.startsWith))) {
+      return null; // "bugun havo yaxshi" is only a remark
+    }
+    final tomorrow = folded.any(
+      (w) => w.startsWith('ertaga') || w.startsWith('ertang'),
+    );
+    return Intent(
+      IntentType.tellWeather,
+      dayOffset: tomorrow ? 1 : 0,
+      normalizedText: text,
+    );
+  }
+
+  Intent? _prayer(String text, List<String> folded) {
+    Prayer? which;
+    var found = false;
+    for (final w in folded) {
+      if (w.startsWith('bomdod') ||
+          w.startsWith('saharlik') ||
+          w.startsWith('saharga') ||
+          w == 'fajr') {
+        which = Prayer.fajr;
+        found = true;
+      } else if (w.startsWith('peshin')) {
+        which = Prayer.dhuhr;
+        found = true;
+      } else if (w == 'asr' ||
+          w.startsWith('asrni') ||
+          w.startsWith('asrga') ||
+          w.startsWith('asrning')) {
+        which = Prayer.asr;
+        found = true;
+      } else if (w.startsWith('shom') || w.startsWith('iftor')) {
+        which = Prayer.maghrib;
+        found = true;
+      } else if (w.startsWith('xufton') ||
+          w.startsWith('hufton') ||
+          w.startsWith('khufton') ||
+          w.startsWith('qufton')) {
+        which = Prayer.isha;
+        found = true;
+      } else if (w.startsWith('namoz') || w.startsWith('azon')) {
+        found = true;
+      }
+    }
+    // "quyosh chiqishi" / "quyosh qachon chiqadi"
+    if (folded.any((w) => w.startsWith('quyosh')) &&
+        folded.any((w) => w.startsWith('chiq'))) {
+      return Intent(
+        IntentType.tellPrayer,
+        prayer: Prayer.sunrise,
+        normalizedText: text,
+      );
+    }
+    if (!found) {
+      return null;
+    }
+    // "shom" alone could be the evening ("shomda"): needs a question word or a prayer word.
+    final asks = folded.any(
+      (w) =>
+          w.startsWith('qachon') ||
+          w.startsWith('nech') ||
+          w.startsWith('vaqt') ||
+          w.startsWith('qancha') ||
+          w.startsWith('keyingi') ||
+          w.startsWith('qaysi') ||
+          w.startsWith('namoz') ||
+          w.startsWith('azon'),
+    );
+    if (!asks) {
+      return null;
+    }
+    final next = folded.any(
+      (w) => w.startsWith('keyingi') || w.startsWith('navbatdagi'),
+    );
+    return Intent(
+      IntentType.tellPrayer,
+      prayer: next ? null : which,
+      normalizedText: text,
+    );
+  }
+
   // ---- close all apps / play a video --------------------------------------
 
   Intent? _closeApps(String text, List<String> folded) {
@@ -412,6 +735,111 @@ class IntentParser {
     );
   }
 
+  // ---- folders (laptop) ----------------------------------------------------
+
+  /// "Desktop papkasini och", "Loyihalar papkasini och", "Yuklamalar papkasi".
+  Intent? _folder(String text, List<String> tokens, List<String> folded) {
+    if (!folded.any((w) => _starts(w, folderStarts))) {
+      return null;
+    }
+    final name = <String>[
+      for (var i = 0; i < tokens.length; i++)
+        if (!_starts(folded[i], folderStarts) &&
+            !_isOpenVerb(folded[i]) &&
+            !openFillers.contains(folded[i]) &&
+            !webFillers.contains(folded[i]))
+          tokens[i],
+    ];
+    if (!folded.any(_isOpenVerb) && name.isEmpty) {
+      return null;
+    }
+    return Intent(
+      IntentType.openFolder,
+      searchQuery: name.join(' '),
+      normalizedText: text,
+    );
+  }
+
+  // ---- web (laptop browser) ------------------------------------------------
+
+  static bool _isOpenVerb(String w) => openVerbs.contains(w);
+
+  /// Drops a case ending the model glued on: "youtubeni" -> "youtube", "uzga" -> "uz".
+  static String _bare(String w) {
+    for (final end in const ['ni', 'ga', 'da', 'dan', 'ning', 'ga']) {
+      if (w.length > end.length + 1 && w.endsWith(end)) {
+        return w.substring(0, w.length - end.length);
+      }
+    }
+    return w;
+  }
+
+  Intent? _web(String text, List<String> tokens, List<String> folded) {
+    bool any(List<String> starts) => folded.any((w) => _starts(w, starts));
+    final google = any(googleStarts);
+    final browser = any(browserStarts);
+    final search = any(searchStarts);
+    final open = folded.any(_isOpenVerb);
+    // What is left once the browser, the verbs and the fillers are taken away.
+    final rest = <String>[
+      for (var i = 0; i < tokens.length; i++)
+        if (!_starts(folded[i], googleStarts) &&
+            !_starts(folded[i], browserStarts) &&
+            !_starts(folded[i], searchStarts) &&
+            !_isOpenVerb(folded[i]) &&
+            !webFillers.contains(folded[i]) &&
+            !openFillers.contains(folded[i]))
+          folded[i],
+    ];
+    // An address: "kun uz", "www google com", "gmail com" (the dot is lost in the transcript).
+    final bare = [for (final w in rest) _bare(w)];
+    final tld = bare.lastIndexWhere(topLevelDomains.contains);
+    if (tld > 0 &&
+        (open || browser || folded.any((w) => w.startsWith('sayt')))) {
+      final name = bare.sublist(0, tld + 1).where((w) => w != 'www').toList();
+      if (name.length >= 2) {
+        return Intent(
+          IntentType.openWebsite,
+          searchQuery: name.join('.'),
+          normalizedText: text,
+        );
+      }
+    }
+    // "Chrome'da YouTubeni och", "Googleda Gmailni och": a site everybody knows by name.
+    if ((browser || google) && open && bare.length == 1) {
+      final site =
+          knownSites[bare.single] ??
+          (bare.single.startsWith('youtub') || bare.single.startsWith('yutub')
+              ? 'youtube.com'
+              : null);
+      if (site != null) {
+        return Intent(
+          IntentType.openWebsite,
+          searchQuery: site,
+          normalizedText: text,
+        );
+      }
+    }
+    // YouTube commands stay with [_playVideo].
+    if (folded.any((w) => _starts(w, _youtubeStarts))) {
+      return null;
+    }
+    // "Google'da ob havo qidir", "Toshkent ob havosini qidirib ber", "Chrome'da ... qidir".
+    if ((search || (google && !open)) && rest.isNotEmpty) {
+      final words = List.of(rest);
+      final last = words.last;
+      if (last.length > 4 && last.endsWith('ni')) {
+        words[words.length - 1] = last.substring(0, last.length - 2);
+      }
+      return Intent(
+        IntentType.webSearch,
+        searchQuery: words.join(' '),
+        normalizedText: text,
+      );
+    }
+    return null;
+  }
+
   // ---- read messages -------------------------------------------------------
 
   Intent? _read(String text, List<String> folded) {
@@ -509,6 +937,24 @@ class IntentParser {
     return null;
   }
 
+  /// "Skrinshot ol", "screenshot olib qo'y", "ekran rasmini ol".
+  Intent? _screenshot(String text, List<String> folded) {
+    final named = folded.any(
+      (w) =>
+          w.startsWith('skrin') ||
+          w.startsWith('screen') ||
+          w.startsWith('skrenshot') ||
+          w.startsWith('skrinshot'),
+    );
+    final viaPicture =
+        folded.any((w) => w.startsWith('ekran')) &&
+        folded.any((w) => w.startsWith('rasm'));
+    if (!named && !viaPicture) {
+      return null;
+    }
+    return Intent(IntentType.screenshot, normalizedText: text);
+  }
+
   Intent? _lock(String text, List<String> folded) {
     if (folded.any((w) => _starts(w, lockStarts))) {
       return Intent(IntentType.lockScreen, normalizedText: text);
@@ -523,22 +969,37 @@ class IntentParser {
 
   Intent? _system(String text, List<String> folded) {
     SystemTarget? target;
+    var hotspot = false;
+    var data = false;
     for (var i = 0; i < folded.length; i++) {
       final w = folded[i];
       if (_starts(w, wifiStarts) ||
-          (w == 'wi' &&
+          // "Wi fayni", "vay fayni", "uay fay" (the model splits the word).
+          (wifiFirstHalves.contains(w) &&
               i + 1 < folded.length &&
-              folded[i + 1].startsWith('fi'))) {
+              (folded[i + 1].startsWith('fi') ||
+                  folded[i + 1].startsWith('fa')))) {
         target = SystemTarget.wifi;
       } else if (_starts(w, bluetoothStarts)) {
         target = SystemTarget.bluetooth;
       } else if (_starts(w, hotspotStarts) ||
           (w.startsWith('faol') &&
               folded.skip(i).any((x) => x.startsWith('nuqta')))) {
-        target = SystemTarget.hotspot;
+        hotspot = true;
+      } else if (_starts(w, mobileDataStarts) ||
+          (w.startsWith('mobil') &&
+              i + 1 < folded.length &&
+              _starts(folded[i + 1], mobileDataAfterMobil))) {
+        data = true;
       } else if (_starts(w, flashlightStarts)) {
         target = SystemTarget.flashlight;
       }
+    }
+    // "Mobil internetni tarqat" shares the internet: the hotspot wins over mobile data.
+    if (hotspot) {
+      target = SystemTarget.hotspot;
+    } else if (data) {
+      target = SystemTarget.mobileData;
     }
     final on = _direction(folded);
     if (target == null || on == null) {
@@ -643,6 +1104,16 @@ class IntentParser {
       }
     }
     if (used.isEmpty) return null;
+
+    // "88 957 66 71 ga telefon qil": a dictated number instead of a name.
+    final phone = parseSpokenPhone(folded);
+    if (phone != null) {
+      return Intent(
+        IntentType.call,
+        phoneNumber: phone.number,
+        normalizedText: text,
+      );
+    }
 
     final contact = <String>[
       for (var i = 0; i < tokens.length; i++)

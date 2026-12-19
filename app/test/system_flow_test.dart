@@ -68,6 +68,29 @@ void main() {
     expect(controls.panels, [SystemTarget.bluetooth, SystemTarget.hotspot]);
   });
 
+  test(
+    'with the helper on, hotspot and mobile data are switched and confirmed',
+    () async {
+      controls.automate = true;
+      final c = await start();
+      await say(c, 'Mobil tochkani yoq');
+      expect(stateOf(c).callPrompt?.messageText, 'hotspot:1:auto');
+      await say(c, "Internetni o'chir");
+      expect(controls.panels, [SystemTarget.hotspot, SystemTarget.mobileData]);
+      expect(controls.panelStates, [true, false]);
+      expect(stateOf(c).callPrompt?.messageText, 'mobileData:0:auto');
+    },
+  );
+
+  test('when the helper could not flip it, "yoqildi" is not said', () async {
+    controls
+      ..automate = true
+      ..automationDone = false;
+    final c = await start();
+    await say(c, 'Mobil faol nuqtani yoq');
+    expect(stateOf(c).callPrompt?.messageText, 'hotspot:1');
+  });
+
   test('lock works when the permission is active', () async {
     final c = await start();
     await say(c, 'Telefonni qulfla');

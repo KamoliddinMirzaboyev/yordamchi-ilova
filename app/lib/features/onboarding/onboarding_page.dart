@@ -12,7 +12,17 @@ import '../settings/settings_controller.dart';
 
 /// One thing the app needs: how to see if it is granted and how to ask for it.
 class _Item {
-  const _Item(this.id, this.title, this.why, this.granted, this.ask);
+  const _Item(
+    this.id,
+    this.title,
+    this.why,
+    this.granted,
+    this.ask, {
+    this.special = false,
+  });
+
+  /// Opens a system screen (instead of a dialog): the next step waits until the user is back.
+  final bool special;
 
   final String id;
   final String title;
@@ -77,6 +87,7 @@ List<_Item> _items(AppLocalizations l, AppFeatures f) => [
     l.onbOverlayWhy,
     (ref) => ref.read(backgroundBridgeProvider).canShowOverlay(),
     (ref) => ref.read(backgroundBridgeProvider).openOverlaySettings(),
+    special: true,
   ),
   _Item(
     'battery',
@@ -84,6 +95,7 @@ List<_Item> _items(AppLocalizations l, AppFeatures f) => [
     l.onbBatteryWhy,
     (ref) => ref.read(backgroundBridgeProvider).isIgnoringBattery(),
     (ref) => ref.read(backgroundBridgeProvider).requestIgnoreBattery(),
+    special: true,
   ),
   _Item(
     'listener',
@@ -91,7 +103,17 @@ List<_Item> _items(AppLocalizations l, AppFeatures f) => [
     l.onbListenerWhy,
     (ref) => ref.read(messageReaderProvider).isEnabled(),
     (ref) => ref.read(messageReaderProvider).openSettings(),
+    special: true,
   ),
+  if (f.lockScreen)
+    _Item(
+      'auto',
+      l.onbAuto,
+      l.onbAutoWhy,
+      (ref) => ref.read(systemControlsProvider).canAutomate(),
+      (ref) => ref.read(systemControlsProvider).openAutomationSettings(),
+      special: true,
+    ),
   if (f.lockScreen)
     _Item(
       'admin',
@@ -99,6 +121,7 @@ List<_Item> _items(AppLocalizations l, AppFeatures f) => [
       l.onbAdminWhy,
       (ref) => ref.read(systemControlsProvider).isAdminActive(),
       (ref) => ref.read(systemControlsProvider).requestAdmin(),
+      special: true,
     ),
 ];
 
@@ -120,6 +143,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
   final Map<String, bool> _granted = {};
   AppFeatures _features = AppFeatures.full;
   bool _running = false;
+  bool _away = false; // the app went to the background (a system screen opened)
   Completer<void>? _resumed;
 
   @override
@@ -129,12 +153,21 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     unawaited(_loadFeatures());
   }
 
+  /// A system screen can restart the app (notification access does): carry on where we were.
+  Future<void> _resumeIfPending() async {
+    final s = await ref.read(settingsProvider.future);
+    if (s.grantPending && mounted) {
+      unawaited(_grantAll());
+    }
+  }
+
   Future<void> _loadFeatures() async {
     final f = await ref.read(featuresProvider.future);
     if (mounted) {
       setState(() => _features = f);
     }
     await _refresh();
+    await _resumeIfPending();
   }
 
   @override
@@ -145,9 +178,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.paused) {
+      _away = true;
+    } else if (state == AppLifecycleState.resumed) {
       final c = _resumed;
-      if (c != null && !c.isCompleted) {
+      if (_away && c != null && !c.isCompleted) {
         c.complete();
       }
       unawaited(_refresh());
@@ -165,14 +200,24 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     }
   }
 
-  /// Asks for one item; for the system screens waits until the user is back in the app.
+  /// Asks for one item. A dialog returns by itself; a system screen is waited for until the
+  /// user comes back (the app is paused while it is open).
   Future<void> _ask(_Item item) async {
+    _away = false;
     _resumed = Completer<void>();
     await item.ask(ref);
-    await Future.any([
-      _resumed!.future,
-      Future<void>.delayed(const Duration(milliseconds: 600)),
-    ]);
+    if (item.special) {
+      // Did a screen open at all? If not, there is nothing to wait for.
+      for (var i = 0; i < 15 && !_away; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      if (_away) {
+        await _resumed!.future.timeout(
+          const Duration(minutes: 3),
+          onTimeout: () {},
+        );
+      }
+    }
     await _refresh();
   }
 
@@ -181,6 +226,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       return;
     }
     setState(() => _running = true);
+    await ref
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(grantPending: true));
     final l10n = lookupAppLocalizations(const Locale('uz'));
     for (final item in _items(l10n, _features)) {
       if (!mounted) {
@@ -189,24 +237,28 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       if (await item.granted(ref)) {
         continue;
       }
-      _resumed = Completer<void>();
-      await item.ask(ref);
-      // A system dialog returns at once; a system screen returns when the user leaves it.
-      await Future.any([
-        _resumed!.future,
-        Future<void>.delayed(const Duration(milliseconds: 800)),
-      ]);
-      await _refresh();
+      await _ask(item); // one try per item; a refusal does not block the rest
     }
+    await ref
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(grantPending: false));
     if (mounted) {
       setState(() => _running = false);
     }
   }
 
   Future<void> _finish() async {
+    // With the microphone allowed, "Hey Jimi" listening starts at once (the assistant is always on).
+    final mic = await _runtimeGranted(ref, AppPermission.microphone);
     await ref
         .read(settingsProvider.notifier)
-        .change((s) => s.copyWith(onboardingDone: true));
+        .change(
+          (s) => s.copyWith(
+            onboardingDone: true,
+            grantPending: false,
+            backgroundEnabled: mic ? true : null,
+          ),
+        );
     widget.onFinished?.call();
     if (mounted && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
@@ -220,6 +272,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     final allDone = items.every((i) => _granted[i.id] ?? false);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.onbTitle)),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: FilledButton(
+            onPressed: _finish,
+            child: Text(allDone ? l10n.onbDone : l10n.onbSkip),
+          ),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -249,11 +310,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
                       child: Text(l10n.onbGive),
                     ),
             ),
-          const SizedBox(height: 16),
-          FilledButton.tonal(
-            onPressed: _finish,
-            child: Text(allDone ? l10n.onbDone : l10n.onbSkip),
-          ),
         ],
       ),
     );
@@ -270,9 +326,12 @@ class LaunchGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     return settings.when(
+      // A laptop has no permission screens to walk through: the microphone is just there.
       data: (s) => !s.introDone
           ? const IntroPage()
-          : (s.onboardingDone ? home : const OnboardingPage()),
+          : (s.onboardingDone || ref.watch(hostPlatformProvider).isDesktop
+                ? home
+                : const OnboardingPage()),
       loading: () => const Scaffold(body: SizedBox.expand()),
       error: (_, _) => home,
     );

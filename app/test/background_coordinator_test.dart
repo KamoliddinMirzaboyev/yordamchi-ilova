@@ -96,36 +96,25 @@ void main() {
   });
 
   group('feedback without looking at the screen', () {
-    test('a start beep and a listening notification', () async {
+    test('a listening notification, and no beep sound', () async {
       await start();
       bridge.trigger();
       await pumpEventQueue();
-      expect(bridge.beeps, [BeepKind.start]);
       expect(bridge.statuses.last.text, 'Eshityapman…');
     });
 
-    test('an understood command ends with a done beep and shows what was understood', () async {
+    test('an understood command shows what was understood', () async {
       final c = await start();
       bridge.trigger();
       await pumpEventQueue();
       recognizer.emit('Akamga telefon qil', isFinal: true, endOfTurn: true);
       await pumpEventQueue();
       expect(assistant(c).phase, AssistantPhase.ready);
-      expect(bridge.beeps, [BeepKind.start, BeepKind.done]);
       expect(
         bridge.statuses.last.text,
         '«Akamga telefon qil» → Qo\'ng\'iroq qilish',
       );
-      expect(bridge.statuses.last.title, 'Yordamchi');
-    });
-
-    test('silence ends with an error beep', () async {
-      await start();
-      bridge.trigger();
-      await pumpEventQueue();
-      bridge.trigger();
-      await pumpEventQueue();
-      expect(bridge.beeps, [BeepKind.start, BeepKind.error]);
+      expect(bridge.statuses.last.title, 'Koma Asist');
     });
 
     test('partial words do not flood the notification', () async {
@@ -212,6 +201,21 @@ void main() {
       expect(settings.current.backgroundEnabled, isFalse);
     });
 
+    test('"Stop" in the notification turns the setting off, so it can be switched on again', () async {
+      settings = MemorySettingsStore(
+        const AppSettings(backgroundEnabled: true),
+      );
+      final c = await start();
+      bridge.pressStop();
+      await pumpEventQueue();
+      expect(settings.current.backgroundEnabled, isFalse);
+      expect(bridge.stops, 1);
+      await c.read(backgroundCoordinatorProvider).setEnabled(true);
+      await pumpEventQueue();
+      expect(settings.current.backgroundEnabled, isTrue);
+      expect(bridge.starts, 2);
+    });
+
     test('a stored "on" setting starts the service at app start', () async {
       settings = MemorySettingsStore(
         const AppSettings(backgroundEnabled: true),
@@ -229,6 +233,24 @@ void main() {
         permissions = FakePermissions(current: PermissionState.denied);
         await start();
         expect(bridge.starts, 0);
+      },
+    );
+
+    test(
+      'fresh install: the microphone allowed later still starts the service',
+      () async {
+        settings = MemorySettingsStore(
+          const AppSettings(backgroundEnabled: true),
+        );
+        permissions = FakePermissions(current: PermissionState.denied);
+        final c = await start();
+        expect(bridge.starts, 0);
+        // The permission wizard grants the microphone; listening for the wake word begins.
+        permissions.current = PermissionState.granted;
+        await c.read(assistantControllerProvider.notifier).syncWake();
+        await pumpEventQueue();
+        expect(assistant(c).phase, AssistantPhase.armed);
+        expect(bridge.starts, 1);
       },
     );
 

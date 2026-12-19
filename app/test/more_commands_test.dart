@@ -30,6 +30,7 @@ void main() {
         ),
         aliasStoreProvider.overrideWithValue(MemoryAliasStore(const [])),
         appLauncherProvider.overrideWithValue(launcher),
+        systemControlsProvider.overrideWithValue(FakeSystemControls()),
         voiceProvider.overrideWithValue(FakeVoice()),
         clockProvider.overrideWithValue(() => now),
       ],

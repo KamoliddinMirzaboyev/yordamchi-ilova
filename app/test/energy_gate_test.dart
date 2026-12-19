@@ -29,8 +29,8 @@ void main() {
     }
     final out = gate.process(chunk(0.2));
     expect(gate.isOpen, isTrue);
-    // 500 ms of the quiet audio before it + the loud chunk itself
-    expect(samples(out.forward), 16 * 500 + 16 * 100);
+    // 800 ms of the quiet audio before it + the loud chunk itself
+    expect(samples(out.forward), 16 * 800 + 16 * 100);
   });
 
   test('stays open through short pauses', () {

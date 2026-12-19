@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
@@ -50,7 +51,8 @@ class PiperVoiceResponder implements VoiceResponder {
           _cache[clean] = audio;
         }
       }
-    } on Object {
+    } on Object catch (e) {
+      debugPrint('YVOICE warm-up failed: $e');
       _synth = null;
     }
   }
@@ -76,7 +78,8 @@ class PiperVoiceResponder implements VoiceResponder {
         return; // stopped, or a newer sentence replaced this one
       }
       await _player.play(audio.pcm, audio.rate);
-    } on Object {
+    } on Object catch (e) {
+      debugPrint('YVOICE speak failed: $e');
       _synth = null; // try to start again next time
     }
   }
@@ -158,12 +161,14 @@ class _Synth {
   /// Unpacks the assets to the app's private folder once.
   static Future<_Paths> _ensureFiles() async {
     final base = await getApplicationSupportDirectory();
-    final dir = Directory('${base.path}/piper_uz_$_version');
-    final ok = File('${dir.path}/ready');
+    // Native separators: the paths go to sherpa-onnx's C code (Windows wants backslashes).
+    final sep = Platform.pathSeparator;
+    final dir = Directory('${base.path}${sep}piper_uz_$_version');
+    final ok = File('${dir.path}${sep}ready');
     final paths = _Paths(
-      '${dir.path}/uz.onnx',
-      '${dir.path}/tokens.txt',
-      '${dir.path}/espeak-ng-data',
+      '${dir.path}${sep}uz.onnx',
+      '${dir.path}${sep}tokens.txt',
+      '${dir.path}${sep}espeak-ng-data',
     );
     if (await ok.exists()) {
       return paths;
@@ -183,7 +188,9 @@ class _Synth {
       File(paths.model).writeAsBytesSync(gzip.decode(model));
       final archive = ZipDecoder().decodeBytes(data);
       for (final f in archive) {
-        final target = '${paths.data}/${f.name}';
+        final target =
+            '${paths.data}${Platform.pathSeparator}'
+            '${f.name.replaceAll('/', Platform.pathSeparator)}';
         if (f.isFile) {
           File(target)
             ..createSync(recursive: true)

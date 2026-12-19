@@ -63,7 +63,10 @@ void main() {
   group('SharedPrefsSettingsStore', () {
     test('returns defaults when nothing is saved', () async {
       SharedPreferences.setMockInitialValues({});
-      expect(await SharedPrefsSettingsStore().load(), const AppSettings());
+      expect(
+        await SharedPrefsSettingsStore().load(),
+        SharedPrefsSettingsStore.firstRun,
+      );
     });
 
     test('saves and loads', () async {
@@ -79,7 +82,10 @@ void main() {
 
     test('a corrupted value does not crash', () async {
       SharedPreferences.setMockInitialValues({'settings_v1': '{not json'});
-      expect(await SharedPrefsSettingsStore().load(), const AppSettings());
+      expect(
+        await SharedPrefsSettingsStore().load(),
+        SharedPrefsSettingsStore.firstRun,
+      );
     });
   });
 

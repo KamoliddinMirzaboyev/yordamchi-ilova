@@ -29,6 +29,11 @@ class WakeWord {
     'xay',
     'hi',
     'ey',
+    'ei',
+    'he',
+    'xe',
+    'ay',
+    'ai',
   };
 
   /// Collapses spelling variants: jimmy/jimi/djimi/жими -> "jimi".

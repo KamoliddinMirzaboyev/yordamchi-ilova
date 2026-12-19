@@ -22,9 +22,9 @@ class GateOutput {
 class EnergyGate {
   EnergyGate({
     this.sampleRate = 16000,
-    this.minRms = 0.015,
-    this.ratio = 3.0,
-    this.preRoll = const Duration(milliseconds: 500),
+    this.minRms = 0.006,
+    this.ratio = 2.2,
+    this.preRoll = const Duration(milliseconds: 800),
     this.hangover = const Duration(milliseconds: 900),
     this.maxOpen = const Duration(seconds: 15),
   }) : _floor = minRms / ratio;

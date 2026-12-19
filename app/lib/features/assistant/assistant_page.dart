@@ -4,9 +4,12 @@ import 'package:nlu/nlu.dart' as nlu;
 
 import '../../app.dart' show Brand;
 import '../../core/permissions.dart';
+import '../../core/providers.dart' show hostPlatformProvider;
 import '../../core/settings_store.dart' show defaultWakeName;
 import '../../l10n/app_localizations.dart';
 import '../aliases/aliases_page.dart';
+import '../desktop/listening_switch.dart';
+import '../background/background_coordinator.dart';
 import '../settings/settings_controller.dart';
 import '../help/help_page.dart';
 import '../settings/settings_page.dart';
@@ -27,6 +30,8 @@ class AssistantPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: [
+          if (ref.watch(hostPlatformProvider).isDesktop)
+            const ListeningSwitch(),
           IconButton(
             tooltip: l10n.helpOpen,
             icon: const Icon(Icons.help_outline),
@@ -65,8 +70,11 @@ class AssistantPage extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const _LocationRefresher(),
                 _StatusLine(state: state),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
+                const _PowerSwitch(),
+                const SizedBox(height: 8),
                 if (state.permission != null &&
                     state.permission != PermissionState.granted)
                   _PermissionCard(
@@ -111,6 +119,64 @@ class AssistantPage extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// On screen: asks for the location once and keeps the saved position fresh.
+class _LocationRefresher extends ConsumerStatefulWidget {
+  const _LocationRefresher();
+
+  @override
+  ConsumerState<_LocationRefresher> createState() => _LocationRefresherState();
+}
+
+class _LocationRefresherState extends ConsumerState<_LocationRefresher> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref
+            .read(assistantControllerProvider.notifier)
+            .refreshLocation(ask: true);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// The assistant's on/off switch: while it is off nothing listens (and the notification is gone).
+class _PowerSwitch extends ConsumerWidget {
+  const _PowerSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final on = ref.watch(settingsProvider).value?.backgroundEnabled ?? false;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: SwitchListTile(
+        secondary: Icon(
+          Icons.power_settings_new,
+          color: on ? Colors.greenAccent : null,
+        ),
+        title: Text(on ? l10n.powerOn : l10n.powerOff),
+        subtitle: Text(on ? l10n.powerHint : l10n.powerOffHint),
+        value: on,
+        onChanged: (v) async {
+          final ok = await ref
+              .read(backgroundCoordinatorProvider)
+              .setEnabled(v);
+          if (!ok && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.settingsBackgroundNeedsMic)),
+            );
+          }
+        },
       ),
     );
   }

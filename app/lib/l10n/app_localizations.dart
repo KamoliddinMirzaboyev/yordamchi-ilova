@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In uz, this message translates to:
-  /// **'Yordamchi'**
+  /// **'Koma Asist'**
   String get appTitle;
 
   /// No description provided for @statusLoadingModel.
@@ -235,7 +235,7 @@ abstract class AppLocalizations {
   /// No description provided for @micPermissionBody.
   ///
   /// In uz, this message translates to:
-  /// **'Buyruqlaringizni eshitish uchun Yordamchi mikrofondan foydalanadi. Ovoz telefondan chiqib ketmaydi.'**
+  /// **'Buyruqlaringizni eshitish uchun Koma Asist mikrofondan foydalanadi. Ovoz telefondan chiqib ketmaydi.'**
   String get micPermissionBody;
 
   /// No description provided for @micPermissionDeniedForever.
@@ -295,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @aliasesEmptyBody.
   ///
   /// In uz, this message translates to:
-  /// **'Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Yordamchi kerakli kontaktni topadi.'**
+  /// **'Masalan: \"akam\", \"onam\", \"ishxona\". \"Akamga telefon qil\" desangiz, Koma Asist kerakli kontaktni topadi.'**
   String get aliasesEmptyBody;
 
   /// No description provided for @aliasAdd.
@@ -535,7 +535,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackgroundHelp.
   ///
   /// In uz, this message translates to:
-  /// **'Doimiy bildirishnoma ko\'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Yordamchi\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.'**
+  /// **'Doimiy bildirishnoma ko\'rinadi. Buyruqni bildirishnomadagi \"Gapirish\" tugmasi, tezkor sozlamalardagi \"Koma Asist\" tugmasi yoki quloqchin tugmasi bilan boshlaysiz.'**
   String get settingsBackgroundHelp;
 
   /// No description provided for @settingsBackgroundNeedsMic.
@@ -553,7 +553,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBatteryHelp.
   ///
   /// In uz, this message translates to:
-  /// **'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Yordamchini istisnolar ro\'yxatiga qo\'shing.'**
+  /// **'Telefon fondagi ilovalarni to\'xtatib qo\'ymasligi uchun Koma Asistni istisnolar ro\'yxatiga qo\'shing.'**
   String get settingsBatteryHelp;
 
   /// No description provided for @permissionPhone.
@@ -649,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWakeHelp.
   ///
   /// In uz, this message translates to:
-  /// **'Fonda ishlash yoqilgan bo\'lsa, Yordamchi doim eshitib turadi va chaqiriq so\'zini kutadi. Bu batareyani ko\'proq sarflaydi.'**
+  /// **'Fonda ishlash yoqilgan bo\'lsa, Koma Asist doim eshitib turadi va chaqiriq so\'zini kutadi. Bu batareyani ko\'proq sarflaydi.'**
   String get settingsWakeHelp;
 
   /// No description provided for @settingsWakeName.
@@ -886,6 +886,18 @@ abstract class AppLocalizations {
   /// **'Faol nuqtani o\'chiring — sozlamalar ochildi.'**
   String get panelHotspotOff;
 
+  /// No description provided for @panelDataOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mobil internetni yoqing — sozlamalar ochildi.'**
+  String get panelDataOn;
+
+  /// No description provided for @panelDataOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mobil internetni o\'chiring — sozlamalar ochildi.'**
+  String get panelDataOff;
+
   /// No description provided for @panelFailed.
   ///
   /// In uz, this message translates to:
@@ -919,7 +931,7 @@ abstract class AppLocalizations {
   /// No description provided for @needsListener.
   ///
   /// In uz, this message translates to:
-  /// **'Xabarlarni o\'qish uchun «Yordamchi» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.'**
+  /// **'Xabarlarni o\'qish uchun «Koma Asist» ga bildirishnomalarga ruxsat bering: ochilgan ro\'yxatda uni yoqing.'**
   String get needsListener;
 
   /// No description provided for @settingsVoice.
@@ -931,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVoiceHelp.
   ///
   /// In uz, this message translates to:
-  /// **'Yordamchi javoblarini o\'zbekcha ovozda aytib beradi (internetsiz).'**
+  /// **'Koma Asist javoblarini o\'zbekcha ovozda aytib beradi (internetsiz).'**
   String get settingsVoiceHelp;
 
   /// No description provided for @intentTellTime.
@@ -961,7 +973,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbIntro.
   ///
   /// In uz, this message translates to:
-  /// **'Yordamchi to\'liq ishlashi uchun quyidagi ruxsatlar kerak. Hammasini birdan bering — keyin sozlamalardan o\'zgartirish mumkin.'**
+  /// **'Koma Asist to\'liq ishlashi uchun quyidagi ruxsatlar kerak. Hammasini birdan bering — keyin sozlamalardan o\'zgartirish mumkin.'**
   String get onbIntro;
 
   /// No description provided for @onbGrantAll.
@@ -1075,7 +1087,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbBatteryWhy.
   ///
   /// In uz, this message translates to:
-  /// **'Android ilovani uxlatib qo\'ymasligi uchun. Samsungda: Sozlamalar → Batareya → Fon cheklovlari → «Uxlamaydigan ilovalar» ga ham qo\'shing.'**
+  /// **'Android ilovani uxlatib qo\'ymasligi uchun. Ochilgan sahifada: Batareya → «Cheklanmagan» ni tanlang.'**
   String get onbBatteryWhy;
 
   /// No description provided for @onbListener.
@@ -1101,6 +1113,18 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'«Telefonni qulfla» uchun. Faqat ekranni qulflaydi.'**
   String get onbAdminWhy;
+
+  /// No description provided for @onbAuto.
+  ///
+  /// In uz, this message translates to:
+  /// **'Buyruqni oxiriga yetkazish (maxsus imkoniyatlar)'**
+  String get onbAuto;
+
+  /// No description provided for @onbAutoWhy.
+  ///
+  /// In uz, this message translates to:
+  /// **'Wi-Fi/Bluetoothni o\'zi yoqib-o\'chiradi, Telegramda «Yuborish»ni o\'zi bosadi, YouTube\'da qo\'shiqni o\'zi qo\'yadi. Ro\'yxatdan «Koma Asist»ni tanlab, yoqing.'**
+  String get onbAutoWhy;
 
   /// No description provided for @smsComposeOpened.
   ///
@@ -1129,7 +1153,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVoiceSample.
   ///
   /// In uz, this message translates to:
-  /// **'Salom, men Yordamchiman. Sizni eshityapman.'**
+  /// **'Salom, men Koma Asistman. Sizni eshityapman.'**
   String get settingsVoiceSample;
 
   /// No description provided for @helpTitle.
@@ -1141,7 +1165,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpIntro.
   ///
   /// In uz, this message translates to:
-  /// **'Yordamchi — internetsiz ishlaydigan o\'zbekcha ovozli yordamchi. «Hey Jimi» deng va buyruq bering.'**
+  /// **'Koma Asist — internetsiz ishlaydigan o\'zbekcha ovozli yordamchi. «Hey Jimi» deng va buyruq bering.'**
   String get helpIntro;
 
   /// No description provided for @helpHowTitle.
@@ -1213,7 +1237,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPhoneBody.
   ///
   /// In uz, this message translates to:
-  /// **'«Fonarni yoq» / «Fonarni o\'chir»\n«Wi-Fi ni yoq», «Bluetoothni o\'chir», «Faol nuqtani yoq» — Android o\'zi yoqishga ruxsat bermaydi, shuning uchun kerakli oyna ochiladi.\n«Telefonni qulfla» — ekranni qulflaydi (faqat to\'liq versiyada).'**
+  /// **'«Fonarni yoq» / «Fonarni o\'chir»\n«Wi-Fi ni yoq», «Bluetoothni o\'chir», «Mobil faol nuqtani yoq», «Internetni o\'chir» — «Buyruqni oxiriga yetkazish» yoqilgan bo\'lsa, kalitni o\'zi yoqib-o\'chiradi va «yoqildi» deb aytadi; aks holda kerakli oyna ochiladi.\n«Telefonni qulfla» — ekranni qulflaydi (faqat to\'liq versiyada).'**
   String get helpPhoneBody;
 
   /// No description provided for @helpInfoTitle.
@@ -1285,7 +1309,7 @@ abstract class AppLocalizations {
   /// No description provided for @intro1Title.
   ///
   /// In uz, this message translates to:
-  /// **'Yordamchiga salom'**
+  /// **'Koma Asistga salom'**
   String get intro1Title;
 
   /// No description provided for @intro1Body.
@@ -1402,6 +1426,66 @@ abstract class AppLocalizations {
   /// **'Telegram topilmadi yoki ochilmadi.'**
   String get telegramFailed;
 
+  /// No description provided for @telegramSent.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telegramda yuborilmoqda: {name}.'**
+  String telegramSent(String name);
+
+  /// No description provided for @videoPlaying.
+  ///
+  /// In uz, this message translates to:
+  /// **'YouTube\'da «{name}» qo\'yilmoqda…'**
+  String videoPlaying(String name);
+
+  /// No description provided for @autoWifiOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Wi-Fi yoqildi.'**
+  String get autoWifiOn;
+
+  /// No description provided for @autoWifiOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Wi-Fi o\'chirildi.'**
+  String get autoWifiOff;
+
+  /// No description provided for @autoBluetoothOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bluetooth yoqildi.'**
+  String get autoBluetoothOn;
+
+  /// No description provided for @autoBluetoothOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bluetooth o\'chirildi.'**
+  String get autoBluetoothOff;
+
+  /// No description provided for @autoHotspotOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Faol nuqta yoqildi.'**
+  String get autoHotspotOn;
+
+  /// No description provided for @autoHotspotOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Faol nuqta o\'chirildi.'**
+  String get autoHotspotOff;
+
+  /// No description provided for @autoDataOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mobil internet yoqildi.'**
+  String get autoDataOn;
+
+  /// No description provided for @autoDataOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mobil internet o\'chirildi.'**
+  String get autoDataOff;
+
   /// No description provided for @helpAlarmTitle.
   ///
   /// In uz, this message translates to:
@@ -1425,6 +1509,467 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'«YouTube\'dan Sherali Jo\'rayevni qo\'yib ber» — YouTube\'da qidiradi, videoni o\'zingiz tanlaysiz.\n«Telegramda Inomjonga salom deb yozib yubor» — Telegram suhbati ochiladi va matn yozilgan bo\'ladi, «Yuborish» tugmasini o\'zingiz bosasiz.\n«Barcha ilovalarni yop» — fondagi ilovalarni to\'xtatadi.'**
   String get helpMediaBody;
+
+  /// No description provided for @phoneOnly.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bu buyruq faqat telefonda ishlaydi. Kompyuterda: ilovani ochish, YouTube, soat va sana, ekranni qulflash, Wi-Fi va Bluetooth.'**
+  String get phoneOnly;
+
+  /// No description provided for @settingsBackgroundDesktop.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey Jimi» ni tinglasin'**
+  String get settingsBackgroundDesktop;
+
+  /// No description provided for @settingsBackgroundDesktopHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Oyna ochiq (yoki yig\'ilgan) turganda mikrofon uyg\'otuvchi so\'zni kutadi. Hammasi kompyuterning o\'zida, internetsiz.'**
+  String get settingsBackgroundDesktopHelp;
+
+  /// No description provided for @desktopPhoneOnlyNote.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qo\'ng\'iroq, SMS, kontaktlar, xabarlarni o\'qish, chiroq va budilnik faqat telefonda ishlaydi.'**
+  String get desktopPhoneOnlyNote;
+
+  /// No description provided for @switchFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Kompyuter buni o\'zgartirmadi: qurilma yo\'q yoki tizim ruxsat bermadi.'**
+  String get switchFailed;
+
+  /// No description provided for @intentOpenWebsite.
+  ///
+  /// In uz, this message translates to:
+  /// **'Saytni ochish'**
+  String get intentOpenWebsite;
+
+  /// No description provided for @intentWebSearch.
+  ///
+  /// In uz, this message translates to:
+  /// **'Internetda qidirish'**
+  String get intentWebSearch;
+
+  /// No description provided for @websiteOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'{site} ochildi.'**
+  String websiteOpened(String site);
+
+  /// No description provided for @webSearchOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'«{query}» qidirilyapti.'**
+  String webSearchOpened(String query);
+
+  /// No description provided for @intentOpenFolder.
+  ///
+  /// In uz, this message translates to:
+  /// **'Papkani ochish'**
+  String get intentOpenFolder;
+
+  /// No description provided for @folderOpened.
+  ///
+  /// In uz, this message translates to:
+  /// **'«{name}» papkasi ochildi.'**
+  String folderOpened(String name);
+
+  /// No description provided for @folderNotFound.
+  ///
+  /// In uz, this message translates to:
+  /// **'«{name}» papkasi topilmadi.'**
+  String folderNotFound(String name);
+
+  /// No description provided for @listenSwitch.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tinglash'**
+  String get listenSwitch;
+
+  /// No description provided for @listenOnHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey Jimi» doim tinglanmoqda. O\'chirish uchun bosing.'**
+  String get listenOnHint;
+
+  /// No description provided for @listenOffHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tinglash o\'chirilgan. Yoqish uchun bosing.'**
+  String get listenOffHint;
+
+  /// No description provided for @trayOpen.
+  ///
+  /// In uz, this message translates to:
+  /// **'Oynani ochish'**
+  String get trayOpen;
+
+  /// No description provided for @trayListening.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Hey Jimi» ni tinglash'**
+  String get trayListening;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In uz, this message translates to:
+  /// **'Chiqish'**
+  String get trayQuit;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In uz, this message translates to:
+  /// **'bugun'**
+  String get dayToday;
+
+  /// No description provided for @dayTomorrow.
+  ///
+  /// In uz, this message translates to:
+  /// **'ertaga'**
+  String get dayTomorrow;
+
+  /// No description provided for @skyClear.
+  ///
+  /// In uz, this message translates to:
+  /// **'havo ochiq'**
+  String get skyClear;
+
+  /// No description provided for @skyPartly.
+  ///
+  /// In uz, this message translates to:
+  /// **'qisman bulutli'**
+  String get skyPartly;
+
+  /// No description provided for @skyCloudy.
+  ///
+  /// In uz, this message translates to:
+  /// **'bulutli'**
+  String get skyCloudy;
+
+  /// No description provided for @skyFog.
+  ///
+  /// In uz, this message translates to:
+  /// **'tumanli'**
+  String get skyFog;
+
+  /// No description provided for @skyDrizzle.
+  ///
+  /// In uz, this message translates to:
+  /// **'mayda yomg\'ir'**
+  String get skyDrizzle;
+
+  /// No description provided for @skyRain.
+  ///
+  /// In uz, this message translates to:
+  /// **'yomg\'irli'**
+  String get skyRain;
+
+  /// No description provided for @skySnow.
+  ///
+  /// In uz, this message translates to:
+  /// **'qor yog\'adi'**
+  String get skySnow;
+
+  /// No description provided for @skyShowers.
+  ///
+  /// In uz, this message translates to:
+  /// **'jala yog\'adi'**
+  String get skyShowers;
+
+  /// No description provided for @skyThunder.
+  ///
+  /// In uz, this message translates to:
+  /// **'momaqaldiroq'**
+  String get skyThunder;
+
+  /// No description provided for @weatherText.
+  ///
+  /// In uz, this message translates to:
+  /// **'{city}, {day}: {sky}, {temp}°\nKunduz {max}°, kechasi {min}°\nYog\'in ehtimoli {rain}%, shamol {wind} km/soat'**
+  String weatherText(
+    String city,
+    String day,
+    String sky,
+    String temp,
+    String max,
+    String min,
+    String rain,
+    String wind,
+  );
+
+  /// No description provided for @weatherSpoken.
+  ///
+  /// In uz, this message translates to:
+  /// **'{city}da {day} {sky}. Harorat {temp} daraja, kunduz {max}, kechasi {min}. Yog\'in ehtimoli {rain} foiz.'**
+  String weatherSpoken(
+    String city,
+    String day,
+    String sky,
+    String temp,
+    String max,
+    String min,
+    String rain,
+  );
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In uz, this message translates to:
+  /// **'Bomdod'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerSunrise.
+  ///
+  /// In uz, this message translates to:
+  /// **'Quyosh chiqishi'**
+  String get prayerSunrise;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In uz, this message translates to:
+  /// **'Peshin'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In uz, this message translates to:
+  /// **'Asr'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In uz, this message translates to:
+  /// **'Shom'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In uz, this message translates to:
+  /// **'Xufton'**
+  String get prayerIsha;
+
+  /// No description provided for @prayerPassed.
+  ///
+  /// In uz, this message translates to:
+  /// **'(o\'tib ketgan)'**
+  String get prayerPassed;
+
+  /// No description provided for @prayerOne.
+  ///
+  /// In uz, this message translates to:
+  /// **'{city}: {name} — {time}'**
+  String prayerOne(String city, String name, String time, String note);
+
+  /// No description provided for @prayerOneSpoken.
+  ///
+  /// In uz, this message translates to:
+  /// **'{city}da {name} vaqti soat {time}.'**
+  String prayerOneSpoken(String city, String name, String time, String note);
+
+  /// No description provided for @prayerAllSpoken.
+  ///
+  /// In uz, this message translates to:
+  /// **'{city}da namoz vaqtlari. {list}.'**
+  String prayerAllSpoken(String city, String list);
+
+  /// No description provided for @curUSD.
+  ///
+  /// In uz, this message translates to:
+  /// **'dollar'**
+  String get curUSD;
+
+  /// No description provided for @curEUR.
+  ///
+  /// In uz, this message translates to:
+  /// **'yevro'**
+  String get curEUR;
+
+  /// No description provided for @curRUB.
+  ///
+  /// In uz, this message translates to:
+  /// **'rubl'**
+  String get curRUB;
+
+  /// No description provided for @curKZT.
+  ///
+  /// In uz, this message translates to:
+  /// **'tenge'**
+  String get curKZT;
+
+  /// No description provided for @curCNY.
+  ///
+  /// In uz, this message translates to:
+  /// **'yuan'**
+  String get curCNY;
+
+  /// No description provided for @curGBP.
+  ///
+  /// In uz, this message translates to:
+  /// **'funt'**
+  String get curGBP;
+
+  /// No description provided for @curUZS.
+  ///
+  /// In uz, this message translates to:
+  /// **'so\'m'**
+  String get curUZS;
+
+  /// No description provided for @currencyText.
+  ///
+  /// In uz, this message translates to:
+  /// **'{amount} {from} = {result} {to}\n{rate} (Markaziy bank kursi)'**
+  String currencyText(
+    String amount,
+    String from,
+    String result,
+    String to,
+    String rate,
+  );
+
+  /// No description provided for @currencySpoken.
+  ///
+  /// In uz, this message translates to:
+  /// **'{amount} {from} — {result} {to}.'**
+  String currencySpoken(String amount, String from, String result, String to);
+
+  /// No description provided for @noInternet.
+  ///
+  /// In uz, this message translates to:
+  /// **'Internetga ulanib bo\'lmadi. Keyinroq urinib ko\'ring.'**
+  String get noInternet;
+
+  /// No description provided for @notUnderstood.
+  ///
+  /// In uz, this message translates to:
+  /// **'Qaytadan ayting.'**
+  String get notUnderstood;
+
+  /// No description provided for @giveUp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tushunmadim.'**
+  String get giveUp;
+
+  /// No description provided for @intentConvertCurrency.
+  ///
+  /// In uz, this message translates to:
+  /// **'Valyuta kursi'**
+  String get intentConvertCurrency;
+
+  /// No description provided for @intentTellWeather.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ob-havo'**
+  String get intentTellWeather;
+
+  /// No description provided for @intentTellPrayer.
+  ///
+  /// In uz, this message translates to:
+  /// **'Namoz vaqti'**
+  String get intentTellPrayer;
+
+  /// No description provided for @powerOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tinglash yoqilgan'**
+  String get powerOn;
+
+  /// No description provided for @powerOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tinglash o\'chirilgan'**
+  String get powerOff;
+
+  /// No description provided for @powerHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Hey Jimi deganda javob beradi'**
+  String get powerHint;
+
+  /// No description provided for @powerOffHint.
+  ///
+  /// In uz, this message translates to:
+  /// **'Yoqmaguningizcha eshitmaydi'**
+  String get powerOffHint;
+
+  /// No description provided for @settingsCity.
+  ///
+  /// In uz, this message translates to:
+  /// **'Mintaqa'**
+  String get settingsCity;
+
+  /// No description provided for @settingsCityHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ob-havo va namoz vaqtlari shu shahar bo\'yicha aytiladi.'**
+  String get settingsCityHelp;
+
+  /// No description provided for @helpInfoOnlineTitle.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ob-havo, namoz vaqti, valyuta'**
+  String get helpInfoOnlineTitle;
+
+  /// No description provided for @helpInfoOnlineBody.
+  ///
+  /// In uz, this message translates to:
+  /// **'«Ob-havo qanday?», «Ertaga ob-havo qanday bo\'ladi?»\n«Shom namozi qachon?», «Bomdod necha da?», «Keyingi namoz qachon?», «Namoz vaqtlari»\n«24 butun 9 dollar so\'mda qancha?», «Dollar kursi qancha?», «100 yevro necha so\'m?»\nMintaqani Sozlamalardan tanlang. Namoz vaqtlari internetsiz hisoblanadi; ob-havo va valyuta kursi uchun internet kerak.\nTushunmasa «Tushunmadim» deydi va yana tinglaydi. «Hayr» desangiz oyna yopiladi.'**
+  String get helpInfoOnlineBody;
+
+  /// No description provided for @reminderSet.
+  ///
+  /// In uz, this message translates to:
+  /// **'Eslatma qo\'yildi: {text}'**
+  String reminderSet(String text);
+
+  /// No description provided for @reminderFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Eslatmani qo\'yib bo\'lmadi.'**
+  String get reminderFailed;
+
+  /// No description provided for @reminderDefault.
+  ///
+  /// In uz, this message translates to:
+  /// **'Eslatma'**
+  String get reminderDefault;
+
+  /// No description provided for @screenshotDone.
+  ///
+  /// In uz, this message translates to:
+  /// **'Skrinshot olindi.'**
+  String get screenshotDone;
+
+  /// No description provided for @screenshotNeedsHelper.
+  ///
+  /// In uz, this message translates to:
+  /// **'Skrinshot olish uchun Maxsus imkoniyatlarda Koma Asist yordamchisini yoqing.'**
+  String get screenshotNeedsHelper;
+
+  /// No description provided for @intentSetReminder.
+  ///
+  /// In uz, this message translates to:
+  /// **'Eslatma'**
+  String get intentSetReminder;
+
+  /// No description provided for @intentScreenshot.
+  ///
+  /// In uz, this message translates to:
+  /// **'Skrinshot'**
+  String get intentScreenshot;
+
+  /// No description provided for @settingsLocation.
+  ///
+  /// In uz, this message translates to:
+  /// **'Joylashuvim bo\'yicha'**
+  String get settingsLocation;
+
+  /// No description provided for @settingsLocationHelp.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ob-havo va namoz vaqtlari turgan joyingiz bo\'yicha aytiladi. Joylashuv ruxsati so\'raladi; faqat ob-havo uchun koordinatalar yuboriladi. O\'chirilsa, pastdagi mintaqa ishlatiladi.'**
+  String get settingsLocationHelp;
 }
 
 class _AppLocalizationsDelegate

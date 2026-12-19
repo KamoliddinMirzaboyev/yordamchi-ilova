@@ -1,3 +1,5 @@
+import 'prayer_times.dart' show Prayer;
+
 /// Kinds of commands the assistant understands.
 enum IntentType {
   call,
@@ -37,8 +39,33 @@ enum IntentType {
   /// "Barcha ilovalarni yop".
   closeApps,
 
+  /// "Skrinshot olib qo'y": the screen is saved as a picture.
+  screenshot,
+
+  /// "Soat 8 da dars qilishim kerak": a notification at that time. [Intent.hour], [Intent.minute],
+  /// [Intent.dayPeriod], [Intent.dayOffset] (1 = tomorrow) and the text in [Intent.messageText].
+  setReminder,
+
+  /// "24 butun 9 dollar so'mda qancha": [Intent.amount], [Intent.currency], [Intent.toCurrency].
+  convertCurrency,
+
+  /// "Ob-havo qanday", "ertaga ob-havo": [Intent.dayOffset].
+  tellWeather,
+
+  /// "Namoz vaqti", "shom qachon": [Intent.prayer] (null = all of them / the next one).
+  tellPrayer,
+
   /// "YouTubedan Sherali Jo'rayevni qo'yib ber": [Intent.searchQuery].
   playVideo,
+
+  /// "kun.uz ni och", "Chrome'da Gmailni och": [Intent.searchQuery] holds the address ("kun.uz").
+  openWebsite,
+
+  /// "Desktop papkasini och", "Loyihalar papkasini och": [Intent.searchQuery] holds the folder name.
+  openFolder,
+
+  /// "Google'da ob-havoni qidir", "Toshkent ob-havosini qidirib ber": [Intent.searchQuery].
+  webSearch,
   unknown,
 }
 
@@ -46,7 +73,7 @@ enum IntentType {
 enum DayPeriod { morning, evening }
 
 /// Things the phone can switch on or off.
-enum SystemTarget { wifi, bluetooth, hotspot, flashlight }
+enum SystemTarget { wifi, bluetooth, hotspot, mobileData, flashlight }
 
 /// Result of parsing one utterance.
 class Intent {
@@ -65,6 +92,12 @@ class Intent {
     this.afterMinutes,
     this.searchQuery,
     this.messageApp,
+    this.amount,
+    this.phoneNumber,
+    this.currency,
+    this.toCurrency,
+    this.dayOffset,
+    this.prayer,
     this.confidence = 1,
     this.normalizedText = '',
   });
@@ -106,6 +139,21 @@ class Intent {
   /// For [IntentType.sendMessage]: "telegram" when the text goes through Telegram, else SMS.
   final String? messageApp;
 
+  /// For [IntentType.convertCurrency]: how much of [currency] (1 when only the rate is asked),
+  /// converted to [toCurrency]. Codes: USD, EUR, RUB, KZT, CNY, GBP, UZS.
+  final double? amount;
+
+  /// For [IntentType.call]: a number the user dictated (digits, 9 or 12 long) instead of a name.
+  final String? phoneNumber;
+  final String? currency;
+  final String? toCurrency;
+
+  /// For [IntentType.tellWeather]: 0 = today, 1 = tomorrow.
+  final int? dayOffset;
+
+  /// For [IntentType.tellPrayer]: one prayer, or null for the whole day / the next one.
+  final Prayer? prayer;
+
   /// How sure the parser is about the command keywords, 0..1.
   /// 1 = exact keywords; lower when ASR typos had to be tolerated.
   final double confidence;
@@ -130,11 +178,17 @@ class Intent {
       other.afterMinutes == afterMinutes &&
       other.searchQuery == searchQuery &&
       other.messageApp == messageApp &&
+      other.amount == amount &&
+      other.phoneNumber == phoneNumber &&
+      other.currency == currency &&
+      other.toCurrency == toCurrency &&
+      other.dayOffset == dayOffset &&
+      other.prayer == prayer &&
       other.confidence == confidence &&
       other.normalizedText == normalizedText;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     type,
     contactQuery,
     messageText,
@@ -149,9 +203,15 @@ class Intent {
     afterMinutes,
     searchQuery,
     messageApp,
+    amount,
+    phoneNumber,
+    currency,
+    toCurrency,
+    dayOffset,
+    prayer,
     confidence,
     normalizedText,
-  );
+  ]);
 
   @override
   String toString() =>

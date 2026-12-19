@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Yordamchi</string>
-    <string name="notification_channel_name">Yordamchi xizmati</string>
-    <string name="notification_channel_description">Yordamchi fonda buyruqlarni eshitishga tayyor turganini ko\'rsatadi</string>
+    <string name="app_name">Koma Asist</string>
+    <string name="notification_channel_name">Koma Asist xizmati</string>
+    <string name="notification_channel_description">Koma Asist fonda buyruqlarni eshitishga tayyor turganini ko\'rsatadi</string>
     <string name="notification_idle_text">Tayyor</string>
     <string name="notification_action_listen">Gapirish</string>
     <string name="notification_action_stop">O\'chirish</string>
-    <string name="tile_label">Yordamchi</string>
+    <string name="tile_label">Koma Asist</string>
     <string name="boot_channel_name">Qayta yoqilgandan keyin</string>
     <string name="boot_tap_text">Eshitishni boshlash uchun bosing</string>
     <string name="boot_tap_action">Yoqish</string>
+    <string name="auto_service_label">Koma Asist: ovozli buyruqlarni oxiriga yetkazish</string>
+    <string name="auto_service_description">Ovozli buyruqdan keyingi oxirgi bosishni Koma Asist o\'zi qiladi: Wi-Fi, Bluetooth, mobil internet va faol nuqta (hotspot) kalitini yoqadi/o\'chiradi, Telegramda «Yuborish»ni bosadi, YouTube\'da birinchi videoni qo\'yadi. Faqat siz buyruq berganingizda va faqat Sozlamalar, Telegram va YouTube ilovalarida ishlaydi. Hech narsa saqlanmaydi va internetga yuborilmaydi.</string>
+    <string name="reminder_channel_name">Eslatmalar</string>
+    <string name="reminder_title">Eslatma</string>
 </resources>

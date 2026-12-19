@@ -21,6 +21,11 @@ class AppSettings {
     this.onboardingDone = false,
     this.voiceSpeed = 1.0,
     this.introDone = false,
+    this.grantPending = false,
+    this.cityId = 'toshkent',
+    this.useLocation = true,
+    this.lat,
+    this.lon,
   });
 
   /// One of [asrLanguages].
@@ -40,6 +45,17 @@ class AppSettings {
 
   /// The first-run permission screen was completed (or skipped).
   final bool onboardingDone;
+
+  /// Region for the weather and the prayer times (an id of nlu's [cities]).
+  final String cityId;
+
+  /// Weather and prayer times by the phone's position (the last one seen is kept in [lat], [lon]).
+  final bool useLocation;
+  final double? lat;
+  final double? lon;
+
+  /// "Grant all" was started and not finished (the app may have been restarted by Android).
+  final bool grantPending;
 
   /// The first-run tour was seen.
   final bool introDone;
@@ -64,6 +80,11 @@ class AppSettings {
     bool? onboardingDone,
     double? voiceSpeed,
     bool? introDone,
+    bool? grantPending,
+    String? cityId,
+    bool? useLocation,
+    double? lat,
+    double? lon,
   }) => AppSettings(
     asrLanguage: asrLanguage ?? this.asrLanguage,
     autoStopOnEndOfTurn: autoStopOnEndOfTurn ?? this.autoStopOnEndOfTurn,
@@ -75,9 +96,17 @@ class AppSettings {
     onboardingDone: onboardingDone ?? this.onboardingDone,
     voiceSpeed: voiceSpeed ?? this.voiceSpeed,
     introDone: introDone ?? this.introDone,
+    grantPending: grantPending ?? this.grantPending,
+    cityId: cityId ?? this.cityId,
+    useLocation: useLocation ?? this.useLocation,
+    lat: lat ?? this.lat,
+    lon: lon ?? this.lon,
   );
 
   Map<String, Object> toJson() => {
+    'useLocation': useLocation,
+    if (lat != null) 'lat': lat!,
+    if (lon != null) 'lon': lon!,
     'asrLanguage': asrLanguage,
     'autoStopOnEndOfTurn': autoStopOnEndOfTurn,
     'showDebugInfo': showDebugInfo,
@@ -88,6 +117,8 @@ class AppSettings {
     'onboardingDone': onboardingDone,
     'voiceSpeed': voiceSpeed,
     'introDone': introDone,
+    'grantPending': grantPending,
+    'cityId': cityId,
   };
 
   /// Tolerant: a missing, wrong-typed or unknown value falls back to the default.
@@ -111,6 +142,13 @@ class AppSettings {
       voiceEnabled: flag('voiceEnabled', defaults.voiceEnabled),
       onboardingDone: flag('onboardingDone', defaults.onboardingDone),
       introDone: flag('introDone', defaults.introDone),
+      grantPending: flag('grantPending', defaults.grantPending),
+      useLocation: flag('useLocation', defaults.useLocation),
+      lat: json['lat'] is num ? (json['lat'] as num).toDouble() : null,
+      lon: json['lon'] is num ? (json['lon'] as num).toDouble() : null,
+      cityId: json['cityId'] is String
+          ? json['cityId'] as String
+          : defaults.cityId,
       voiceSpeed: json['voiceSpeed'] is num
           ? (json['voiceSpeed'] as num).toDouble().clamp(0.7, 1.4)
           : defaults.voiceSpeed,
@@ -138,7 +176,12 @@ class AppSettings {
       other.voiceEnabled == voiceEnabled &&
       other.onboardingDone == onboardingDone &&
       other.voiceSpeed == voiceSpeed &&
-      other.introDone == introDone;
+      other.introDone == introDone &&
+      other.grantPending == grantPending &&
+      other.cityId == cityId &&
+      other.useLocation == useLocation &&
+      other.lat == lat &&
+      other.lon == lon;
 
   @override
   int get hashCode => Object.hash(
@@ -152,6 +195,11 @@ class AppSettings {
     onboardingDone,
     voiceSpeed,
     introDone,
+    grantPending,
+    cityId,
+    useLocation,
+    lat,
+    lon,
   );
 }
 
@@ -163,17 +211,20 @@ abstract interface class SettingsStore {
 class SharedPrefsSettingsStore implements SettingsStore {
   static const _key = 'settings_v1';
 
+  /// A fresh install listens for the wake word from the start (the app is meant to be always on).
+  static const firstRun = AppSettings(backgroundEnabled: true);
+
   @override
   Future<AppSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
     if (raw == null) {
-      return const AppSettings();
+      return firstRun;
     }
     try {
       return AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } on Object {
-      return const AppSettings();
+      return firstRun;
     }
   }
 

@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/desktop/overlay_window.dart';
+import 'core/providers.dart';
 import 'features/assistant/assistant_page.dart';
+import 'features/desktop/siri_card.dart';
 import 'l10n/app_localizations.dart';
 
 /// Not AppLocalizations.localizationsDelegates: that list carries the old
@@ -113,6 +118,30 @@ class YordamchiApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: appTheme,
       home: home,
+      builder: (context, child) =>
+          _CardSwitch(child: child ?? const SizedBox()),
+    );
+  }
+}
+
+/// On a laptop the window becomes the small assistant card while it is over other windows.
+class _CardSwitch extends ConsumerWidget {
+  const _CardSwitch({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(hostPlatformProvider).isDesktop) {
+      return child;
+    }
+    final overlay = ref.watch(desktopOverlayProvider);
+    return ValueListenableBuilder<OverlayCard?>(
+      valueListenable: overlay.card,
+      child: child,
+      builder: (context, card, child) => card == null
+          ? child!
+          : SiriCard(card: overlay.card, level: overlay.level),
     );
   }
 }

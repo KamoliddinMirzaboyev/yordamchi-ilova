@@ -18,7 +18,7 @@ import '../settings/settings_controller.dart';
 
 /// Glue between the Android foreground service and the assistant:
 /// - a trigger (notification button, tile, headset) starts/stops a voice command;
-/// - the notification text and short beeps follow what the assistant is doing, so it is
+/// - the notification text follows what the assistant is doing, so it is
 ///   usable without looking at the screen;
 /// - the service follows the "background mode" setting.
 final backgroundCoordinatorProvider = Provider<BackgroundCoordinator>((ref) {
@@ -42,6 +42,18 @@ class BackgroundCoordinator {
         _ref.read(assistantControllerProvider.notifier).cancelCommand(),
       ),
     );
+    _ticks = _bridge.ticks.listen(
+      (_) => unawaited(
+        _ref.read(assistantControllerProvider.notifier).checkHealth(),
+      ),
+    );
+    _stops = _bridge.stopPressed.listen(
+      (_) => unawaited(
+        _ref
+            .read(settingsProvider.notifier)
+            .change((s) => s.copyWith(backgroundEnabled: false)),
+      ),
+    );
     _ref.listen(assistantControllerProvider, _onAssistantChanged);
     _levels = _ref
         .read(assistantControllerProvider.notifier)
@@ -63,8 +75,11 @@ class BackgroundCoordinator {
   late final StreamSubscription<String> _triggers;
   late final StreamSubscription<double> _levels;
   late final StreamSubscription<void> _dismissals;
+  late final StreamSubscription<void> _ticks;
+  late final StreamSubscription<void> _stops;
   DateTime _lastLevel = DateTime.fromMillisecondsSinceEpoch(0);
   bool? _serviceWanted;
+  bool _starting = false;
   Timer? _overlayTimer;
 
   BackgroundBridge get _bridge => _ref.read(backgroundBridgeProvider);
@@ -77,6 +92,8 @@ class BackgroundCoordinator {
     unawaited(_triggers.cancel());
     unawaited(_levels.cancel());
     unawaited(_dismissals.cancel());
+    unawaited(_ticks.cancel());
+    unawaited(_stops.cancel());
   }
 
   /// The settings switch. Returns false (and changes nothing) if the microphone permission is refused,
@@ -104,29 +121,53 @@ class BackgroundCoordinator {
   }
 
   Future<void> _syncService(bool wanted) async {
-    if (_serviceWanted == wanted) {
-      return;
-    }
-    _serviceWanted = wanted;
     if (!wanted) {
-      await _bridge.stopService();
+      if (_serviceWanted != false) {
+        _serviceWanted = false;
+        await _bridge.stopService();
+      }
       return;
     }
-    final mic = await _ref
-        .read(permissionsProvider)
-        .status(AppPermission.microphone);
-    if (mic != PermissionState.granted) {
-      return; // The settings page shows the missing permission.
+    _serviceWanted = true;
+    if (_starting) {
+      return;
     }
-    if (await _bridge.startService()) {
-      await _publishStatus(_ref.read(assistantControllerProvider));
+    _starting = true;
+    try {
+      if (await _bridge.isRunning()) {
+        return;
+      }
+      // On a fresh install the settings arrive before the microphone is allowed: then this
+      // returns here, and [_onAssistantChanged] starts the service once listening begins.
+      final mic = await _ref
+          .read(permissionsProvider)
+          .status(AppPermission.microphone);
+      if (mic != PermissionState.granted) {
+        return; // The settings page shows the missing permission.
+      }
+      if (await _bridge.startService()) {
+        await _publishStatus(_ref.read(assistantControllerProvider));
+      }
+    } finally {
+      _starting = false;
     }
   }
 
   void _onAssistantChanged(AssistantState? previous, AssistantState next) {
     _updateOverlay(previous, next);
+    // Listening for the wake word means the microphone works: make sure the service that keeps
+    // it open with the app closed is running (it may have been refused or stopped before).
+    if (next.phase == AssistantPhase.armed &&
+        previous?.phase != AssistantPhase.armed &&
+        _serviceWanted == true) {
+      unawaited(_syncService(true));
+    }
     if (previous?.phase != next.phase) {
-      unawaited(_beepFor(previous?.phase, next));
+      // Heard with the phone locked or the screen off: light it so the user sees it listening.
+      if (next.phase == AssistantPhase.listening &&
+          !_ref.read(appVisibleProvider)()) {
+        unawaited(_bridge.wakeScreen());
+      }
     }
     // Updating the notification on every partial word would flicker; phase changes are enough.
     if (previous?.phase != next.phase || previous?.intent != next.intent) {
@@ -134,17 +175,6 @@ class BackgroundCoordinator {
           previous?.phase != next.phase) {
         unawaited(_publishStatus(next));
       }
-    }
-  }
-
-  Future<void> _beepFor(AssistantPhase? from, AssistantState to) async {
-    if (to.phase == AssistantPhase.listening) {
-      await _bridge.beep(BeepKind.start);
-    } else if (to.phase == AssistantPhase.ready &&
-        (from == AssistantPhase.listening ||
-            from == AssistantPhase.processing)) {
-      final understood = to.transcript.isNotEmpty && to.intent != null;
-      await _bridge.beep(understood ? BeepKind.done : BeepKind.error);
     }
   }
 
@@ -266,6 +296,8 @@ class BackgroundCoordinator {
       k == CallPromptKind.appsClosed ||
       k == CallPromptKind.videoOpened ||
       k == CallPromptKind.telegramOpened ||
+      k == CallPromptKind.telegramSent ||
+      k == CallPromptKind.videoPlaying ||
       k == CallPromptKind.cameraPhoto ||
       k == CallPromptKind.cameraVideo ||
       k == CallPromptKind.flashOn ||
@@ -307,6 +339,8 @@ class BackgroundCoordinator {
         CallPromptKind.videoAsk ||
         CallPromptKind.videoOpened ||
         CallPromptKind.telegramOpened ||
+        CallPromptKind.telegramSent ||
+        CallPromptKind.videoPlaying ||
         CallPromptKind.appAsk ||
         CallPromptKind.appOpened ||
         CallPromptKind.cameraPhoto ||
@@ -318,6 +352,11 @@ class BackgroundCoordinator {
         CallPromptKind.lockNeedsAdmin ||
         CallPromptKind.messagesRead ||
         CallPromptKind.timeIs ||
+        CallPromptKind.reminderSet ||
+        CallPromptKind.screenshotDone ||
+        CallPromptKind.weatherIs ||
+        CallPromptKind.prayerIs ||
+        CallPromptKind.currencyIs ||
         CallPromptKind.dateIs => OverlayMode.result,
         _ => OverlayMode.error,
       };

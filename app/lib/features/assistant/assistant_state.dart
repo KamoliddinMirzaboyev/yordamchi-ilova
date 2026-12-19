@@ -66,6 +66,10 @@ enum CallPromptKind {
 
   /// "Close all apps" done (messageText = how many).
   appsClosed,
+  reminderSet,
+  reminderFailed,
+  screenshotDone,
+  screenshotNeedsHelper,
 
   /// YouTube: what to play / opened (messageText = the search words).
   videoAsk,
@@ -75,14 +79,42 @@ enum CallPromptKind {
   telegramOpened,
   telegramFailed,
 
+  /// The accessibility helper is on: the message is being sent / the first video is being opened.
+  telegramSent,
+  videoPlaying,
+
   /// Reading messages: [CallPrompt.messageText] holds the text to show.
   messagesRead,
 
   /// Time and date: [CallPrompt.messageText] is shown, [CallPrompt.spoken] is read aloud.
   timeIs,
   dateIs,
+
+  /// Weather / prayer times / exchange rate: [CallPrompt.messageText] is shown, [CallPrompt.spoken] read.
+  weatherIs,
+  prayerIs,
+  currencyIs,
+  noInternet,
+
+  /// Not understood: asks again (the user can just speak again); [giveUp] after a few misses.
+  notUnderstood,
+  giveUp,
   noMessages,
   needsListener,
+
+  /// A phone-only command (call, SMS, flashlight...) on a laptop.
+  phoneOnly,
+
+  /// A laptop could not switch Wi-Fi, Bluetooth or the hotspot itself.
+  switchFailed,
+
+  /// The browser opened a site / a search (messageText = the address / the words).
+  websiteOpened,
+
+  /// A laptop folder opened (messageText = its name) / none by that name.
+  folderOpened,
+  folderNotFound,
+  webSearchOpened,
 }
 
 /// Prompts that wait for a spoken answer.
@@ -91,6 +123,7 @@ bool expectsAnswer(CallPromptKind k) =>
     k == CallPromptKind.choose ||
     k == CallPromptKind.noQuery ||
     k == CallPromptKind.appAsk ||
+    k == CallPromptKind.notUnderstood ||
     k == CallPromptKind.alarmAsk ||
     k == CallPromptKind.videoAsk ||
     k == CallPromptKind.smsAskContact ||

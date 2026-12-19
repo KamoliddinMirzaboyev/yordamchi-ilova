@@ -109,7 +109,7 @@ void main() {
   testWidgets('a brand-new install starts with the intro tour', (tester) async {
     store = MemorySettingsStore();
     final c = await show(tester);
-    expect(find.text('Yordamchiga salom'), findsOneWidget);
+    expect(find.text('Koma Asistga salom'), findsOneWidget);
     await tester.tap(find.text('Keyingi'));
     await tester.pumpAndSettle();
     expect(find.text('«Hey Jimi» deng'), findsOneWidget);

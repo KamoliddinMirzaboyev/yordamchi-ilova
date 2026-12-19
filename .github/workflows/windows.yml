@@ -1,0 +1,39 @@
+name: Windows build
+# Builds the Windows app and an installer (KomaAsist-Setup.exe) on a Windows runner.
+# Run it from the Actions tab ("Run workflow"); the files appear under "Artifacts".
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Models (speech recognition and voice)
+        shell: bash
+        run: |
+          scripts/fetch_models.sh
+          scripts/fetch_tts.sh
+      - name: Build (TinyASR dll + Flutter)
+        shell: pwsh
+        run: scripts/build_windows.ps1
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" app\windows\installer\koma_asist.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KomaAsist-Setup
+          path: app/build/windows/KomaAsist-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KomaAsist-portable
+          path: app/build/windows/x64/runner/Release

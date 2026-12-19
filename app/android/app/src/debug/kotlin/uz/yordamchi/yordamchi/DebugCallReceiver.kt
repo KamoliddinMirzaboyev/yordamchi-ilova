@@ -7,7 +7,7 @@ import android.util.Log
 
 /**
  * Debug builds only. Lets the real call path be tried from a computer:
- *   adb shell am broadcast -n uz.yordamchi.yordamchi/.DebugCallReceiver --es number '*#06#'
+ *   adb shell am broadcast -n uz.koma.asist/uz.yordamchi.yordamchi.DebugCallReceiver --es number '*#06#'
  * Use a harmless MMI code (like *#06#, which shows the IMEI) when no call should be placed.
  */
 class DebugCallReceiver : BroadcastReceiver() {
@@ -20,6 +20,12 @@ class DebugCallReceiver : BroadcastReceiver() {
         }
         intent.getStringExtra("camera")?.let {
             Log.i("YCALL", "camera($it) -> ${EngineHolder.debugCamera(context.applicationContext, it == "video")}")
+            return
+        }
+        if (intent.getStringExtra("unadmin") != null) {
+            val dpm = context.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+            dpm.removeActiveAdmin(android.content.ComponentName(context, LockAdminReceiver::class.java))
+            Log.i("YCALL", "admin removed")
             return
         }
         if (intent.getStringExtra("boot") != null) {

@@ -27,6 +27,18 @@ class AssistantService : Service() {
     private var title = ""
     private var text = ""
 
+    /** Heartbeat for the assistant's watchdog: it checks every few seconds that it still listens. */
+    private val heart = android.os.Handler(android.os.Looper.getMainLooper())
+    private val beat = object : Runnable {
+        override fun run() {
+            EngineHolder.tick()
+            heart.postDelayed(this, HEARTBEAT_MS)
+        }
+    }
+
+    /** Keeps the CPU awake with the screen off, so listening never pauses. */
+    private var cpu: android.os.PowerManager.WakeLock? = null
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -56,12 +68,17 @@ class AssistantService : Service() {
         getSystemService(NotificationManager::class.java).cancel(BootReceiver.TAP_NOTIFICATION_ID)
         running = true
         setUpMediaSession()
+        cpu = getSystemService(android.os.PowerManager::class.java)
+            .newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "yordamchi:listen")
+            .apply { setReferenceCounted(false); acquire() }
+        heart.postDelayed(beat, HEARTBEAT_MS)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_LISTEN -> EngineHolder.trigger("notification")
             ACTION_STOP -> {
+                EngineHolder.stopped()
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -72,6 +89,9 @@ class AssistantService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        heart.removeCallbacks(beat)
+        cpu?.let { if (it.isHeld) it.release() }
+        cpu = null
         running = false
         instance = null
         mediaSession?.release()
@@ -164,6 +184,7 @@ class AssistantService : Service() {
         )
 
         @Volatile var running = false
+        private const val HEARTBEAT_MS = 3_000L
         @Volatile var instance: AssistantService? = null
     }
 }

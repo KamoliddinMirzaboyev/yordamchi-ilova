@@ -5,3 +5,5 @@ analyzer:
     - build/**
     - android/**
     - lib/l10n/**
+    - windows/**
+    - linux/**

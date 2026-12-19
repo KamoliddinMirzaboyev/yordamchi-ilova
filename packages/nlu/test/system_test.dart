@@ -21,10 +21,22 @@ void main() {
     sys('Блютузни ўчир', SystemTarget.bluetooth, false);
     sys('Mobil faol nuqtani yoq', SystemTarget.hotspot, true);
     sys('Мобил фаол нуқтани ўчир', SystemTarget.hotspot, false);
+    sys('Mobil tochkani yoq', SystemTarget.hotspot, true);
+    sys('Mobil faol nuqtani yoqib ber', SystemTarget.hotspot, true);
+    sys("Hotspotni o'chir", SystemTarget.hotspot, false);
+    sys('Internet tarqatishni yoq', SystemTarget.hotspot, true);
+    sys("Internetni o'chir", SystemTarget.mobileData, false);
+    sys('Интернетни ёқ', SystemTarget.mobileData, true);
+    sys("Mobil internetni o'chir", SystemTarget.mobileData, false);
+    sys('Mobil datani yoq', SystemTarget.mobileData, true);
     sys('Fonarni yoq', SystemTarget.flashlight, true);
     sys("Fonarni o'chir", SystemTarget.flashlight, false);
     sys('Chiroqni yoqing', SystemTarget.flashlight, true);
     sys('Фонарни ёқ', SystemTarget.flashlight, true);
+  });
+
+  test('"internetni och" still opens the browser', () {
+    expect(p.parse('Internetni och').type, IntentType.openApp);
   });
 
   group('lock', () {

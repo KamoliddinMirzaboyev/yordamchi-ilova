@@ -43,8 +43,8 @@ void main() {
   test('"Soat nechi" shows and speaks the time', () async {
     final s = await say(await start(), "Soat nechi bo'ldi");
     expect(s.callPrompt?.kind, CallPromptKind.timeIs);
-    expect(s.callPrompt?.messageText, 'Soat 15:42');
-    expect(voice.spoken, ["Soat o'n besh, qirq ikki daqiqa."]);
+    expect(s.callPrompt?.messageText, 'Soat 16 ga 18 daqiqa qoldi');
+    expect(voice.spoken, ["Soat o'n oltiga o'n sakkiz daqiqa qoldi."]);
   });
 
   test('"Bugun sana qaysi" shows and speaks the date', () async {

@@ -6,8 +6,6 @@ import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.content.Intent
-import android.media.AudioManager
-import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -61,6 +59,16 @@ object EngineHolder {
         return created
     }
 
+    /** Native -> Dart: the service's heartbeat (the assistant checks it is still listening). */
+    fun tick() {
+        main.post { channel?.invokeMethod("tick", null) }
+    }
+
+    /** Native -> Dart: the user pressed "Stop" in the notification (the setting must follow). */
+    fun stopped() {
+        main.post { channel?.invokeMethod("stopped", null) }
+    }
+
     /** Native -> Dart: the user asked for the assistant (notification, tile, headset button). */
     fun trigger(source: String) {
         main.post { channel?.invokeMethod("trigger", source) }
@@ -87,10 +95,6 @@ object EngineHolder {
                     call.argument<String>("title") ?: "",
                     call.argument<String>("text") ?: "",
                 )
-                result.success(null)
-            }
-            "beep" -> {
-                beep(call.argument<String>("kind") ?: "start")
                 result.success(null)
             }
             "canShowOverlay" -> result.success(overlay.canShow())
@@ -152,13 +156,21 @@ object EngineHolder {
                 (BuildConfig.FLAVOR == "full" && start(
                     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                         .setData(Uri.parse("package:" + appContext.packageName)),
-                )) || start(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)),
+                )) || openAppBattery(),
             )
             "adminActive" -> result.success(
                 appContext.getSystemService(DevicePolicyManager::class.java).isAdminActive(adminComponent()),
             )
             "flashlight" -> result.success(flashlight(call.argument<Boolean>("on") ?: true))
-            "openPanel" -> result.success(openPanel(call.argument<String>("kind") ?: ""))
+            "openPanel" -> result.success(
+                openPanel(call.argument<String>("kind") ?: "", call.argument<Boolean>("on") ?: true),
+            )
+            "automationEnabled" -> result.success(AutoService.isEnabled(appContext))
+            // Waits until the accessibility helper has flipped the switch (true) or given up (false).
+            "awaitAutomation" -> AutoService.awaitResult { ok -> main.post { result.success(ok) } }
+            "openAutomationSettings" -> result.success(openAutomationSettings())
+            "wakeScreen" -> result.success(wakeScreen())
+            "otherAppRecording" -> result.success(otherAppRecording())
             "lock" -> result.success(lock())
             "requestAdmin" -> result.success(requestAdmin())
             "setAlarm" -> result.success(
@@ -169,6 +181,15 @@ object EngineHolder {
                 openTelegramChat(call.argument<String>("number") ?: "", call.argument<String>("text") ?: ""),
             )
             "closeAllApps" -> result.success(closeAllApps())
+            "lastLocation" -> result.success(lastLocation())
+            "scheduleReminder" -> result.success(
+                ReminderReceiver.schedule(
+                    appContext,
+                    (call.argument<Number>("at") ?: 0).toLong(),
+                    call.argument<String>("text") ?: "",
+                ) > 0,
+            )
+            "screenshot" -> result.success(AutoService.screenshot())
             "listApps" -> result.success(listApps())
             "openApp" -> result.success(openApp(call.argument<String>("package") ?: ""))
             "openCamera" -> result.success(openCamera(call.argument<Boolean>("video") ?: false))
@@ -179,16 +200,20 @@ object EngineHolder {
                     call.argument<String>("text") ?: "",
                 ),
             )
-            "openBatterySettings" -> {
-                // The list of apps; no special permission needed (unlike asking for the exemption directly).
-                val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                appContext.startActivity(intent)
-                result.success(null)
-            }
+            "openBatterySettings" -> result.success(openAppBattery())
             else -> result.notImplemented()
         }
     }
+
+    /**
+     * This app's own info page (Battery -> Unrestricted). The system "not optimized" list opens
+     * filtered to exempt apps only (Samsung shows "(0)"), so the user cannot find the app there.
+     */
+    private fun openAppBattery(): Boolean =
+        start(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:" + appContext.packageName)),
+        ) || start(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 
     /**
      * TelecomManager.placeCall works from a foreground service with the screen off, where
@@ -250,16 +275,48 @@ object EngineHolder {
         false
     }
 
-    /** Android does not let ordinary apps switch these: open the system panel instead. */
-    private fun openPanel(kind: String): Boolean {
-        val intent = when (kind) {
-            "wifi" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Intent(Settings.Panel.ACTION_WIFI)
-                      else Intent(Settings.ACTION_WIFI_SETTINGS)
-            "bluetooth" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-            "hotspot" -> Intent("com.android.settings.TETHER_SETTINGS")
+    /**
+     * Android does not let ordinary apps switch these. With the accessibility helper on, the settings
+     * page opens and the helper flips its switch and comes back; otherwise the system panel opens.
+     */
+    private fun openPanel(kind: String, on: Boolean = true): Boolean {
+        if (AutoService.isEnabled(appContext)) {
+            val task = when (kind) {
+                "wifi", "bluetooth" -> AutoService.Task.Toggle(on)
+                "hotspot" -> AutoService.Task.Toggle(on, AutoService.HOTSPOT_LABEL)
+                "mobileData" -> AutoService.Task.Toggle(on, AutoService.DATA_LABEL)
+                else -> null
+            }
+            val pages = when (kind) {
+                "wifi" -> listOf(Intent(Settings.ACTION_WIFI_SETTINGS))
+                "bluetooth" -> listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                "hotspot" -> listOf(Intent("com.android.settings.TETHER_SETTINGS"), Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                // Samsung keeps the switch on "Data usage", Pixel on the SIM page.
+                "mobileData" -> listOf(
+                    Intent(Settings.ACTION_DATA_USAGE_SETTINGS),
+                    Intent(Settings.ACTION_DATA_ROAMING_SETTINGS),
+                )
+                else -> emptyList()
+            }
+            if (task != null) {
+                AutoService.request(task)
+                if (pages.any { start(it) }) return true
+            }
+        }
+        val intents = when (kind) {
+            "wifi" -> listOf(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Intent(Settings.Panel.ACTION_WIFI)
+                else Intent(Settings.ACTION_WIFI_SETTINGS),
+            )
+            "bluetooth" -> listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            "hotspot" -> listOf(Intent("com.android.settings.TETHER_SETTINGS"), Intent(Settings.ACTION_WIRELESS_SETTINGS))
+            "mobileData" -> listOfNotNull(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY) else null,
+                Intent(Settings.ACTION_DATA_ROAMING_SETTINGS),
+            )
             else -> return false
         }
-        return start(intent) || (kind == "hotspot" && start(Intent(Settings.ACTION_WIRELESS_SETTINGS)))
+        return intents.any { start(it) }
     }
 
     private fun adminComponent() = ComponentName(appContext, LockAdminReceiver::class.java)
@@ -271,18 +328,40 @@ object EngineHolder {
         return try { dpm.lockNow(); "done" } catch (e: SecurityException) { "failed" }
     }
 
+    /** Last position the system knows (coarse is enough for a city); null without permission. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun lastLocation(): List<Double>? {
+        val granted = appContext.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!granted) return null
+        val lm = appContext.getSystemService(android.location.LocationManager::class.java)
+        val best = lm.getProviders(true)
+            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.time } ?: return null
+        return listOf(best.latitude, best.longitude)
+    }
+
     /** Sets the alarm in the clock app without showing it (the clock app rings it). */
     private fun setAlarm(hour: Int, minute: Int): Boolean = start(
         Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
             .putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour)
             .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute)
-            .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, "Yordamchi")
+            .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, "Koma Asist")
             .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true),
     )
 
-    /** YouTube's search results for the words (the YouTube app, or the browser if it is missing). */
+    /**
+     * Plays the song: YouTube's "play from search" (results with the first one ready), and with the
+     * accessibility helper on, the first video is opened. Plain search results otherwise.
+     */
     private fun searchVideo(query: String): Boolean {
         if (query.isBlank()) return false
+        val auto = AutoService.isEnabled(appContext)
+        if (auto) AutoService.request(AutoService.Task.YoutubePlay)
+        val play = Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+            .setPackage("com.google.android.youtube")
+            .putExtra(android.app.SearchManager.QUERY, query)
+        if (start(play)) return true
         val app = Intent(Intent.ACTION_SEARCH).setPackage("com.google.android.youtube")
             .putExtra("query", query)
         if (start(app)) return true
@@ -294,6 +373,8 @@ object EngineHolder {
     private fun openTelegramChat(number: String, text: String): Boolean {
         val phone = number.filter { it.isDigit() }
         val uri = Uri.parse("tg://resolve?phone=" + phone + "&text=" + Uri.encode(text))
+        // With the accessibility helper on, the send button is pressed once the text is in.
+        if (AutoService.isEnabled(appContext)) AutoService.request(AutoService.Task.TelegramSend)
         for (pkg in listOf("org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram", "org.telegram.plus")) {
             if (start(Intent(Intent.ACTION_VIEW, uri).setPackage(pkg))) return true
         }
@@ -353,10 +434,70 @@ object EngineHolder {
     }
 
     private fun start(intent: Intent): Boolean = try {
+        askToUnlock()
         appContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (e: Exception) {
         false
+    }
+
+    /** Over the lock screen another app can not show: ask for the fingerprint/PIN first. */
+    private fun askToUnlock() {
+        val km = appContext.getSystemService(android.app.KeyguardManager::class.java)
+        val screen = foreground ?: return
+        if (km.isKeyguardLocked) km.requestDismissKeyguard(screen, null)
+    }
+
+    /**
+     * "Hey Jimi" heard while the screen is off or locked: light the screen and show the assistant
+     * over the lock screen, so the user sees it is listening. Nothing to do when the phone is in use
+     * (the small card over other apps shows it then).
+     */
+    private fun wakeScreen(): Boolean {
+        val pm = appContext.getSystemService(android.os.PowerManager::class.java)
+        val km = appContext.getSystemService(android.app.KeyguardManager::class.java)
+        if (pm.isInteractive && !km.isKeyguardLocked) return false
+        @Suppress("DEPRECATION")
+        val lock = pm.newWakeLock(
+            android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            "yordamchi:wake",
+        )
+        lock.acquire(8_000)
+        return try {
+            appContext.startActivity(
+                Intent(appContext, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_FROM_WAKE, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Someone else holds the microphone: Android lists every recording (others anonymised) and marks
+     * the ones it silences. Ours is the silenced one, so any recording that is NOT silenced is another
+     * app's (a call, a voice message): it has priority and must not be disturbed.
+     */
+    private fun otherAppRecording(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val am = appContext.getSystemService(android.media.AudioManager::class.java)
+        if (am.mode == android.media.AudioManager.MODE_IN_CALL ||
+            am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+        ) return true
+        return am.activeRecordingConfigurations.any { !it.isClientSilenced }
+    }
+
+    /** The system's accessibility list, where the user turns the helper on. */
+    private fun openAutomationSettings(): Boolean {
+        val me = android.content.ComponentName(appContext, AutoService::class.java).flattenToString()
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            .putExtra(":settings:fragment_args_key", me)
+            .putExtra(":settings:show_fragment_args", android.os.Bundle().apply {
+                putString(":settings:fragment_args_key", me)
+            })
+        return start(intent)
     }
 
     /** Opens the SMS app with the number and the text filled in; the user presses "send". */
@@ -398,21 +539,6 @@ object EngineHolder {
             true
         } catch (e: SecurityException) {
             false
-        }
-    }
-
-    private fun beep(kind: String) {
-        val tone = when (kind) {
-            "done" -> ToneGenerator.TONE_PROP_ACK
-            "error" -> ToneGenerator.TONE_PROP_NACK
-            else -> ToneGenerator.TONE_PROP_BEEP
-        }
-        try {
-            val generator = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
-            generator.startTone(tone, 150)
-            main.postDelayed({ generator.release() }, 400)
-        } catch (_: RuntimeException) {
-            // No audio output available right now; the notification text still shows the state.
         }
     }
 }
