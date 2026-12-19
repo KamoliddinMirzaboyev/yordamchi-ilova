@@ -31,6 +31,12 @@ abstract interface class AppLauncher {
   /// A notification with [text] at [when] (the planner); survives a restart.
   Future<bool> scheduleReminder(DateTime when, String text);
 
+  /// Silent mode on/off. 'silent', 'vibrate' (no Do-Not-Disturb access yet), 'normal' or 'failed'.
+  Future<String> setSilentMode({required bool on});
+
+  /// Opens the screen where this app is given Do-Not-Disturb access (needed for full silence).
+  Future<bool> openPolicyAccess();
+
   /// The system screenshot (needs the accessibility helper). false when it cannot be taken.
   Future<bool> takeScreenshot();
 
@@ -100,6 +106,21 @@ class MethodChannelAppLauncher implements AppLauncher {
 
   @override
   Future<bool> takeScreenshot() => _bool('screenshot', {});
+
+  @override
+  Future<String> setSilentMode({required bool on}) async {
+    try {
+      return await _channel.invokeMethod<String>('setSilent', {'on': on}) ??
+          'failed';
+    } on PlatformException {
+      return 'failed';
+    } on MissingPluginException {
+      return 'failed';
+    }
+  }
+
+  @override
+  Future<bool> openPolicyAccess() => _bool('openPolicyAccess', {});
 
   @override
   Future<bool> closeApp(String packageName) async => false;

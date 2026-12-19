@@ -27,6 +27,7 @@ String intentTitle(AppLocalizations l10n, nlu.IntentType type) =>
       nlu.IntentType.openWebsite => l10n.intentOpenWebsite,
       nlu.IntentType.openFolder => l10n.intentOpenFolder,
       nlu.IntentType.webSearch => l10n.intentWebSearch,
+      nlu.IntentType.silentMode => l10n.intentSilentMode,
       nlu.IntentType.setReminder => l10n.intentSetReminder,
       nlu.IntentType.screenshot => l10n.intentScreenshot,
       nlu.IntentType.convertCurrency => l10n.intentConvertCurrency,
@@ -91,6 +92,10 @@ String callPromptText(AppLocalizations l10n, CallPrompt prompt) {
     CallPromptKind.appNotRunning => l10n.appNotRunning(
       prompt.messageText ?? '',
     ),
+    CallPromptKind.silentOn => l10n.silentOn,
+    CallPromptKind.silentVibrate => l10n.silentVibrate,
+    CallPromptKind.silentOff => l10n.silentOff,
+    CallPromptKind.silentFailed => l10n.silentFailed,
     CallPromptKind.reminderSet => l10n.reminderSet(prompt.messageText ?? ''),
     CallPromptKind.reminderFailed => l10n.reminderFailed,
     CallPromptKind.screenshotDone => l10n.screenshotDone,

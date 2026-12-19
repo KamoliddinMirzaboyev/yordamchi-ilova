@@ -867,6 +867,8 @@ class AssistantController extends Notifier<AssistantState> {
         await _dialDictated(intent.phoneNumber!);
       case IntentType.call:
         await _findContact(intent!.contactQuery, sms: false);
+      case IntentType.silentMode:
+        await _silentMode(intent!.turnOn ?? true);
       case IntentType.setReminder:
         await _setReminder(intent!);
       case IntentType.screenshot:
@@ -1189,15 +1191,18 @@ class AssistantController extends Notifier<AssistantState> {
 
   /// "88 957 66 71 ga telefon qil": the dictated number is shown and confirmed like a contact.
   Future<void> _dialDictated(String digits) async {
+    // 9 digits: a local number (+998); 12 with 998: as is; anything else ("0611", "103") is dialled as said.
     final full = digits.length == 9 ? '998$digits' : digits;
-    final nice =
-        '+${full.substring(0, 3)} ${full.substring(3, 5)} ${full.substring(5, 8)} '
-        '${full.substring(8, 10)} ${full.substring(10)}';
+    final international = full.length == 12 && full.startsWith('998');
+    final nice = international
+        ? '+${full.substring(0, 3)} ${full.substring(3, 5)} ${full.substring(5, 8)} '
+              '${full.substring(8, 10)} ${full.substring(10)}'
+        : digits;
     final candidate = ContactCandidate(
       contact: Contact(
         id: 'dictated',
         displayName: nice,
-        phoneNumber: '+$full',
+        phoneNumber: international ? '+$full' : digits,
       ),
       score: 1,
       source: MatchSource.alias,
@@ -1205,6 +1210,33 @@ class AssistantController extends Notifier<AssistantState> {
     );
     _prompt(CallPromptKind.confirm, [candidate]);
     await _begin(answering: true);
+  }
+
+  bool _askedPolicy = false;
+
+  /// "Telefonni bezzvuk qil" / "bezzvukdan chiqar".
+  Future<void> _silentMode(bool on) async {
+    final launcher = ref.read(appLauncherProvider);
+    final r = await launcher.setSilentMode(on: on);
+    switch (r) {
+      case 'silent':
+        _prompt(CallPromptKind.silentOn);
+      case 'normal':
+        _prompt(CallPromptKind.silentOff);
+      case 'vibrate':
+        // Full silence needs "Do Not Disturb access": asked once, vibration until it is given.
+        _prompt(CallPromptKind.silentVibrate);
+        if (!_askedPolicy) {
+          _askedPolicy = true;
+          await launcher.openPolicyAccess();
+        }
+      default:
+        _prompt(CallPromptKind.silentFailed);
+        if (!_askedPolicy) {
+          _askedPolicy = true;
+          await launcher.openPolicyAccess();
+        }
+    }
   }
 
   /// "Soat 8 da dars qilishim kerak": a notification at that time.

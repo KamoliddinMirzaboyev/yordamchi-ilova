@@ -80,6 +80,12 @@ abstract class DesktopAppLauncher implements AppLauncher {
 
   @override
   Future<bool> takeScreenshot() async => false;
+
+  @override
+  Future<String> setSilentMode({required bool on}) async => 'failed';
+
+  @override
+  Future<bool> openPolicyAccess() async => false;
 }
 
 /// A `.desktop` file's [Desktop Entry] group, as far as the launcher needs it.

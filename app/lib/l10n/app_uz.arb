@@ -370,5 +370,10 @@
   "trayStateHeard": "Koma Asist: eshityapti…",
   "trayStateBusy": "Koma Asist: ishlayapti…",
   "settingsAutostart": "Kompyuter yoqilganda o'zi ishga tushsin",
-  "settingsAutostartHelp": "Oyna ko'rinmaydi: ilova tray'da (tepadagi panel) yashirin turib «Hey Jimi» ni tinglaydi. Oynani «Hey Jimi» desangiz yoki tray belgisini bossangiz ko'rasiz."
+  "settingsAutostartHelp": "Oyna ko'rinmaydi: ilova tray'da (tepadagi panel) yashirin turib «Hey Jimi» ni tinglaydi. Oynani «Hey Jimi» desangiz yoki tray belgisini bossangiz ko'rasiz.",
+  "silentOn": "Telefon ovozsiz rejimga o'tkazildi.",
+  "silentVibrate": "Tebranish rejimiga o'tkazdim. To'liq ovozsiz qilish uchun ochilgan sahifada Koma Asist uchun ruxsatni yoqing.",
+  "silentOff": "Ovozli rejim yoqildi.",
+  "silentFailed": "Ovoz rejimini o'zgartirib bo'lmadi. Ochilgan sahifada Koma Asist uchun ruxsatni yoqing.",
+  "intentSilentMode": "Ovoz rejimi"
 }

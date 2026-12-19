@@ -352,6 +352,9 @@ class BackgroundCoordinator {
         CallPromptKind.lockNeedsAdmin ||
         CallPromptKind.messagesRead ||
         CallPromptKind.timeIs ||
+        CallPromptKind.silentOn ||
+        CallPromptKind.silentVibrate ||
+        CallPromptKind.silentOff ||
         CallPromptKind.reminderSet ||
         CallPromptKind.screenshotDone ||
         CallPromptKind.weatherIs ||

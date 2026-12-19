@@ -1117,4 +1117,21 @@ class AppLocalizationsUz extends AppLocalizations {
   @override
   String get settingsAutostartHelp =>
       'Oyna ko\'rinmaydi: ilova tray\'da (tepadagi panel) yashirin turib «Hey Jimi» ni tinglaydi. Oynani «Hey Jimi» desangiz yoki tray belgisini bossangiz ko\'rasiz.';
+
+  @override
+  String get silentOn => 'Telefon ovozsiz rejimga o\'tkazildi.';
+
+  @override
+  String get silentVibrate =>
+      'Tebranish rejimiga o\'tkazdim. To\'liq ovozsiz qilish uchun ochilgan sahifada Koma Asist uchun ruxsatni yoqing.';
+
+  @override
+  String get silentOff => 'Ovozli rejim yoqildi.';
+
+  @override
+  String get silentFailed =>
+      'Ovoz rejimini o\'zgartirib bo\'lmadi. Ochilgan sahifada Koma Asist uchun ruxsatni yoqing.';
+
+  @override
+  String get intentSilentMode => 'Ovoz rejimi';
 }

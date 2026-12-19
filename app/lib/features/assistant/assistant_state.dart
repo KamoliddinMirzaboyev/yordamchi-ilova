@@ -70,6 +70,10 @@ enum CallPromptKind {
   /// One or more named apps were quit (messageText = their names) / none of them was open.
   appClosedNamed,
   appNotRunning,
+  silentOn,
+  silentVibrate,
+  silentOff,
+  silentFailed,
   reminderSet,
   reminderFailed,
   screenshotDone,

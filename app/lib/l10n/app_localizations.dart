@@ -2036,6 +2036,36 @@ abstract class AppLocalizations {
   /// In uz, this message translates to:
   /// **'Oyna ko\'rinmaydi: ilova tray\'da (tepadagi panel) yashirin turib «Hey Jimi» ni tinglaydi. Oynani «Hey Jimi» desangiz yoki tray belgisini bossangiz ko\'rasiz.'**
   String get settingsAutostartHelp;
+
+  /// No description provided for @silentOn.
+  ///
+  /// In uz, this message translates to:
+  /// **'Telefon ovozsiz rejimga o\'tkazildi.'**
+  String get silentOn;
+
+  /// No description provided for @silentVibrate.
+  ///
+  /// In uz, this message translates to:
+  /// **'Tebranish rejimiga o\'tkazdim. To\'liq ovozsiz qilish uchun ochilgan sahifada Koma Asist uchun ruxsatni yoqing.'**
+  String get silentVibrate;
+
+  /// No description provided for @silentOff.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ovozli rejim yoqildi.'**
+  String get silentOff;
+
+  /// No description provided for @silentFailed.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ovoz rejimini o\'zgartirib bo\'lmadi. Ochilgan sahifada Koma Asist uchun ruxsatni yoqing.'**
+  String get silentFailed;
+
+  /// No description provided for @intentSilentMode.
+  ///
+  /// In uz, this message translates to:
+  /// **'Ovoz rejimi'**
+  String get intentSilentMode;
 }
 
 class _AppLocalizationsDelegate

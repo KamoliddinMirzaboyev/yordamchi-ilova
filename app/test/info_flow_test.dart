@@ -150,4 +150,60 @@ void main() {
     await say(c, 'ha');
     expect(dialer.calls, ['+998889576671']);
   });
+
+  test('silent mode on, off, and vibrate-until-access', () async {
+    final c = await start();
+    await say(c, "telefonni ovozsiz rejimga o'tkaz");
+    expect(launcher.silentCalls, [true]);
+    expect(stateOf(c).callPrompt?.kind, CallPromptKind.silentOn);
+    await say(c, 'telefonni bezzvukdan chiqar');
+    expect(launcher.silentCalls, [true, false]);
+    launcher.silentResult = 'vibrate';
+    await say(c, 'telefonni bezzvuk qil');
+    expect(stateOf(c).callPrompt?.kind, CallPromptKind.silentVibrate);
+    expect(launcher.policyOpened, 1);
+  });
+
+  test('a short number is dialled as said', () async {
+    final c = await start();
+    await say(c, "0611 ga qo'ng'iroq qil");
+    expect(stateOf(c).callPrompt?.kind, CallPromptKind.confirm);
+    await say(c, 'ha');
+    expect(dialer.calls, ['0611']);
+  });
+
+  test('88 lik number', () async {
+    final c = await start();
+    await say(c, "88 lik 773 32 12 ga qo'ng'iroq qil");
+    await say(c, 'ha');
+    expect(dialer.calls, ['+998887733212']);
+  });
+
+  test('silent mode on, off, and vibrate-until-access', () async {
+    final c = await start();
+    await say(c, "telefonni ovozsiz rejimga o'tkaz");
+    expect(launcher.silentCalls, [true]);
+    expect(stateOf(c).callPrompt?.kind, CallPromptKind.silentOn);
+    await say(c, 'telefonni bezzvukdan chiqar');
+    expect(launcher.silentCalls, [true, false]);
+    launcher.silentResult = 'vibrate';
+    await say(c, 'telefonni bezzvuk qil');
+    expect(stateOf(c).callPrompt?.kind, CallPromptKind.silentVibrate);
+    expect(launcher.policyOpened, 1);
+  });
+
+  test('a short number is dialled as said', () async {
+    final c = await start();
+    await say(c, "0611 ga qo'ng'iroq qil");
+    expect(stateOf(c).callPrompt?.kind, CallPromptKind.confirm);
+    await say(c, 'ha');
+    expect(dialer.calls, ['0611']);
+  });
+
+  test('88 lik number', () async {
+    final c = await start();
+    await say(c, "88 lik 773 32 12 ga qo'ng'iroq qil");
+    await say(c, 'ha');
+    expect(dialer.calls, ['+998887733212']);
+  });
 }

@@ -364,6 +364,21 @@ class FakeAppLauncher implements AppLauncher {
 
   final reminders = <(DateTime, String)>[];
   int screenshots = 0;
+  final silentCalls = <bool>[];
+  String silentResult = 'silent';
+  int policyOpened = 0;
+
+  @override
+  Future<String> setSilentMode({required bool on}) async {
+    silentCalls.add(on);
+    return silentResult;
+  }
+
+  @override
+  Future<bool> openPolicyAccess() async {
+    policyOpened++;
+    return true;
+  }
 
   @override
   Future<bool> scheduleReminder(DateTime when, String text) async {
